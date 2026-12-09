@@ -1,0 +1,329 @@
+#!/usr/bin/env python3
+"""
+Cloud/Local automated post generator for fundnotes ("80号慢巴士").
+Calls Gemini REST API (Python stdlib only, zero extra dependencies) to generate:
+  - notes.md
+  - slides.json (7-slide Style C deck)
+  - copy-xhs.md
+  - copy-wechat.md
+Then automatically runs `scripts/render_post.py` (with self-healing retries on
+layout overflow or XHS compliance failures) and updates `README.md` & `showcase.html`.
+
+Usage:
+    GEMINI_API_KEY=AIza... python3 scripts/generate_post.py [--topic "债券基金细拆"] [--notes "..."]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+POSTS_DIR = REPO_ROOT / "posts"
+DOCS_DIR = REPO_ROOT / "docs"
+README_PATH = REPO_ROOT / "README.md"
+
+VALID_SLIDE_TYPES = {"cover", "spectrum", "cards", "grid_notes", "table", "formula_calc", "cta"}
+VALID_MASCOTS = {"bus_hero", "sloth_pointing", "sloth_tea_calm", "sloth_ticket_guide"}
+XHS_FORBIDDEN_TERMS = ["微信", "扫码", "二维码", "太阳码", "加微", "wx", "vx"]
+
+
+def get_existing_posts() -> list[tuple[int, str, str]]:
+    """Return sorted list of (vol_num, dir_name, title) for existing posts."""
+    posts: list[tuple[int, str, str]] = []
+    if not POSTS_DIR.exists():
+        return posts
+    for d in sorted(POSTS_DIR.iterdir()):
+        if not d.is_dir():
+            continue
+        m = re.match(r"^(\d+)-(.+)$", d.name)
+        if not m:
+            continue
+        vol = int(m.group(1))
+        title = d.name
+        slides_file = d / "slides.json"
+        if slides_file.exists():
+            try:
+                data = json.loads(slides_file.read_text(encoding="utf-8"))
+                if data.get("slides"):
+                    title = str(data["slides"][0].get("title", d.name)).replace("\n", " ")
+            except Exception:
+                pass
+        posts.append((vol, d.name, title))
+    return sorted(posts, key=lambda x: x[0])
+
+
+def call_gemini_json(api_key: str, model: str, system_prompt: str, user_prompt: str) -> dict:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    payload = {
+        "system_instruction": {"parts": [{"text": system_prompt}]},
+        "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+        "generationConfig": {
+            "temperature": 0.6,
+            "responseMimeType": "application/json",
+        },
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Gemini API HTTP {e.code}: {err_body}") from e
+
+    candidates = body.get("candidates") or []
+    if not candidates:
+        raise RuntimeError(f"Gemini API returned no candidates: {body}")
+    parts = candidates[0].get("content", {}).get("parts") or []
+    raw_text = "".join(p.get("text", "") for p in parts).strip()
+    if raw_text.startswith("```"):
+        raw_text = re.sub(r"^```(?:json)?\s*", "", raw_text)
+        raw_text = re.sub(r"\s*```$", "", raw_text)
+    return json.loads(raw_text)
+
+
+def build_generation_prompts(
+    next_vol: int,
+    existing_posts: list[tuple[int, str, str]],
+    topic: str,
+    notes: str,
+) -> tuple[str, str]:
+    style_guide = (DOCS_DIR / "style-guide.md").read_text(encoding="utf-8")
+    content_plan = (DOCS_DIR / "content-plan.md").read_text(encoding="utf-8")
+    sample_slides = (POSTS_DIR / "002-fund-class-a-vs-c" / "slides.json").read_text(encoding="utf-8")
+    sample_xhs = (POSTS_DIR / "002-fund-class-a-vs-c" / "copy-xhs.md").read_text(encoding="utf-8")
+    sample_wechat = (POSTS_DIR / "002-fund-class-a-vs-c" / "copy-wechat.md").read_text(encoding="utf-8")
+
+    existing_summary = "\n".join(f"- Vol.{v:02d} ({slug}): {title}" for v, slug, title in existing_posts)
+
+    system_prompt = f"""你是「80号慢巴士（fundnotes）」的主编与视觉排版策划，专门为「八十分记账（FundTrack）」微信小程序创作基金通识科普手账内容，同步发布到微信公众号贴图和小红书图文笔记。
+
+请严格遵守以下规范：
+1. 风格与合规红线：
+{style_guide}
+
+2. 专栏体系与排期参考：
+{content_plan}
+
+3. `slides.json` 必须严格兼容模板 `templates/style-c-notebook.html`：
+   - 共 7 页卡片，第 1 页必须是 `cover`，第 7 页必须是 `cta`，中间 5 页合理搭配 `cards` / `grid_notes` / `formula_calc` / `table` / `spectrum`。
+   - `mascot` 只能从以下 4 个值中选择：`bus_hero`（封面）、`sloth_pointing`、`sloth_tea_calm`、`sloth_ticket_guide`。
+   - 为避免 1080×1440px 溢出，每页文案必须精炼克制：卡片 bullets 每条 ≤ 34 字，`grid_notes` 便签 body ≤ 45 字，`spectrum` 建议 4 项、`table` 建议 4~5 行。
+   - 严禁在 `slides.json`（除 `wechatTicket` 外）和 `copy-xhs.md` 中出现任何小红书违禁词：`微信`、`扫码`、`二维码`、`太阳码`、`加微`、`wx`、`vx`。
+   - 严禁推荐具体基金代码、预测涨跌或承诺收益率。
+
+4. `copy-xhs.md` 必须包含以下 4 个二级标题（方便 showcase 自动拆块纯文本复制）：
+   - `## 标题备选（均控制在 20 字以内）`（3 条，第 1 条带 `（推荐）`）
+   - `## 正文文案`
+   - `## 推荐标签（Hashtags）`
+   - `## 评论区高频提问合规回复模板（若读者问工具名称）`（2 条安全回复）
+
+5. `copy-wechat.md` 必须包含以下 2 个二级标题：
+   - `## 标题备选（图片消息标题）`（3 条）
+   - `## 图片消息正文（简练实用版）`
+
+请仅返回一个 JSON 对象，结构必须为：
+{{
+  "slug": "简短英文短横线目录名，如 bond-funds-guide（不含期号前缀）",
+  "title": "本期完整中文标题（用于 README 索引）",
+  "column": "对应专栏名称（如 基金品类地图 / 费用与份额避坑 / 指数与主动基金 / 读懂指标与体检 / 养基实操与复盘）",
+  "notes_md": "完整的 notes.md Markdown 字符串",
+  "slides_json": {{ ... 完整的 slides.json 对象 ... }},
+  "copy_xhs_md": "完整的 copy-xhs.md Markdown 字符串",
+  "copy_wechat_md": "完整的 copy-wechat.md Markdown 字符串"
+}}
+"""
+
+    topic_instruction = (
+        f"请围绕指定选题创作本期内容：**{topic}**"
+        if topic and topic.lower() != "auto"
+        else "请从《内容规划》五大专栏中尚未写过的选题里，自动挑选最适合承接上一期的一篇作为本期主题。"
+    )
+    extra_notes = f"\n用户补充要求：\n{notes}\n" if notes.strip() else ""
+
+    user_prompt = f"""现在需要创作 **Vol.{next_vol:02d}** 的完整内容包。
+
+已完成的历史期数（请勿重复）：
+{existing_summary}
+
+{topic_instruction}{extra_notes}
+
+以下是 Vol.02 的标准结构样例，请保持完全一致的字段名、信息密度与温暖克制的「阿慢车长」口吻：
+
+=== SAMPLE slides.json ===
+{sample_slides}
+
+=== SAMPLE copy-xhs.md ===
+{sample_xhs}
+
+=== SAMPLE copy-wechat.md ===
+{sample_wechat}
+"""
+    return system_prompt, user_prompt
+
+
+def sanitize_slug(raw_slug: str, next_vol: int) -> str:
+    s = re.sub(r"[^a-z0-9-]+", "-", raw_slug.lower()).strip("-")
+    s = re.sub(r"^\d+-", "", s)
+    return s or f"post-{next_vol:03d}"
+
+
+def precheck_slides_and_xhs(slides_data: dict, copy_xhs_md: str) -> list[str]:
+    issues: list[str] = []
+    slides = slides_data.get("slides", [])
+    if not slides:
+        issues.append("slides.json 缺少 slides 列表")
+        return issues
+    for idx, s in enumerate(slides, 1):
+        if s.get("type") not in VALID_SLIDE_TYPES:
+            issues.append(f"第 {idx} 页 type 非法: {s.get('type')}")
+        if "mascot" in s and s["mascot"] not in VALID_MASCOTS:
+            issues.append(f"第 {idx} 页 mascot 非法: {s['mascot']}")
+        cn = s.get("conductorNote")
+        if isinstance(cn, dict) and cn.get("mascot") not in VALID_MASCOTS:
+            issues.append(f"第 {idx} 页 conductorNote.mascot 非法: {cn.get('mascot')}")
+        xhs_slice = {k: v for k, v in s.items() if k != "wechatTicket"}
+        txt = json.dumps(xhs_slice, ensure_ascii=False).lower()
+        hits = [t for t in XHS_FORBIDDEN_TERMS if t in txt]
+        if hits:
+            issues.append(f"第 {idx} 页包含小红书违禁词: {hits}")
+    xhs_lower = copy_xhs_md.lower()
+    hits = [t for t in XHS_FORBIDDEN_TERMS if t in xhs_lower]
+    if hits:
+        issues.append(f"copy-xhs.md 包含小红书违禁词: {hits}")
+    return issues
+
+
+def repair_slides_with_gemini(api_key: str, model: str, slides_data: dict, error_report: str) -> dict:
+    sys_prompt = (
+        "你是「80号慢巴士」的卡片排版修复助手。请根据渲染校验报错信息，精简溢出页面的文字字数、"
+        "修正非法字段或移除小红书违禁词（微信/扫码/二维码/太阳码/加微/wx/vx），保持 JSON 结构与其余正常页面不变。"
+        "仅返回修复后的完整 slides.json JSON 对象。"
+    )
+    user_prompt = f"""渲染校验未通过，报错如下：
+{error_report}
+
+当前 slides.json：
+{json.dumps(slides_data, ensure_ascii=False, indent=2)}
+
+请修复上述问题并返回完整的 slides.json 对象。"""
+    return call_gemini_json(api_key, model, sys_prompt, user_prompt)
+
+
+def append_to_readme(vol: int, dir_name: str, title: str, column: str, rendered: bool) -> None:
+    if not README_PATH.exists():
+        return
+    content = README_PATH.read_text(encoding="utf-8")
+    vol_tag = f"Vol.{vol:02d}"
+    if f"posts/{dir_name}/notes.md" in content or f"[{vol_tag}]" in content:
+        return
+    status = "已完成样稿" if rendered else "已完成文稿（待渲染）"
+    new_row = f"| [{vol_tag}](posts/{dir_name}/notes.md) | {title} | {column} | {status} |\n"
+    if not content.endswith("\n"):
+        content += "\n"
+    README_PATH.write_text(content + new_row, encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Generate a new fundnotes post via Gemini API.")
+    parser.add_argument("--topic", default="auto", help="Post topic or 'auto' to pick next planned topic")
+    parser.add_argument("--notes", default="", help="Optional extra requirements or key points")
+    parser.add_argument("--model", default=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"), help="Gemini model name")
+    parser.add_argument("--max-retries", type=int, default=2, help="Max auto-repair retries on render failure")
+    parser.add_argument("--skip-render", action="store_true", help="Only write files without running render_post.py")
+    args = parser.parse_args()
+
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        print("Error: GEMINI_API_KEY environment variable is not set.", file=sys.stderr)
+        print(
+            "请先在 Google AI Studio (https://aistudio.google.com/apikey) 获取密钥并配置到 GitHub Secrets -> GEMINI_API_KEY。",
+            file=sys.stderr,
+        )
+        return 1
+
+    existing = get_existing_posts()
+    next_vol = (existing[-1][0] + 1) if existing else 1
+    print(f"Preparing Vol.{next_vol:02d} (topic={args.topic!r}, model={args.model})...")
+
+    sys_prompt, user_prompt = build_generation_prompts(next_vol, existing, args.topic, args.notes)
+    result = call_gemini_json(api_key, args.model, sys_prompt, user_prompt)
+
+    slug = sanitize_slug(str(result.get("slug", "")), next_vol)
+    dir_name = f"{next_vol:03d}-{slug}"
+    post_dir = POSTS_DIR / dir_name
+    post_dir.mkdir(parents=True, exist_ok=True)
+
+    title = str(result.get("title", dir_name)).strip()
+    column = str(result.get("column", "基金通识")).strip()
+    notes_md = str(result.get("notes_md", "")).strip() + "\n"
+    slides_data = result.get("slides_json", {})
+    copy_xhs_md = str(result.get("copy_xhs_md", "")).strip() + "\n"
+    copy_wechat_md = str(result.get("copy_wechat_md", "")).strip() + "\n"
+
+    issues = precheck_slides_and_xhs(slides_data, copy_xhs_md)
+    if issues:
+        print(f"Pre-check found issues, requesting Gemini repair: {issues}")
+        slides_data = repair_slides_with_gemini(api_key, args.model, slides_data, "\n".join(issues))
+        for bad in XHS_FORBIDDEN_TERMS:
+            copy_xhs_md = re.sub(re.escape(bad), "", copy_xhs_md, flags=re.IGNORECASE)
+
+    (post_dir / "notes.md").write_text(notes_md, encoding="utf-8")
+    (post_dir / "slides.json").write_text(json.dumps(slides_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (post_dir / "copy-xhs.md").write_text(copy_xhs_md, encoding="utf-8")
+    (post_dir / "copy-wechat.md").write_text(copy_wechat_md, encoding="utf-8")
+    print(f"Written content files -> posts/{dir_name}/")
+
+    rendered_ok = False
+    if not args.skip_render:
+        for attempt in range(args.max_retries + 1):
+            print(f"Running render_post.py (attempt {attempt + 1}/{args.max_retries + 1})...")
+            proc = subprocess.run(
+                [sys.executable, str(REPO_ROOT / "scripts" / "render_post.py"), str(post_dir), "--platform", "both"],
+                capture_output=True,
+                text=True,
+            )
+            print(proc.stdout)
+            if proc.returncode == 0:
+                rendered_ok = True
+                break
+            print(proc.stderr, file=sys.stderr)
+            if attempt < args.max_retries:
+                print("Attempting automatic slide repair via Gemini...")
+                slides_data = repair_slides_with_gemini(
+                    api_key, args.model, slides_data, proc.stderr or proc.stdout
+                )
+                (post_dir / "slides.json").write_text(
+                    json.dumps(slides_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+                )
+        if not rendered_ok:
+            print("Error: Rendering failed after auto-repair retries.", file=sys.stderr)
+            return 1
+
+    append_to_readme(next_vol, dir_name, title, column, rendered_ok)
+
+    gh_out = os.environ.get("GITHUB_OUTPUT")
+    if gh_out:
+        with open(gh_out, "a", encoding="utf-8") as f:
+            f.write(f"vol=Vol.{next_vol:02d}\n")
+            f.write(f"post_dir=posts/{dir_name}\n")
+            f.write(f"title={title}\n")
+
+    print(f"\nDONE: Vol.{next_vol:02d} ({title}) -> posts/{dir_name}/")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
