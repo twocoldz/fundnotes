@@ -94,7 +94,7 @@
 
     .controls-bar {
       padding: 16px 24px 0;
-      max-width: 1360px;
+      max-width: 1400px;
       width: 100%;
       margin: 0 auto;
       display: flex;
@@ -144,12 +144,12 @@
     }
 
     .main-layout {
-      max-width: 1360px;
+      max-width: 1400px;
       width: 100%;
       margin: 18px auto 36px;
       padding: 0 24px;
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+      grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr);
       gap: 24px;
       align-items: start;
     }
@@ -212,7 +212,7 @@
     }
     .stage-frame {
       width: 100%;
-      max-width: 540px;
+      max-width: 520px;
       aspect-ratio: 3 / 4;
       background: #0D0F0E;
       border-radius: 14px;
@@ -258,7 +258,7 @@
     /* Grid View */
     .grid-view {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
       gap: 14px;
     }
     .grid-card {
@@ -285,39 +285,150 @@
       text-overflow: ellipsis;
     }
 
-    /* Copy panel */
+    /* Modular Plain-Text Copy Panel */
     .copy-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .plain-tip {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .copy-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .copy-card {
+      background: #121614;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .copy-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .copy-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .copy-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     .copy-btn {
       appearance: none;
       border: 1px solid var(--green);
       background: var(--green-deep);
       color: #FFFFFF;
-      padding: 6px 12px;
-      border-radius: 8px;
+      padding: 5px 11px;
+      border-radius: 7px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
     }
     .copy-btn:hover { background: var(--green); }
-    .copy-box {
-      background: #101312;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 13px;
-      line-height: 1.65;
-      color: #D7DDD9;
-      white-space: pre-wrap;
-      max-height: 680px;
-      overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    .copy-btn.secondary {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
     }
+    .copy-btn.secondary:hover { border-color: var(--amber); }
+
+    .title-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .title-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+    }
+    .title-text-wrap {
+      flex: 1;
+      min-width: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .rec-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(200, 160, 88, 0.2);
+      color: var(--amber);
+      vertical-align: middle;
+    }
+
+    .plain-text-box {
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: #E2E7E4;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .tags-box {
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: #93C5FD;
+      word-break: break-word;
+    }
+    .reply-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .reply-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .reply-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .reply-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .reply-text {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #D7DDD9;
+    }
+
     .kbd-hint {
       margin-top: 12px;
       font-size: 12px;
@@ -360,14 +471,14 @@
           <button data-copy="xhs" class="active">小红书文案</button>
           <button data-copy="wechat">公众号文案</button>
         </div>
-        <button class="copy-btn" id="copyBtn">复制文案</button>
+        <span class="plain-tip">已自动去除 Markdown，点即复制纯文本</span>
       </div>
-      <div class="copy-box" id="copyBox"></div>
+      <div class="copy-sections" id="copySections"></div>
     </aside>
   </main>
 
   <script>
-    const POSTS = [{"slug": "001-fund-categories", "volLabel": "Vol.01", "seriesTag": "Vol.01 · 基金品类地图", "title": "买基金前先认车厢 · 一图看懂 5大基金类别", "totalSlides": 7, "wechatCount": 7, "xhsCount": 7, "rendered": true, "slides": [{"index": 1, "num": "01", "type": "cover", "caption": "买基金前先认车厢 · 一图看懂 5大基金类别", "wechatImg": "posts/001-fund-categories/dist/wechat/01.png", "xhsImg": "posts/001-fund-categories/dist/xhs/01.png"}, {"index": 2, "num": "02", "type": "spectrum", "caption": "先看全景：5 类基金的 风险与收益阶梯", "wechatImg": "posts/001-fund-categories/dist/wechat/02.png", "xhsImg": "posts/001-fund-categories/dist/xhs/02.png"}, {"index": 3, "num": "03", "type": "cards", "caption": "稳健双人组：货币基金 vs 债券基金", "wechatImg": "posts/001-fund-categories/dist/wechat/03.png", "xhsImg": "posts/001-fund-categories/dist/xhs/03.png"}, {"index": 4, "num": "04", "type": "cards", "caption": "进攻双主角：混合基金 vs 股票基金", "wechatImg": "posts/001-fund-categories/dist/wechat/04.png", "xhsImg": "posts/001-fund-categories/dist/xhs/04.png"}, {"index": 5, "num": "05", "type": "grid_notes", "caption": "出海直通车：QDII 基金必懂的 4 个冷知识", "wechatImg": "posts/001-fund-categories/dist/wechat/05.png", "xhsImg": "posts/001-fund-categories/dist/xhs/05.png"}, {"index": 6, "num": "06", "type": "table", "caption": "一图速查：5 大类基金 × 四笔钱怎么配？", "wechatImg": "posts/001-fund-categories/dist/wechat/06.png", "xhsImg": "posts/001-fund-categories/dist/xhs/06.png"}, {"index": 7, "num": "07", "type": "cta", "caption": "看懂分类之后，把自己的 账本理清楚", "wechatImg": "posts/001-fund-categories/dist/wechat/07.png", "xhsImg": "posts/001-fund-categories/dist/xhs/07.png"}], "copyXhs": "# Vol.01 小红书图文笔记文案（合规版）\n\n> ⚠️ **合规提醒**：小红书正文、图片与主动评论严禁出现“微信”“扫码”“二维码”“太阳码”“加我”等站外引流触发词。\n\n---\n\n## 标题备选（均控制在 20 字以内）\n\n1. **买基前必看！一图分清 5 大类基金不踩坑🚌**（推荐）\n2. **养基第1课：货币/债基/混合/股基/QDII全图解**\n3. **别再乱买基金了！先按“四笔钱”认清这 5 节车厢**\n\n---\n\n## 正文文案\n\n很多新手买基金一跌就慌，其实多半不是眼光差，而是**用钱的时间和基金脾气没对上**👇\n把半年内要用的钱放进高波动股票里，遇到一点颠簸肯定坐不住。\n\n整理了 7 页 **80号慢巴士·基金手账**，帮大家把最常见的 **5 大类基金** 一次性摸清底细：\n\n🚌 **1号车厢｜货币基金（活钱底座）**\n主要投短期存单和国债工具，0 申赎费，图的就是稳和随时能取，放应急备用金最合适。\n\n🛡️ **2号车厢｜债券基金（组合压舱石）**\n硬规矩 80% 以上买债券。但别光看名字都叫债基——**纯债基**和带可转债/股票的 **“固收+”**，波动体验差非常多！\n\n⚖️ **3号车厢｜混合基金（最容易看走眼）**\n名字没写明白，一定要点开看后缀：**偏债混合**偏向稳健，**偏股混合**跌起来基本等同股票基，买 5 只不同名字的偏股混合也不算真分散。\n\n🚀 **4号车厢｜股票基金（5年以上长钱发动机）**\n硬规矩 80% 以上投股票。长期靠企业盈利增长赚钱，但中途遇到 20%~30% 回撤并不稀奇，拿得住的前提是**这笔钱短期真的不用**。\n\n🌍 **5号车厢｜QDII 基金（出海直通车）**\n买海外资产的合规通道，记住 4 个冷知识：**限额度 / 看汇率 / T+2 净值慢 / 场内防高溢价**。\n\n---\n\n📌 第 6 页做了一张 **「5大类基金 × 四笔钱」速查表**，先收藏起来，下次买基前先对照一下座位！\n\n我自己平常在不同平台买的基金比较杂，都会用自用的 **「八十分记账」** 小本本按“四笔钱”和“底层大类资产”自动分个类（第 7 页有功能介绍），这样大盘震荡时心里特别稳～\n\n💬 **车长点名**：你现在持仓里占比最大的是哪一类基金？评论区聊聊，下期 `Vol.02` 带你一图算清 **「买基金选 A 类还是 C 类」** 怎么挑不交冤枉钱！\n\n---\n\n## 推荐标签（Hashtags）\n\n`#基金入门` `#基金理财` `#理财知识科普` `#基金新手` `#资产配置` `#80号慢巴士` `#四笔钱` `#理性养基`\n\n---\n\n## 评论区高频提问合规回复模板（若读者问“这是什么记账工具”）\n\n- **安全回复 A**：「是我自己做的个人记账小工具叫「八十分记账」，因为目前是个人小作品所以主页暂时搜不到，全平台同名账号 **80号慢巴士** 置顶笔记里有放它的直达入口和完整科普卡片～」\n- **安全回复 B**：「谢谢喜欢！界面就是图里那个风格，叫「八十分记账」，全平台搜同名 **80号慢巴士** 都能找到这个工具的入口，也可以先点进小群看置顶说明～」\n", "copyWechat": "# Vol.01 微信公众号贴图文案\n\n## 标题备选（图片消息标题）\n\n1. **买基金前先认车厢：一图看懂货币/债券/混合/股票/QDII（附速查表）**（推荐，搜一搜关键词全覆盖）\n2. **为什么你买了一堆基金还是心慌？先把这 5 类基金放进「四笔钱」里**\n3. **80号慢巴士发车｜普通人买基金第 1 课：5 大类基金全景笔记**\n\n---\n\n## 图片消息正文（简练实用版）\n\n很多朋友买基金容易焦虑，往往不是选错了某只产品，而是**把半年内要用的生活费，买进了波动剧烈的股票基金里**——车厢没分清，遇到市场颠簸自然坐不住。\n\n今天「80号慢巴士」带你用 7 张手账卡片，一次性理清国内公募基金最常见的 **5 大类别**：\n\n1️⃣ **货币基金**：活钱底座，追求本金安全与流动性，放 3～6 个月应急钱。  \n2️⃣ **债券基金**：80% 以上投债券；注意分清“纯债基”和带股票/转债的“固收+”。  \n3️⃣ **混合基金**：股债灵活搭配，别只看基金名字，务必看清是“偏股”还是“偏债”。  \n4️⃣ **股票基金**：80% 以上买股票，靠企业长期盈利增长赚钱，只适合 5 年以上不用的长钱。  \n5️⃣ **QDII 基金**：用人民币买海外资产，重点盯住**外汇额度、汇率波动、T+2 净值延迟**和**场内溢价** 4 条规则。\n\n---\n\n第 6 张图是一张 **「5 大类基金 × 四笔钱」速查表**，建议长按保存备用。\n\n如果你想把分散在不同平台里的基金也按 **「四笔钱」** 和 **「7 大类底层资产」** 自动归个类、顺便记录每笔买入初心，欢迎长按最后一张图里的太阳码，免费体验我们的自用记账小程序 **「八十分记账」**（纯本地记账优先，支持一键隐藏敏感金额）。\n\n📌 **下期预告（Vol.02）**：买基金选 A 类还是 C 类？一张表算清持有天数临界点，不再多交冤枉钱。\n\n> 仅作基金通识科普，不构成任何投资建议。市场有风险，投资需谨慎。\n"}, {"slug": "002-fund-class-a-vs-c", "volLabel": "Vol.02", "seriesTag": "Vol.02 · 费用与份额避坑", "title": "买基金选 A 还是 C？ · 一张表算清 临界天数", "totalSlides": 7, "wechatCount": 7, "xhsCount": 7, "rendered": true, "slides": [{"index": 1, "num": "01", "type": "cover", "caption": "买基金选 A 还是 C？ · 一张表算清 临界天数", "wechatImg": "posts/002-fund-class-a-vs-c/dist/wechat/01.png", "xhsImg": "posts/002-fund-class-a-vs-c/dist/xhs/01.png"}, {"index": 2, "num": "02", "type": "cards", "caption": "先看本质：A 类 vs C 类 到底差在哪？", "wechatImg": "posts/002-fund-class-a-vs-c/dist/wechat/02.png", "xhsImg": "posts/002-fund-class-a-vs-c/dist/xhs/02.png"}, {"index": 3, "num": "03", "type": "formula_calc", "caption": "别盲背“1 年”：用 1 个公式 算清 10 万元账", "wechatImg": "posts/002-fund-class-a-vs-c/dist/wechat/03.png", "xhsImg": "posts/002-fund-class-a-vs-c/dist/xhs/03.png"}, {"index": 4, "num": "04", "type": "table", "caption": "一图速查：4 类常见基金的 A/C 临界天数", "wechatImg": "posts/002-fund-class-a-vs-c/dist/wechat/04.png", "xhsImg": "posts/002-fund-class-a-vs-c/dist/xhs/04.png"}, {"index": 5, "num": "05", "type": "grid_notes", "caption": "避坑清单：选 A/C 最容易踩的 4 个误区", "wechatImg": "posts/002-fund-class-a-vs-c/dist/wechat/05.png", "xhsImg": "posts/002-fund-class-a-vs-c/dist/xhs/05.png"}, {"index": 6, "num": "06", "type": "spectrum", "caption": "30 秒抄作业：按你的 用钱计划 直接选", "wechatImg": "posts/002-fund-class-a-vs-c/dist/wechat/06.png", "xhsImg": "posts/002-fund-class-a-vs-c/dist/xhs/06.png"}, {"index": 7, "num": "07", "type": "cta", "caption": "把每一笔隐性成本，都记在 明面上", "wechatImg": "posts/002-fund-class-a-vs-c/dist/wechat/07.png", "xhsImg": "posts/002-fund-class-a-vs-c/dist/xhs/07.png"}], "copyXhs": "# Vol.02 小红书图文笔记文案（合规版）\n\n> ⚠️ **合规提醒**：发布时请只复制下方「标题备选」「正文文案」「推荐标签」；正文、图片与主动评论中严禁出现站外引流敏感词。\n\n---\n\n## 标题备选（均控制在 20 字以内）\n\n1. **买基选A还是C？1张表算清真不亏的持有天数**（推荐）\n2. **别再死背1年分界线！A类C类基金10万费用实算**\n3. **看似0手续费的C类基金，拿3年悄悄多扣多少钱？**\n\n---\n\n## 正文文案\n\n很多人挑基金时都背过“短期选 C、长期选 A，超过 1 年就选 A”。\n但实际算一笔账就会发现：**不同类型的基金，A 类和 C 类的真实临界天数从 3 个月到 3 年多不等！**\n\n整理了 7 页 **80号慢巴士·避坑手账**，教你一分钟算清这笔账👇\n\n🎫 **先分清怎么收费（第 2 页）**\n同一只基金的 A 类和 C 类，基金经理、持仓股票/债券完全一模一样：\n• **A 类是买票制**：买入交一次申购费（1 折约 0.06%~0.15%），每年销售服务费 0%，拿满 1~2 年常免赎回。\n• **C 类是按天计费**：0 申购费，但每天从净值里悄悄扣 **0.10%~0.60%/年** 的销售服务费！\n\n🧮 **10 万元实算差多少？（第 3 页）**\n以常见主动偏股基金为例（A 类 1 折 0.15%，C 类服务费 0.40%/年）：\n• 拿 6 个月：C 类省约 **453 元**\n• 拿满 1 年：两类几乎打平（约 **400 vs 400**）\n• 拿满 3 年：A 类省 **1,050 元**\n• 拿满 5 年：A 类直接省下 **1,850 元**！\n\n⚠️ **最容易被忽略的纯债基（第 4 页）**\n纯债基收益本身就薄，只要准备存放 **4 个月以上**，选 A 类往往比 C 类划算得多，别让每年 0.25%~0.30% 的服务费吃掉近一成票息。\n\n🚨 **新手必避 4 个坑（第 5 页）**\n1. 0 申购费 ≠ 免费（天天从净值里扣）\n2. C 类净值比 A 类低，不是打折，是因为累计扣了服务费\n3. 算 A 类成本别忘了加上 1 年内的赎回费阶梯\n4. **不管 A 还是 C，持有不到 7 天卖出都有 1.5% 惩罚费！**\n\n第 6 页还做了 **30 秒抄作业决策指南**（包含长期定投“前期 A + 尾声 C”小技巧），先点个收藏⭐ 下次加自选直接对照～\n\n我自己在「八十分记账」里会自动把每只持仓的管理费、托管费和 C 类服务费折算成年化成本，这样一看就知道哪些长钱其实默默在多花成本。\n\n💬 **车长点名**：你平时买基金习惯选 A 还是 C？有没有不小心踩过 7 天 1.5% 的坑？评论区聊聊～\n\n---\n\n## 推荐标签（Hashtags）\n\n`#基金理财` `#基金入门` `#基金AC类` `#理财干货` `#养基避坑` `#80号慢巴士` `#基金手续费` `#资产配置`\n\n---\n\n## 评论区高频提问合规回复模板（若读者问工具名称）\n\n- **安全回复 A**：「是我自己做的个人记账小工具叫「八十分记账」，全平台同名账号 **80号慢巴士** 的置顶笔记里有放它的工具入口和科普卡片索引～」\n- **安全回复 B**：「谢谢喜欢！叫「八十分记账」，因为目前还是个人小作品所以主页暂时搜不到，全平台搜同名 **80号慢巴士** 都能找到入口～」\n", "copyWechat": "# Vol.02 微信公众号贴图文案\n\n## 标题备选（图片消息标题）\n\n1. **买基金选 A 类还是 C 类？别死背“1 年分界线”，一张表算清临界天数**（推荐，搜一搜关键词全覆盖）\n2. **看似 0 申购费的 C 类基金，持有 3 年多花了多少钱？10 万元账单拆解**\n3. **80号慢巴士｜养基避坑第 2 课：A/C 份额选择公式与 4 大常见误区**\n\n---\n\n## 图片消息正文（简练实用版）\n\n很多人买基金时都听过一句顺口溜：“短期买 C，长期买 A，分界线是 1 年。”  \n但真到自己买的时候才发现——**同一只纯债基金和主动股票基金，A/C 类的真实打平天数能差出好几倍**。\n\n今天「80号慢巴士」用 7 张手账卡片，帮你把 A 类和 C 类的成本账一次算透：\n\n1️⃣ **本质区别**：同一只基金的 A 类与 C 类，经理、持仓、管理费、托管费完全相同，唯一区别是**A 类买票上车（一次性申购费 + 阶梯赎回费），C 类按天扣费（0 申购费 + 每天从净值里自动扣年化销售服务费）**。  \n2️⃣ **万能公式**：`临界天数 ≈ (A类申购费 + 赎回费差) ÷ C类年服务费 × 365`。  \n3️⃣ **10 万元实算**：以 1 折买常见主动偏股基为例（C 类服务费 0.40%/年），6 个月 C 类省约 453 元；满 1 年基本打平（400 vs 400）；拿满 3 年 A 类反省 1,050 元；拿满 5 年能省出 **1,850 元**。  \n4️⃣ **极易忽略的纯债基**：纯债基收益率本来就温和，只要稳健资金准备放 **4 个月以上**，选 A 类往往更划算！  \n5️⃣ **避开 4 个坑**：别把“0 申购费”当免费、别误以为 C 类净值低就是打折、算 A 类别漏掉赎回阶梯、无论 A 还是 C 都要管住手避开 **<7 天 1.5%** 的惩罚性赎回费。\n\n---\n\n第 4 张和第 6 张分别整理了 **「4 类常见基金临界点速查表」** 与 **「30 秒决策指南」**，建议长按保存备用。\n\n如果你想看清自己手里每只基金的 **管理费 + 托管费 + C 类销售服务费** 一年到底花掉多少钱，欢迎长按最后一张图里的太阳码，免费体验我们的自用记账小程序 **「八十分记账」**（纯本地记账优先，自动汇总隐性运作成本与持有满 30 天的真实 XIRR 年化）。\n\n📌 **下期预告（Vol.03）**：基金费用全拆解——除了 7 天 1.5%，还有哪些钱是每天悄悄从净值里扣掉的？\n\n> 仅作基金通识科普，不构成任何投资建议。市场有风险，投资需谨慎。\n"}, {"slug": "003-fund-fees-breakdown", "volLabel": "Vol.03", "seriesTag": "Vol.03 · 费用与份额避坑", "title": "基金费用全拆解 · 避开 7天1.5% 与隐性三费", "totalSlides": 7, "wechatCount": 7, "xhsCount": 7, "rendered": true, "slides": [{"index": 1, "num": "01", "type": "cover", "caption": "基金费用全拆解 · 避开 7天1.5% 与隐性三费", "wechatImg": "posts/003-fund-fees-breakdown/dist/wechat/01.png", "xhsImg": "posts/003-fund-fees-breakdown/dist/xhs/01.png"}, {"index": 2, "num": "02", "type": "cards", "caption": "先认清：每只基金都有 两张收费账单", "wechatImg": "posts/003-fund-fees-breakdown/dist/wechat/02.png", "xhsImg": "posts/003-fund-fees-breakdown/dist/xhs/02.png"}, {"index": 3, "num": "03", "type": "grid_notes", "caption": "拆开净值看：藏在里面的 4 笔隐性花销", "wechatImg": "posts/003-fund-fees-breakdown/dist/wechat/03.png", "xhsImg": "posts/003-fund-fees-breakdown/dist/xhs/03.png"}, {"index": 4, "num": "04", "type": "formula_calc", "caption": "复利放大镜：年费差 1.2%，10 年差多少？", "wechatImg": "posts/003-fund-fees-breakdown/dist/wechat/04.png", "xhsImg": "posts/003-fund-fees-breakdown/dist/xhs/04.png"}, {"index": 5, "num": "05", "type": "table", "caption": "一图速查：5 类基金隐性三费合理区间", "wechatImg": "posts/003-fund-fees-breakdown/dist/wechat/05.png", "xhsImg": "posts/003-fund-fees-breakdown/dist/xhs/05.png"}, {"index": 6, "num": "06", "type": "spectrum", "caption": "防踩雷必看：7 天 1.5% 的 4 条隐藏规则", "wechatImg": "posts/003-fund-fees-breakdown/dist/wechat/06.png", "xhsImg": "posts/003-fund-fees-breakdown/dist/xhs/06.png"}, {"index": 7, "num": "07", "type": "cta", "caption": "省下来的费率，都是 100% 确定收益", "wechatImg": "posts/003-fund-fees-breakdown/dist/wechat/07.png", "xhsImg": "posts/003-fund-fees-breakdown/dist/xhs/07.png"}], "copyXhs": "# Vol.03 小红书图文笔记文案（合规版）\n\n> ⚠️ **合规提醒**：发布时请只复制下方「标题备选」「正文文案」「推荐标签」；正文、图片与主动评论中严禁出现站外引流敏感词。\n\n---\n\n## 标题备选（均控制在 20 字以内）\n\n1. **基金费率全拆解！每天从净值暗扣的3笔钱**（推荐）\n2. **别只盯申购费！10万拿10年，费率差出2.2万**\n3. **明明拿满一周还被扣1.5%？基金费用避坑图**\n\n---\n\n## 正文文案\n\n很多人买基金只看弹窗里那点“申购费”，觉得打 1 折才花十几块钱，特别便宜。\n但真正长年累月吃掉复利的，其实是**账单不弹窗、每天从净值里悄悄扣掉的“隐性三费”**！\n\n今天用 7 页 **80号慢巴士·避坑手账**，把基金的两张账单一次拆透明👇\n\n🧾 **隐性三费都给了谁？（第 2~3 页）**\n只要你持有基金，哪怕一天不交易，每天都在按 `年费率 ÷ 365` 从基金总资产里扣费（晚上看到的净值已经是扣完后的）：\n1. **管理费**：给基金公司的工资（低费宽基可低至 0.15%/年，主动权益普遍约 1.20%/年）\n2. **托管费**：给托管银行的保险箱费（0.05%~0.20%/年）\n3. **销售服务费**：C 类专属，0.10%~0.60%/年\n（此外基金后台频繁换股还有佣金和印花税，换手率越高暗耗越大！）\n\n🧮 **10 万元拿 10 年，年费差 1.2% 会怎样？（第 4 页）**\n假设扣费前长期年化同为 8%：\n• **0.20%/年低费宽基** → 10 年后约 **21.19 万元**\n• **1.40%/年主动权益** → 10 年后约 **18.95 万元**\n仅仅因为费率，10 年复利直接差出 **2.24 万元**！\n\n🚨 **为什么明明拿够 7 天还被扣 1.5%？（第 6 页）**\n记住 4 条隐藏规则：\n• 算**自然日**（含周末），但从**确认日**起算，不是下单日！\n• 周五 15:00 后买要下周二才确认，最容易算错\n• 分批买遵循**先进先出**，但**定投每笔新份额独立计天**，全仓清仓时小心最近一期被收 1.5%！\n\n第 5 页整理了 **5 类基金隐性三费合理速查表**，先点个收藏⭐ 下次给持仓体检直接对照～\n\n我自己在「八十分记账」里会自动拉取每只持仓的管理费、托管费和 C 类服务费，顺手估算一年的隐性总成本，把暗扣的账摆到明面上心里踏实很多。\n\n💬 **车长点名**：你查过手里持仓最高的一只年费是多少吗？有没有算错确认日踩过 7 天 1.5%？评论区聊聊～\n\n---\n\n## 推荐标签（Hashtags）\n\n`#基金理财` `#基金入门` `#基金手续费` `#养基避坑` `#理财干货` `#80号慢巴士` `#指数基金` `#复利思维`\n\n---\n\n## 评论区高频提问合规回复模板（若读者问工具名称）\n\n- **安全回复 A**：「是我自己做的个人记账小工具叫「八十分记账」，全平台同名账号 **80号慢巴士** 的置顶内容里有放入口和手账索引～」\n- **安全回复 B**：「谢谢喜欢！叫「八十分记账」，因为目前还是个人小作品，全平台搜同名 **80号慢巴士** 都能找到～」\n", "copyWechat": "# Vol.03 微信公众号贴图文案\n\n## 标题备选（图片消息标题）\n\n1. **基金费用全拆解：除了 7 天 1.5%，每天从净值里暗扣的“隐性三费”有多贵？**（推荐）\n2. **10 万元拿 10 年，每年多交 1.2% 费率竟差出 2.24 万！一张表自查持仓费率**\n3. **80号慢巴士｜养基避坑第 3 课：看穿隐性三费与 7 天 1.5% 隐藏时间规则**\n\n---\n\n## 图片消息正文（简练实用版）\n\n买基金时，大家往往盯着弹窗里那十几块钱的申购费，却很少留意——**每天晚上看到的基金净值，其实早就悄悄扣完了一笔“日租费”**。\n\n今天「80号慢巴士」用 7 张手账卡片，帮你把基金的显性与隐性费用一次查透：\n\n1️⃣ **两张账单**：买/卖时按次收取的是**显性交易费**（申购费、赎回费）；只要持有就按自然日从基金净值里自动扣除的，是**隐性运作费**（管理费 + 托管费 + C 类销售服务费）。  \n2️⃣ **10 年复利差距**：同样投 10 万元、假设扣费前长期年化同为 8%，年运作费 **0.20%** 的低费宽基 vs **1.40%** 的主动基，1 年只差 1,200 元，5 年差 7,924 元，**10 年复利直接拉开 2.24 万元**！  \n3️⃣ **费率速查线**：2023 年费率改革后，不少主流宽基指数已降到 **0.15% 管理费 + 0.05% 托管费** 的地板价；跟踪同一条指数时，优先选低费版就是白捡的确定收益。  \n4️⃣ **避开 7 天 1.5% 惩罚费**：牢记 4 条规则——算**自然日**（含周末）、从**确认日**起算而非下单日、分批买入遵循**先进先出**、**定投每笔新份额独立计天**（全仓清仓时最容易误伤最新一期）。\n\n---\n\n第 5 张整理了 **「5 类基金隐性三费合理区间速查表」**，建议长按保存，抽空给自己的持仓做一次费率体检。\n\n如果你想一眼看清自己跨平台持仓每年的隐性运作费总共花掉多少钱，欢迎长按最后一张图里的太阳码，免费体验我们的自用小程序 **「八十分记账」**（纯本地记账优先，自动汇总每只基金的三费率与年度成本预估）。\n\n📌 **下期预告（Vol.04）**：指数基金 vs 主动基金——普通人怎么拿稳市场 Beta？\n\n> 仅作基金通识科普，不构成任何投资建议。市场有风险，投资需谨慎。\n"}, {"slug": "004-index-vs-active-funds", "volLabel": "Vol.04", "seriesTag": "Vol.04 · 指数与主动基金", "title": "指数基金 vs 主动基金 · 普通人怎么拿稳 市场 Beta？", "totalSlides": 7, "wechatCount": 7, "xhsCount": 7, "rendered": true, "slides": [{"index": 1, "num": "01", "type": "cover", "caption": "指数基金 vs 主动基金 · 普通人怎么拿稳 市场 Beta？", "wechatImg": "posts/004-index-vs-active-funds/dist/wechat/01.png", "xhsImg": "posts/004-index-vs-active-funds/dist/xhs/01.png"}, {"index": 2, "num": "02", "type": "formula_calc", "caption": "先懂 1 个公式：你的收益 从哪来？", "wechatImg": "posts/004-index-vs-active-funds/dist/wechat/02.png", "xhsImg": "posts/004-index-vs-active-funds/dist/xhs/02.png"}, {"index": 3, "num": "03", "type": "cards", "caption": "深度拆解：指数基金 vs 主动基金", "wechatImg": "posts/004-index-vs-active-funds/dist/wechat/03.png", "xhsImg": "posts/004-index-vs-active-funds/dist/xhs/03.png"}, {"index": 4, "num": "04", "type": "grid_notes", "caption": "为什么买主动基常 “基金赚，我亏”？", "wechatImg": "posts/004-index-vs-active-funds/dist/wechat/04.png", "xhsImg": "posts/004-index-vs-active-funds/dist/xhs/04.png"}, {"index": 5, "num": "05", "type": "table", "caption": "一图速查：指数基金 vs 主动基金 5 维对比", "wechatImg": "posts/004-index-vs-active-funds/dist/wechat/05.png", "xhsImg": "posts/004-index-vs-active-funds/dist/xhs/05.png"}, {"index": 6, "num": "06", "type": "spectrum", "caption": "30 秒抄作业：普通人的 80 分搭配方案", "wechatImg": "posts/004-index-vs-active-funds/dist/wechat/06.png", "xhsImg": "posts/004-index-vs-active-funds/dist/xhs/06.png"}, {"index": 7, "num": "07", "type": "cta", "caption": "给持仓贴上标签，一眼看清 主动与指数", "wechatImg": "posts/004-index-vs-active-funds/dist/wechat/07.png", "xhsImg": "posts/004-index-vs-active-funds/dist/xhs/07.png"}], "copyXhs": "# Vol.04 小红书图文笔记文案（合规版）\n\n> ⚠️ **合规提醒**：发布时请只复制下方「标题备选」「正文文案」「推荐标签」；正文、图片与主动评论中严禁出现站外引流敏感词。\n\n---\n\n## 标题备选（均控制在 20 字以内）\n\n1. **指数基金vs主动基金？普通人拿稳80分方案**（推荐）\n2. **为什么买主动基常“基金赚我亏”？1张图看懂**\n3. **不想天天盯季报！普通人选指数还是主动？**\n\n---\n\n## 正文文案\n\n很多人刚接触基金时都会纠结：到底是买“看着省心”的**指数基金**，还是买“可能有大神带飞”的**主动基金**？\n\n今天用 7 页 **80号慢巴士·选基手账**，把一个底层的收益公式拆给你看，纠结瞬间少一半👇\n\n🧮 **先看 1 个底层公式（第 2 页）**\n`实际收益 R = 市场平均 Beta + 选股超额 Alpha − 成本 Cost`\n• **指数基金**：按透明规则买一篮子股票，低费率（可低至 **0.20%/年**）稳拿市场 Beta。\n• **主动基金**：靠基金经理选股博 Alpha，但每年要多付约 **1.2%** 的管理与托管费差——也就是说，经理必须持续跑赢大盘 1.2% 以上，才刚够把多收的年费赚回来！\n\n⚠️ **为什么主动基常“基金赚钱，基民亏钱”？（第 4 页）**\n普通人挑主动基，最容易撞上 4 堵墙：\n1. 追买“去年业绩冠军”，刚好撞上风口切换；\n2. 遭遇“风格漂移”，名字写稳健却满仓追热点；\n3. 核心经理离职或规模暴涨，历史战绩瞬间失效；\n4. 大跌时看不懂持仓，怀疑经理水平慌张割肉。\n\n🚌 **普通人的 80 分抄作业方案（第 6 页）**\n• **没空研究季报**：长钱直接用低成本宽基指数打底，省心、透明、绝不漂移；\n• **想做一点进阶**：「核心 + 卫星」——**70%~80% 宽基指数**守住底盘，**20%~30%** 再去配自己研究透的卫星品种。\n\n第 5 页整理了 **指数 vs 主动 5 维度速查表**，先点个收藏⭐ 下次梳理持仓直接对照～\n\n我自己在「八十分记账」里会自动给每只持仓标出“主动 / 指数”和“大中小盘风格”，一眼就能看出自己有没有不小心买成“一堆名字不同、其实全押在同一赛道”的伪分散。\n\n💬 **车长点名**：你现在的持仓里，是指数基金占大头，还是主动基金更多？体验怎么样？评论区聊聊～\n\n---\n\n## 推荐标签（Hashtags）\n\n`#指数基金` `#主动基金` `#基金入门` `#基金理财` `#资产配置` `#理财干货` `#80号慢巴士` `#长期主义`\n\n---\n\n## 评论区高频提问合规回复模板（若读者问工具名称）\n\n- **安全回复 A**：「是我自己做的个人记账小工具叫「八十分记账」，全平台同名账号 **80号慢巴士** 的置顶内容里有放入口和手账索引～」\n- **安全回复 B**：「谢谢喜欢！叫「八十分记账」，因为目前还是个人小作品，全平台搜同名 **80号慢巴士** 都能找到～」\n", "copyWechat": "# Vol.04 微信公众号贴图文案\n\n## 标题备选（图片消息标题）\n\n1. **指数基金 vs 主动基金：拆解 `R = A + B - C`，普通人怎么拿稳市场 Beta？**（推荐）\n2. **为什么很多主动基“基金赚钱、基民亏钱”？一图看懂普通人的核心+卫星方案**\n3. **80号慢巴士｜选基第 4 课：普通人没空盯季报，该选指数还是主动？**\n\n---\n\n## 图片消息正文（简练实用版）\n\n刚接触基金时，几乎每个人都纠结过同一个问题：**到底该买按规则运行的指数基金，还是把钱交给专业基金经理打理的主动基金？**\n\n今天「80号慢巴士」用 7 张手账卡片，帮你从底层公式把这件事想透：\n\n1️⃣ **看懂收益公式 `R = A + B - C`**：你的真实回报 = 市场平均收益（Beta） + 选股超额（Alpha） − 费用成本（Cost）。主流宽基指数年运作费可低至 **0.20%**，而典型主动权益约 **1.40%**，主动基金每年必须先稳定跑赢市场 1.2%，才刚够赚回多收的费用。  \n2️⃣ **为什么主动基容易拿不住**：冠军魔咒（去年第一常押中单一风口）、风格漂移（名字与实际持仓不符）、经理离职与规模膨胀，以及大跌时因为看不懂底层持仓而慌张割肉。  \n3️⃣ **普通人的 80 分方案**：没精力跟踪季报的上班族，直接用低成本宽基指数打底；有余力研究的进阶者，可以采用 **「核心 70%~80% 宽基指数 + 卫星 20%~30% 主动/主题」** 的结构，先稳住基本盘，再锦上添花。\n\n---\n\n第 5 张和第 6 张分别整理了 **「指数 vs 主动 5 维速查表」** 与 **「30 秒搭配抄作业」**，建议长按保存备用。\n\n如果你想一眼看清自己手里跨平台持仓的 **主动/指数占比** 与 **大小盘风格分布**、顺手揪出“伪分散”，欢迎长按最后一张图里的太阳码，免费体验我们的自用小程序 **「八十分记账」**（纯本地记账优先，支持一键隐藏金额）。\n\n📌 **下期预告（Vol.05）**：常见 A 股宽基指数编制规则全拆解——沪深 300 / 中证 500 / 中证 1000 / 中证 A500 到底差在哪？\n\n> 仅作基金通识科普，不构成任何投资建议。市场有风险，投资需谨慎。\n"}, {"slug": "005-broad-index-rules", "volLabel": "Vol.05", "seriesTag": "Vol.05 · 指数与主动基金", "title": "宽基指数怎么选？ · 一图拆懂 4大主流宽基", "totalSlides": 7, "wechatCount": 7, "xhsCount": 7, "rendered": true, "slides": [{"index": 1, "num": "01", "type": "cover", "caption": "宽基指数怎么选？ · 一图拆懂 4大主流宽基", "wechatImg": "posts/005-broad-index-rules/dist/wechat/01.png", "xhsImg": "posts/005-broad-index-rules/dist/xhs/01.png"}, {"index": 2, "num": "02", "type": "spectrum", "caption": "先看排座：4 大宽基是怎么 切蛋糕 的？", "wechatImg": "posts/005-broad-index-rules/dist/wechat/02.png", "xhsImg": "posts/005-broad-index-rules/dist/xhs/02.png"}, {"index": 3, "num": "03", "type": "cards", "caption": "大盘底仓二选一：沪深 300 vs 中证 A500", "wechatImg": "posts/005-broad-index-rules/dist/wechat/03.png", "xhsImg": "posts/005-broad-index-rules/dist/xhs/03.png"}, {"index": 4, "num": "04", "type": "cards", "caption": "中小盘双引擎：中证 500 vs 中证 1000", "wechatImg": "posts/005-broad-index-rules/dist/wechat/04.png", "xhsImg": "posts/005-broad-index-rules/dist/xhs/04.png"}, {"index": 5, "num": "05", "type": "grid_notes", "caption": "挑宽基指数，避开这 4 个高频坑", "wechatImg": "posts/005-broad-index-rules/dist/wechat/05.png", "xhsImg": "posts/005-broad-index-rules/dist/xhs/05.png"}, {"index": 6, "num": "06", "type": "table", "caption": "一图速查：4 大 A 股宽基编制与定位矩阵", "wechatImg": "posts/005-broad-index-rules/dist/wechat/06.png", "xhsImg": "posts/005-broad-index-rules/dist/xhs/06.png"}, {"index": 7, "num": "07", "type": "cta", "caption": "看清大小盘分布，揪出账本里的 伪分散", "wechatImg": "posts/005-broad-index-rules/dist/wechat/07.png", "xhsImg": "posts/005-broad-index-rules/dist/xhs/07.png"}], "copyXhs": "# Vol.05 小红书图文笔记文案（合规版）\n\n> ⚠️ **合规提醒**：发布时请只复制下方「标题备选」「正文文案」「推荐标签」；正文、图片与主动评论中严禁出现站外引流敏感词。\n\n---\n\n## 标题备选（均控制在 20 字以内）\n\n1. **沪深300/A500/500/1000差在哪？1图看懂**（推荐）\n2. **别再买成伪分散！4大宽基指数编制规则拆解**\n3. **沪深300和中证A500怎么选？普通人底仓指南**\n\n---\n\n## 正文文案\n\n很多人想买宽基指数打底，一搜发现全是数字：**沪深 300、中证 A500、中证 500、中证 1000**……看着名字像亲戚，干脆每样买一点？\n千万别！**搞不清编制规则，很容易把同一批股票买重了！**\n\n整理了 7 页 **80号慢巴士·宽基手账**，带你一分钟拆清 4 大主流宽基👇\n\n🍰 **先看市值排座（第 2 页）**\n把全市场 A 股按市值从大到小排队：\n• **沪深 300**：第 1～300 名（大盘龙头，金融/消费权重偏高）\n• **中证 500**：第 301～800 名（中盘中坚，制造/医药/科技占比高）\n• **中证 1000**：第 801～1800 名（小盘锐兵，专精特新多、波动极剧烈）\n👉 这三位**成分股完全零重叠**！\n\n⚖️ **那中证 A500 又是谁？（第 3 页）**\n它换了套“行业均衡”新切法：不唯总市值论，从各个细分行业里挑龙头 + ESG 排雷，调低了传统金融权重，增加了电子、医药、电力设备等新经济占比。\n⚠️ **核心避坑**：中证 A500 和沪深 300 核心龙头重合度很高，**大盘底仓二选一就够了**，没必要同时买沪深 300 + 上证 50 + 中证 A500！\n\n🚨 **挑宽基 4 个高频坑（第 5 页）**\n1. 同类大盘重复买成“伪分散”\n2. 没比价买贵了年费（优先挑 **0.15%+0.05%** 低费档）\n3. 误入 `<5000 万` 迷你基（清盘风险+跟踪误差大）\n4. 纠结场内还是场外：上班族自动定投选场外联接就够省心\n\n第 6 页整理了 **4 大宽基编制与定位速查矩阵**，先点个收藏⭐ 下次精简持仓直接对照～\n\n我自己在「八十分记账」里会自动解析每只持仓的“大中小盘风格”，一眼就能看出自己有没有买重了大盘股，把 10 只重叠的基金精简成清爽的 3~5 只舒服太多。\n\n💬 **车长点名**：如果只留 1 只 A 股宽基当核心底仓，你会选沪深 300 还是中证 A500？评论区聊聊～\n\n---\n\n## 推荐标签（Hashtags）\n\n`#宽基指数` `#沪深300` `#中证A500` `#中证500` `#指数基金` `#基金入门` `#80号慢巴士` `#资产配置`\n\n---\n\n## 评论区高频提问合规回复模板（若读者问工具名称）\n\n- **安全回复 A**：「是我自己做的个人记账小工具叫「八十分记账」，全平台同名账号 **80号慢巴士** 的置顶内容里有放入口和手账索引～」\n- **安全回复 B**：「谢谢喜欢！叫「八十分记账」，因为目前还是个人小作品，全平台搜同名 **80号慢巴士** 都能找到～」\n", "copyWechat": "# Vol.05 微信公众号贴图文案\n\n## 标题备选（图片消息标题）\n\n1. **沪深 300 / 中证 A500 / 中证 500 / 中证 1000 到底差在哪？一图拆解编制规则**（推荐）\n2. **买了一堆宽基其实全买重了？看懂 4 大主流 A 股宽基，告别“伪分散”**\n3. **80号慢巴士｜宽基第 5 课：沪深 300 vs 中证 A500，普通人大盘底仓怎么选？**\n\n---\n\n## 图片消息正文（简练实用版）\n\n想用低成本宽基指数打底，却被 **沪深 300、中证 A500、中证 500、中证 1000** 这些名字绕晕了？今天「80号慢巴士」用 7 张手账卡片，帮你把 4 大主流宽基的底层编制规则一次拆透：\n\n1️⃣ **按市值排座的“零重叠铁三角”**：沪深 300 打包第 1~300 名大盘龙头；中证 500 打包第 301~800 名中盘中坚；中证 1000 打包第 801~1800 名小盘股。三者成分股完全不重叠，天然适合按需互补。  \n2️⃣ **新一代“行业均衡派”中证 A500**：不唯总市值论，而是从各细分行业里挑龙头并叠加 ESG 与互联互通筛选，行业结构更贴近新旧经济全貌。但它和沪深 300 重合度较高，**大盘底仓二选一即可**，不必同时买成“伪分散”。  \n3️⃣ **挑宽基的 4 个避坑细节**：同类大盘别重复买；跟踪同一指数优先挑 **0.15% 管理费 + 0.05% 托管费** 的低费版本；避开规模不足 5000 万的迷你基；上班族日常定投选场外 ETF 联接更省心。\n\n---\n\n第 6 张整理了 **「4 大 A 股宽基编制与定位速查矩阵」**，建议长按保存，给持仓做减法时直接对照。\n\n如果你想一键看清自己跨平台持仓的 **大盘 / 中盘 / 小盘风格分布**、顺手揪出重复持仓，欢迎长按最后一张图里的太阳码，免费体验我们的自用小程序 **「八十分记账」**（纯本地记账优先，自动解析风格标签与费率）。\n\n📌 **下期预告（Vol.06）**：为什么平台收益率常骗了你？跨平台记账、XIRR 真实年化与不焦虑的月度复盘模板。\n\n> 仅作基金通识科普，不构成任何投资建议。市场有风险，投资需谨慎。\n"}, {"slug": "006-xirr-and-monthly-review", "volLabel": "Vol.06", "seriesTag": "Vol.06 · 养基实操与复盘", "title": "平台收益率常骗了你？ · 用 XIRR 与初心 做复盘", "totalSlides": 7, "wechatCount": 7, "xhsCount": 7, "rendered": true, "slides": [{"index": 1, "num": "01", "type": "cover", "caption": "平台收益率常骗了你？ · 用 XIRR 与初心 做复盘", "wechatImg": "posts/006-xirr-and-monthly-review/dist/wechat/01.png", "xhsImg": "posts/006-xirr-and-monthly-review/dist/xhs/01.png"}, {"index": 2, "num": "02", "type": "grid_notes", "caption": "为什么平台收益率常让你 产生错觉？", "wechatImg": "posts/006-xirr-and-monthly-review/dist/wechat/02.png", "xhsImg": "posts/006-xirr-and-monthly-review/dist/xhs/02.png"}, {"index": 3, "num": "03", "type": "formula_calc", "caption": "看懂 XIRR：每块钱的真实年化效率", "wechatImg": "posts/006-xirr-and-monthly-review/dist/wechat/03.png", "xhsImg": "posts/006-xirr-and-monthly-review/dist/xhs/03.png"}, {"index": 4, "num": "04", "type": "cards", "caption": "不焦虑的复盘，做好 这两件小事 就够", "wechatImg": "posts/006-xirr-and-monthly-review/dist/wechat/04.png", "xhsImg": "posts/006-xirr-and-monthly-review/dist/xhs/04.png"}, {"index": 5, "num": "05", "type": "spectrum", "caption": "直接抄作业：每月 15 分钟 慢复盘 4 步法", "wechatImg": "posts/006-xirr-and-monthly-review/dist/wechat/05.png", "xhsImg": "posts/006-xirr-and-monthly-review/dist/xhs/05.png"}, {"index": 6, "num": "06", "type": "table", "caption": "一图对照：焦虑盯盘 vs 80 分慢巴士复盘", "wechatImg": "posts/006-xirr-and-monthly-review/dist/wechat/06.png", "xhsImg": "posts/006-xirr-and-monthly-review/dist/xhs/06.png"}, {"index": 7, "num": "07", "type": "cta", "caption": "这套慢复盘工作流，都装进了 八十分记账", "wechatImg": "posts/006-xirr-and-monthly-review/dist/wechat/07.png", "xhsImg": "posts/006-xirr-and-monthly-review/dist/xhs/07.png"}], "copyXhs": "# Vol.06 小红书图文笔记文案（合规版）\n\n> ⚠️ **合规提醒**：发布时请只复制下方「标题备选」「正文文案」「推荐标签」；正文、图片与主动评论中严禁出现站外引流敏感词。\n\n---\n\n## 标题备选（均控制在 20 字以内）\n\n1. **为什么平台收益率常骗了你？看懂XIRR复盘**（推荐）\n2. **告别天天盯盘焦虑！每月15分钟极简记账复盘**\n3. **跨平台养基太乱？我的80分月度复盘模板**\n\n---\n\n## 正文文案\n\n有没有这种感觉：在不同平台零零散散买了一堆基金，每天下午两点多忍不住刷好几遍估值，越看越焦虑，可真问自己“这一年整体到底跑得怎么样”，却根本算不清？\n\n其实很多时候，**是平台显示的“持有收益率”给了你视觉错觉！**\n\n作为 **80号慢巴士 Season 1 收官第 6 课**，整理了 7 页手账，送你一套每月只需 15 分钟的不焦虑复盘法👇\n\n🔍 **为什么平台收益率会骗人？（第 2~3 页）**\n• **不看时间**：拿 3 年赚 15%（年化才 4.77%）和拿 3 个月赚 15%，表面都写着 +15%；\n• **加仓摊薄**：前期赚 30%，后面刚加仓一大笔，收益率瞬间被摊薄到 3%；\n• **定投低估**：每月定投 1,000 元投满 1 年赚 720 元，平台显示 +6%，但资金平均只在场约半年，用 **XIRR（资金加权年化）** 一算，真实年化其实高达 **11.4%**！\n\n📒 **不焦虑的月度复盘，只需 4 步（第 5 页）**\n关掉每天的实时估值，每月固定一天花 15 分钟：\n1. **同步跨平台变动**（把不同平台的定投、分红归进同一张总表）\n2. **核对四笔钱与股债比例**（偏离目标 ±5% 再温和再平衡）\n3. **体检年费与满 30 天 XIRR**（看真实效率，剔除高费伪分散）\n4. **回看“买入初心”**（只要用钱期限与逻辑没变，就安心合上账本）\n\n我自己平时就用自做的「八十分记账」走完这套流程：自动算满 30 天的真实 XIRR、记录每笔“买入初心”、还能一键隐藏敏感金额生成月度卡片，彻底治好了我以前天天盯盘的内耗。\n\n🚌 Season 1 的 6 节基础课到这里就全部发车完毕啦！建议收藏合集慢慢看～\n\n💬 **车长点名**：你平时是每天刷估值，还是按月复盘？Season 2 你最想先看什么主题（债基细拆 / 红利低波 / 看懂季报 / 四笔钱实操）？评论区点菜～\n\n---\n\n## 推荐标签（Hashtags）\n\n`#基金复盘` `#XIRR` `#基金记账` `#理财干货` `#资产配置` `#80号慢巴士` `#告别焦虑` `#长期主义`\n\n---\n\n## 评论区高频提问合规回复模板（若读者问工具名称）\n\n- **安全回复 A**：「是我自己做的个人记账小工具叫「八十分记账」，全平台同名账号 **80号慢巴士** 的置顶内容里有放入口和手账索引～」\n- **安全回复 B**：「谢谢喜欢！叫「八十分记账」，因为目前还是个人小作品，全平台搜同名 **80号慢巴士** 都能找到～」\n", "copyWechat": "# Vol.06 微信公众号贴图文案\n\n## 标题备选（图片消息标题）\n\n1. **为什么平台收益率常骗了你？用 XIRR 真实年化与“买入初心”做每月 15 分钟复盘**（推荐）\n2. **跨平台养基太乱、天天盯盘好焦虑？送你一套极简 4 步月度复盘模板**\n3. **80号慢巴士｜Season 1 收官第 6 课：看懂 XIRR，告别情绪化追涨杀跌**\n\n---\n\n## 图片消息正文（简练实用版）\n\n在不同平台零零散散买了一堆基金，每天下午忍不住刷好几遍实时估值，可真问自己“这一年整体到底赚了多少、股债比例合不合理”，却往往一头雾水。\n\n今天是 **「80号慢巴士」Season 1 收官第 6 课**，用 7 张手账卡片，帮你理清收益率迷雾，搭好一套每月只需 15 分钟的慢复盘体系：\n\n1️⃣ **看穿平台收益率的 4 个盲区**：表面持有收益率不计持有时间（拿 3 年赚 15% 年化仅 4.77%）、大笔加仓瞬间摊薄比例、跨平台分散看不到全局、历史分红与清仓记录常被隐身。  \n2️⃣ **定投必看 XIRR（资金加权年化）**：同样每月定投 1,000 元投满 1 年赚 720 元，平台表面显示 `+6.0%`，但因为资金平均只在场约半年，用 XIRR 算出的真实年化其实高达 **约 11.4%**！（注意：持有满 30 天以上再看 XIRR 才靠谱）  \n3️⃣ **每月 15 分钟慢复盘 4 步清单**：同步跨平台变动 → 核对四笔钱与股债比例 → 体检年度隐性费率与 XIRR → 回看当初写下的**「买入初心」**，没变就安心合上账本。\n\n---\n\n第 3 张和第 5 张分别整理了 **「XIRR 3 场景实算对比」** 与 **「每月 15 分钟复盘 4 步法」**，建议长按保存，月末直接照着走一遍。\n\n这套“跨平台统一记账 + 满 30 天真实 XIRR + 买入初心备忘 + 一键隐藏金额脱敏复盘”的工作流，已经完整做进了我们的自用小程序 **「八十分记账」**——长按最后一张图里的太阳码即可免费体验。\n\n📌 **Season 2 预告**：接下来我们会继续深挖 **债基细拆、红利低波指数、3 分钟看懂基金季报、四笔钱家庭配置实操**，欢迎在评论区告诉车长你最想先看哪一期！\n\n> 仅作基金通识科普，不构成任何投资建议。市场有风险，投资需谨慎。\n"}];
+    const POSTS = [{"slug": "001-fund-categories", "volLabel": "Vol.01", "seriesTag": "Vol.01 · 基金品类地图", "title": "买基金前先认车厢 · 一图看懂 5大基金类别", "totalSlides": 7, "wechatCount": 7, "xhsCount": 7, "rendered": true, "slides": [{"index": 1, "num": "01", "type": "cover", "caption": "买基金前先认车厢 · 一图看懂 5大基金类别", "wechatImg": "posts/001-fund-categories/dist/wechat/01.png", "xhsImg": "posts/001-fund-categories/dist/xhs/01.png"}, {"index": 2, "num": "02", "type": "spectrum", "caption": "先看全景：5 类基金的 风险与收益阶梯", "wechatImg": "posts/001-fund-categories/dist/wechat/02.png", "xhsImg": "posts/001-fund-categories/dist/xhs/02.png"}, {"index": 3, "num": "03", "type": "cards", "caption": "稳健双人组：货币基金 vs 债券基金", "wechatImg": "posts/001-fund-categories/dist/wechat/03.png", "xhsImg": "posts/001-fund-categories/dist/xhs/03.png"}, {"index": 4, "num": "04", "type": "cards", "caption": "进攻双主角：混合基金 vs 股票基金", "wechatImg": "posts/001-fund-categories/dist/wechat/04.png", "xhsImg": "posts/001-fund-categories/dist/xhs/04.png"}, {"index": 5, "num": "05", "type": "grid_notes", "caption": "出海直通车：QDII 基金必懂的 4 个冷知识", "wechatImg": "posts/001-fund-categories/dist/wechat/05.png", "xhsImg": "posts/001-fund-categories/dist/xhs/05.png"}, {"index": 6, "num": "06", "type": "table", "caption": "一图速查：5 大类基金 × 四笔钱怎么配？", "wechatImg": "posts/001-fund-categories/dist/wechat/06.png", "xhsImg": "posts/001-fund-categories/dist/xhs/06.png"}, {"index": 7, "num": "07", "type": "cta", "caption": "看懂分类之后，把自己的 账本理清楚", "wechatImg": "posts/001-fund-categories/dist/wechat/07.png", "xhsImg": "posts/001-fund-categories/dist/xhs/07.png"}], "copyXhs": {"titles": [{"text": "买基前必看！一图分清 5 大类基金不踩坑🚌", "badge": "推荐"}, {"text": "养基第1课：货币/债基/混合/股基/QDII全图解", "badge": ""}, {"text": "别再乱买基金了！先按“四笔钱”认清这 5 节车厢", "badge": ""}], "body": "很多新手买基金一跌就慌，其实多半不是眼光差，而是用钱的时间和基金脾气没对上👇\n把半年内要用的钱放进高波动股票里，遇到一点颠簸肯定坐不住。\n\n整理了 7 页 80号慢巴士·基金手账，帮大家把最常见的 5 大类基金 一次性摸清底细：\n\n🚌 1号车厢｜货币基金（活钱底座）\n主要投短期存单和国债工具，0 申赎费，图的就是稳和随时能取，放应急备用金最合适。\n\n🛡️ 2号车厢｜债券基金（组合压舱石）\n硬规矩 80% 以上买债券。但别光看名字都叫债基——纯债基和带可转债/股票的 “固收+”，波动体验差非常多！\n\n⚖️ 3号车厢｜混合基金（最容易看走眼）\n名字没写明白，一定要点开看后缀：偏债混合偏向稳健，偏股混合跌起来基本等同股票基，买 5 只不同名字的偏股混合也不算真分散。\n\n🚀 4号车厢｜股票基金（5年以上长钱发动机）\n硬规矩 80% 以上投股票。长期靠企业盈利增长赚钱，但中途遇到 20%~30% 回撤并不稀奇，拿得住的前提是这笔钱短期真的不用。\n\n🌍 5号车厢｜QDII 基金（出海直通车）\n买海外资产的合规通道，记住 4 个冷知识：限额度 / 看汇率 / T+2 净值慢 / 场内防高溢价。\n\n📌 第 6 页做了一张 「5大类基金 × 四笔钱」速查表，先收藏起来，下次买基前先对照一下座位！\n\n我自己平常在不同平台买的基金比较杂，都会用自用的 「八十分记账」 小本本按“四笔钱”和“底层大类资产”自动分个类（第 7 页有功能介绍），这样大盘震荡时心里特别稳～\n\n💬 车长点名：你现在持仓里占比最大的是哪一类基金？评论区聊聊，下期 Vol.02 带你一图算清 「买基金选 A 类还是 C 类」 怎么挑不交冤枉钱！", "tags": "#基金入门 #基金理财 #理财知识科普 #基金新手 #资产配置 #80号慢巴士 #四笔钱 #理性养基", "replies": [{"label": "安全回复 A", "text": "是我自己做的个人记账小工具叫「八十分记账」，因为目前是个人小作品所以主页暂时搜不到，全平台同名账号 80号慢巴士 置顶笔记里有放它的直达入口和完整科普卡片～"}, {"label": "安全回复 B", "text": "谢谢喜欢！界面就是图里那个风格，叫「八十分记账」，全平台搜同名 80号慢巴士 都能找到这个工具的入口，也可以先点进小群看置顶说明～"}], "extras": []}, "copyWechat": {"titles": [{"text": "买基金前先认车厢：一图看懂货币/债券/混合/股票/QDII（附速查表）", "badge": "推荐，搜一搜关键词全覆盖"}, {"text": "为什么你买了一堆基金还是心慌？先把这 5 类基金放进「四笔钱」里", "badge": ""}, {"text": "80号慢巴士发车｜普通人买基金第 1 课：5 大类基金全景笔记", "badge": ""}], "body": "很多朋友买基金容易焦虑，往往不是选错了某只产品，而是把半年内要用的生活费，买进了波动剧烈的股票基金里——车厢没分清，遇到市场颠簸自然坐不住。\n\n今天「80号慢巴士」带你用 7 张手账卡片，一次性理清国内公募基金最常见的 5 大类别：\n\n1️⃣ 货币基金：活钱底座，追求本金安全与流动性，放 3～6 个月应急钱。\n2️⃣ 债券基金：80% 以上投债券；注意分清“纯债基”和带股票/转债的“固收+”。\n3️⃣ 混合基金：股债灵活搭配，别只看基金名字，务必看清是“偏股”还是“偏债”。\n4️⃣ 股票基金：80% 以上买股票，靠企业长期盈利增长赚钱，只适合 5 年以上不用的长钱。\n5️⃣ QDII 基金：用人民币买海外资产，重点盯住外汇额度、汇率波动、T+2 净值延迟和场内溢价 4 条规则。\n\n第 6 张图是一张 「5 大类基金 × 四笔钱」速查表，建议长按保存备用。\n\n如果你想把分散在不同平台里的基金也按 「四笔钱」 和 「7 大类底层资产」 自动归个类、顺便记录每笔买入初心，欢迎长按最后一张图里的太阳码，免费体验我们的自用记账小程序 「八十分记账」（纯本地记账优先，支持一键隐藏敏感金额）。\n\n📌 下期预告（Vol.02）：买基金选 A 类还是 C 类？一张表算清持有天数临界点，不再多交冤枉钱。\n\n仅作基金通识科普，不构成任何投资建议。市场有风险，投资需谨慎。", "tags": "", "replies": [], "extras": []}}, {"slug": "002-fund-class-a-vs-c", "volLabel": "Vol.02", "seriesTag": "Vol.02 · 费用与份额避坑", "title": "买基金选 A 还是 C？ · 一张表算清 临界天数", "totalSlides": 7, "wechatCount": 7, "xhsCount": 7, "rendered": true, "slides": [{"index": 1, "num": "01", "type": "cover", "caption": "买基金选 A 还是 C？ · 一张表算清 临界天数", "wechatImg": "posts/002-fund-class-a-vs-c/dist/wechat/01.png", "xhsImg": "posts/002-fund-class-a-vs-c/dist/xhs/01.png"}, {"index": 2, "num": "02", "type": "cards", "caption": "先看本质：A 类 vs C 类 到底差在哪？", "wechatImg": "posts/002-fund-class-a-vs-c/dist/wechat/02.png", "xhsImg": "posts/002-fund-class-a-vs-c/dist/xhs/02.png"}, {"index": 3, "num": "03", "type": "formula_calc", "caption": "别盲背“1 年”：用 1 个公式 算清 10 万元账", "wechatImg": "posts/002-fund-class-a-vs-c/dist/wechat/03.png", "xhsImg": "posts/002-fund-class-a-vs-c/dist/xhs/03.png"}, {"index": 4, "num": "04", "type": "table", "caption": "一图速查：4 类常见基金的 A/C 临界天数", "wechatImg": "posts/002-fund-class-a-vs-c/dist/wechat/04.png", "xhsImg": "posts/002-fund-class-a-vs-c/dist/xhs/04.png"}, {"index": 5, "num": "05", "type": "grid_notes", "caption": "避坑清单：选 A/C 最容易踩的 4 个误区", "wechatImg": "posts/002-fund-class-a-vs-c/dist/wechat/05.png", "xhsImg": "posts/002-fund-class-a-vs-c/dist/xhs/05.png"}, {"index": 6, "num": "06", "type": "spectrum", "caption": "30 秒抄作业：按你的 用钱计划 直接选", "wechatImg": "posts/002-fund-class-a-vs-c/dist/wechat/06.png", "xhsImg": "posts/002-fund-class-a-vs-c/dist/xhs/06.png"}, {"index": 7, "num": "07", "type": "cta", "caption": "把每一笔隐性成本，都记在 明面上", "wechatImg": "posts/002-fund-class-a-vs-c/dist/wechat/07.png", "xhsImg": "posts/002-fund-class-a-vs-c/dist/xhs/07.png"}], "copyXhs": {"titles": [{"text": "买基选A还是C？1张表算清真不亏的持有天数", "badge": "推荐"}, {"text": "别再死背1年分界线！A类C类基金10万费用实算", "badge": ""}, {"text": "看似0手续费的C类基金，拿3年悄悄多扣多少钱？", "badge": ""}], "body": "很多人挑基金时都背过“短期选 C、长期选 A，超过 1 年就选 A”。\n但实际算一笔账就会发现：不同类型的基金，A 类和 C 类的真实临界天数从 3 个月到 3 年多不等！\n\n整理了 7 页 80号慢巴士·避坑手账，教你一分钟算清这笔账👇\n\n🎫 先分清怎么收费（第 2 页）\n同一只基金的 A 类和 C 类，基金经理、持仓股票/债券完全一模一样：\n• A 类是买票制：买入交一次申购费（1 折约 0.06%~0.15%），每年销售服务费 0%，拿满 1~2 年常免赎回。\n• C 类是按天计费：0 申购费，但每天从净值里悄悄扣 0.10%~0.60%/年 的销售服务费！\n\n🧮 10 万元实算差多少？（第 3 页）\n以常见主动偏股基金为例（A 类 1 折 0.15%，C 类服务费 0.40%/年）：\n• 拿 6 个月：C 类省约 453 元\n• 拿满 1 年：两类几乎打平（约 400 vs 400）\n• 拿满 3 年：A 类省 1,050 元\n• 拿满 5 年：A 类直接省下 1,850 元！\n\n⚠️ 最容易被忽略的纯债基（第 4 页）\n纯债基收益本身就薄，只要准备存放 4 个月以上，选 A 类往往比 C 类划算得多，别让每年 0.25%~0.30% 的服务费吃掉近一成票息。\n\n🚨 新手必避 4 个坑（第 5 页）\n1. 0 申购费 ≠ 免费（天天从净值里扣）\n2. C 类净值比 A 类低，不是打折，是因为累计扣了服务费\n3. 算 A 类成本别忘了加上 1 年内的赎回费阶梯\n4. 不管 A 还是 C，持有不到 7 天卖出都有 1.5% 惩罚费！\n\n第 6 页还做了 30 秒抄作业决策指南（包含长期定投“前期 A + 尾声 C”小技巧），先点个收藏⭐ 下次加自选直接对照～\n\n我自己在「八十分记账」里会自动把每只持仓的管理费、托管费和 C 类服务费折算成年化成本，这样一看就知道哪些长钱其实默默在多花成本。\n\n💬 车长点名：你平时买基金习惯选 A 还是 C？有没有不小心踩过 7 天 1.5% 的坑？评论区聊聊～", "tags": "#基金理财 #基金入门 #基金AC类 #理财干货 #养基避坑 #80号慢巴士 #基金手续费 #资产配置", "replies": [{"label": "安全回复 A", "text": "是我自己做的个人记账小工具叫「八十分记账」，全平台同名账号 80号慢巴士 的置顶笔记里有放它的工具入口和科普卡片索引～"}, {"label": "安全回复 B", "text": "谢谢喜欢！叫「八十分记账」，因为目前还是个人小作品所以主页暂时搜不到，全平台搜同名 80号慢巴士 都能找到入口～"}], "extras": []}, "copyWechat": {"titles": [{"text": "买基金选 A 类还是 C 类？别死背“1 年分界线”，一张表算清临界天数", "badge": "推荐，搜一搜关键词全覆盖"}, {"text": "看似 0 申购费的 C 类基金，持有 3 年多花了多少钱？10 万元账单拆解", "badge": ""}, {"text": "80号慢巴士｜养基避坑第 2 课：A/C 份额选择公式与 4 大常见误区", "badge": ""}], "body": "很多人买基金时都听过一句顺口溜：“短期买 C，长期买 A，分界线是 1 年。”\n但真到自己买的时候才发现——同一只纯债基金和主动股票基金，A/C 类的真实打平天数能差出好几倍。\n\n今天「80号慢巴士」用 7 张手账卡片，帮你把 A 类和 C 类的成本账一次算透：\n\n1️⃣ 本质区别：同一只基金的 A 类与 C 类，经理、持仓、管理费、托管费完全相同，唯一区别是A 类买票上车（一次性申购费 + 阶梯赎回费），C 类按天扣费（0 申购费 + 每天从净值里自动扣年化销售服务费）。\n2️⃣ 万能公式：临界天数 ≈ (A类申购费 + 赎回费差) ÷ C类年服务费 × 365。\n3️⃣ 10 万元实算：以 1 折买常见主动偏股基为例（C 类服务费 0.40%/年），6 个月 C 类省约 453 元；满 1 年基本打平（400 vs 400）；拿满 3 年 A 类反省 1,050 元；拿满 5 年能省出 1,850 元。\n4️⃣ 极易忽略的纯债基：纯债基收益率本来就温和，只要稳健资金准备放 4 个月以上，选 A 类往往更划算！\n5️⃣ 避开 4 个坑：别把“0 申购费”当免费、别误以为 C 类净值低就是打折、算 A 类别漏掉赎回阶梯、无论 A 还是 C 都要管住手避开 <7 天 1.5% 的惩罚性赎回费。\n\n第 4 张和第 6 张分别整理了 「4 类常见基金临界点速查表」 与 「30 秒决策指南」，建议长按保存备用。\n\n如果你想看清自己手里每只基金的 管理费 + 托管费 + C 类销售服务费 一年到底花掉多少钱，欢迎长按最后一张图里的太阳码，免费体验我们的自用记账小程序 「八十分记账」（纯本地记账优先，自动汇总隐性运作成本与持有满 30 天的真实 XIRR 年化）。\n\n📌 下期预告（Vol.03）：基金费用全拆解——除了 7 天 1.5%，还有哪些钱是每天悄悄从净值里扣掉的？\n\n仅作基金通识科普，不构成任何投资建议。市场有风险，投资需谨慎。", "tags": "", "replies": [], "extras": []}}, {"slug": "003-fund-fees-breakdown", "volLabel": "Vol.03", "seriesTag": "Vol.03 · 费用与份额避坑", "title": "基金费用全拆解 · 避开 7天1.5% 与隐性三费", "totalSlides": 7, "wechatCount": 7, "xhsCount": 7, "rendered": true, "slides": [{"index": 1, "num": "01", "type": "cover", "caption": "基金费用全拆解 · 避开 7天1.5% 与隐性三费", "wechatImg": "posts/003-fund-fees-breakdown/dist/wechat/01.png", "xhsImg": "posts/003-fund-fees-breakdown/dist/xhs/01.png"}, {"index": 2, "num": "02", "type": "cards", "caption": "先认清：每只基金都有 两张收费账单", "wechatImg": "posts/003-fund-fees-breakdown/dist/wechat/02.png", "xhsImg": "posts/003-fund-fees-breakdown/dist/xhs/02.png"}, {"index": 3, "num": "03", "type": "grid_notes", "caption": "拆开净值看：藏在里面的 4 笔隐性花销", "wechatImg": "posts/003-fund-fees-breakdown/dist/wechat/03.png", "xhsImg": "posts/003-fund-fees-breakdown/dist/xhs/03.png"}, {"index": 4, "num": "04", "type": "formula_calc", "caption": "复利放大镜：年费差 1.2%，10 年差多少？", "wechatImg": "posts/003-fund-fees-breakdown/dist/wechat/04.png", "xhsImg": "posts/003-fund-fees-breakdown/dist/xhs/04.png"}, {"index": 5, "num": "05", "type": "table", "caption": "一图速查：5 类基金隐性三费合理区间", "wechatImg": "posts/003-fund-fees-breakdown/dist/wechat/05.png", "xhsImg": "posts/003-fund-fees-breakdown/dist/xhs/05.png"}, {"index": 6, "num": "06", "type": "spectrum", "caption": "防踩雷必看：7 天 1.5% 的 4 条隐藏规则", "wechatImg": "posts/003-fund-fees-breakdown/dist/wechat/06.png", "xhsImg": "posts/003-fund-fees-breakdown/dist/xhs/06.png"}, {"index": 7, "num": "07", "type": "cta", "caption": "省下来的费率，都是 100% 确定收益", "wechatImg": "posts/003-fund-fees-breakdown/dist/wechat/07.png", "xhsImg": "posts/003-fund-fees-breakdown/dist/xhs/07.png"}], "copyXhs": {"titles": [{"text": "基金费率全拆解！每天从净值暗扣的3笔钱", "badge": "推荐"}, {"text": "别只盯申购费！10万拿10年，费率差出2.2万", "badge": ""}, {"text": "明明拿满一周还被扣1.5%？基金费用避坑图", "badge": ""}], "body": "很多人买基金只看弹窗里那点“申购费”，觉得打 1 折才花十几块钱，特别便宜。\n但真正长年累月吃掉复利的，其实是账单不弹窗、每天从净值里悄悄扣掉的“隐性三费”！\n\n今天用 7 页 80号慢巴士·避坑手账，把基金的两张账单一次拆透明👇\n\n🧾 隐性三费都给了谁？（第 2~3 页）\n只要你持有基金，哪怕一天不交易，每天都在按 年费率 ÷ 365 从基金总资产里扣费（晚上看到的净值已经是扣完后的）：\n1. 管理费：给基金公司的工资（低费宽基可低至 0.15%/年，主动权益普遍约 1.20%/年）\n2. 托管费：给托管银行的保险箱费（0.05%~0.20%/年）\n3. 销售服务费：C 类专属，0.10%~0.60%/年\n（此外基金后台频繁换股还有佣金和印花税，换手率越高暗耗越大！）\n\n🧮 10 万元拿 10 年，年费差 1.2% 会怎样？（第 4 页）\n假设扣费前长期年化同为 8%：\n• 0.20%/年低费宽基 → 10 年后约 21.19 万元\n• 1.40%/年主动权益 → 10 年后约 18.95 万元\n仅仅因为费率，10 年复利直接差出 2.24 万元！\n\n🚨 为什么明明拿够 7 天还被扣 1.5%？（第 6 页）\n记住 4 条隐藏规则：\n• 算自然日（含周末），但从确认日起算，不是下单日！\n• 周五 15:00 后买要下周二才确认，最容易算错\n• 分批买遵循先进先出，但定投每笔新份额独立计天，全仓清仓时小心最近一期被收 1.5%！\n\n第 5 页整理了 5 类基金隐性三费合理速查表，先点个收藏⭐ 下次给持仓体检直接对照～\n\n我自己在「八十分记账」里会自动拉取每只持仓的管理费、托管费和 C 类服务费，顺手估算一年的隐性总成本，把暗扣的账摆到明面上心里踏实很多。\n\n💬 车长点名：你查过手里持仓最高的一只年费是多少吗？有没有算错确认日踩过 7 天 1.5%？评论区聊聊～", "tags": "#基金理财 #基金入门 #基金手续费 #养基避坑 #理财干货 #80号慢巴士 #指数基金 #复利思维", "replies": [{"label": "安全回复 A", "text": "是我自己做的个人记账小工具叫「八十分记账」，全平台同名账号 80号慢巴士 的置顶内容里有放入口和手账索引～"}, {"label": "安全回复 B", "text": "谢谢喜欢！叫「八十分记账」，因为目前还是个人小作品，全平台搜同名 80号慢巴士 都能找到～"}], "extras": []}, "copyWechat": {"titles": [{"text": "基金费用全拆解：除了 7 天 1.5%，每天从净值里暗扣的“隐性三费”有多贵？", "badge": "推荐"}, {"text": "10 万元拿 10 年，每年多交 1.2% 费率竟差出 2.24 万！一张表自查持仓费率", "badge": ""}, {"text": "80号慢巴士｜养基避坑第 3 课：看穿隐性三费与 7 天 1.5% 隐藏时间规则", "badge": ""}], "body": "买基金时，大家往往盯着弹窗里那十几块钱的申购费，却很少留意——每天晚上看到的基金净值，其实早就悄悄扣完了一笔“日租费”。\n\n今天「80号慢巴士」用 7 张手账卡片，帮你把基金的显性与隐性费用一次查透：\n\n1️⃣ 两张账单：买/卖时按次收取的是显性交易费（申购费、赎回费）；只要持有就按自然日从基金净值里自动扣除的，是隐性运作费（管理费 + 托管费 + C 类销售服务费）。\n2️⃣ 10 年复利差距：同样投 10 万元、假设扣费前长期年化同为 8%，年运作费 0.20% 的低费宽基 vs 1.40% 的主动基，1 年只差 1,200 元，5 年差 7,924 元，10 年复利直接拉开 2.24 万元！\n3️⃣ 费率速查线：2023 年费率改革后，不少主流宽基指数已降到 0.15% 管理费 + 0.05% 托管费 的地板价；跟踪同一条指数时，优先选低费版就是白捡的确定收益。\n4️⃣ 避开 7 天 1.5% 惩罚费：牢记 4 条规则——算自然日（含周末）、从确认日起算而非下单日、分批买入遵循先进先出、定投每笔新份额独立计天（全仓清仓时最容易误伤最新一期）。\n\n第 5 张整理了 「5 类基金隐性三费合理区间速查表」，建议长按保存，抽空给自己的持仓做一次费率体检。\n\n如果你想一眼看清自己跨平台持仓每年的隐性运作费总共花掉多少钱，欢迎长按最后一张图里的太阳码，免费体验我们的自用小程序 「八十分记账」（纯本地记账优先，自动汇总每只基金的三费率与年度成本预估）。\n\n📌 下期预告（Vol.04）：指数基金 vs 主动基金——普通人怎么拿稳市场 Beta？\n\n仅作基金通识科普，不构成任何投资建议。市场有风险，投资需谨慎。", "tags": "", "replies": [], "extras": []}}, {"slug": "004-index-vs-active-funds", "volLabel": "Vol.04", "seriesTag": "Vol.04 · 指数与主动基金", "title": "指数基金 vs 主动基金 · 普通人怎么拿稳 市场 Beta？", "totalSlides": 7, "wechatCount": 7, "xhsCount": 7, "rendered": true, "slides": [{"index": 1, "num": "01", "type": "cover", "caption": "指数基金 vs 主动基金 · 普通人怎么拿稳 市场 Beta？", "wechatImg": "posts/004-index-vs-active-funds/dist/wechat/01.png", "xhsImg": "posts/004-index-vs-active-funds/dist/xhs/01.png"}, {"index": 2, "num": "02", "type": "formula_calc", "caption": "先懂 1 个公式：你的收益 从哪来？", "wechatImg": "posts/004-index-vs-active-funds/dist/wechat/02.png", "xhsImg": "posts/004-index-vs-active-funds/dist/xhs/02.png"}, {"index": 3, "num": "03", "type": "cards", "caption": "深度拆解：指数基金 vs 主动基金", "wechatImg": "posts/004-index-vs-active-funds/dist/wechat/03.png", "xhsImg": "posts/004-index-vs-active-funds/dist/xhs/03.png"}, {"index": 4, "num": "04", "type": "grid_notes", "caption": "为什么买主动基常 “基金赚，我亏”？", "wechatImg": "posts/004-index-vs-active-funds/dist/wechat/04.png", "xhsImg": "posts/004-index-vs-active-funds/dist/xhs/04.png"}, {"index": 5, "num": "05", "type": "table", "caption": "一图速查：指数基金 vs 主动基金 5 维对比", "wechatImg": "posts/004-index-vs-active-funds/dist/wechat/05.png", "xhsImg": "posts/004-index-vs-active-funds/dist/xhs/05.png"}, {"index": 6, "num": "06", "type": "spectrum", "caption": "30 秒抄作业：普通人的 80 分搭配方案", "wechatImg": "posts/004-index-vs-active-funds/dist/wechat/06.png", "xhsImg": "posts/004-index-vs-active-funds/dist/xhs/06.png"}, {"index": 7, "num": "07", "type": "cta", "caption": "给持仓贴上标签，一眼看清 主动与指数", "wechatImg": "posts/004-index-vs-active-funds/dist/wechat/07.png", "xhsImg": "posts/004-index-vs-active-funds/dist/xhs/07.png"}], "copyXhs": {"titles": [{"text": "指数基金vs主动基金？普通人拿稳80分方案", "badge": "推荐"}, {"text": "为什么买主动基常“基金赚我亏”？1张图看懂", "badge": ""}, {"text": "不想天天盯季报！普通人选指数还是主动？", "badge": ""}], "body": "很多人刚接触基金时都会纠结：到底是买“看着省心”的指数基金，还是买“可能有大神带飞”的主动基金？\n\n今天用 7 页 80号慢巴士·选基手账，把一个底层的收益公式拆给你看，纠结瞬间少一半👇\n\n🧮 先看 1 个底层公式（第 2 页）\n实际收益 R = 市场平均 Beta + 选股超额 Alpha − 成本 Cost\n• 指数基金：按透明规则买一篮子股票，低费率（可低至 0.20%/年）稳拿市场 Beta。\n• 主动基金：靠基金经理选股博 Alpha，但每年要多付约 1.2% 的管理与托管费差——也就是说，经理必须持续跑赢大盘 1.2% 以上，才刚够把多收的年费赚回来！\n\n⚠️ 为什么主动基常“基金赚钱，基民亏钱”？（第 4 页）\n普通人挑主动基，最容易撞上 4 堵墙：\n1. 追买“去年业绩冠军”，刚好撞上风口切换；\n2. 遭遇“风格漂移”，名字写稳健却满仓追热点；\n3. 核心经理离职或规模暴涨，历史战绩瞬间失效；\n4. 大跌时看不懂持仓，怀疑经理水平慌张割肉。\n\n🚌 普通人的 80 分抄作业方案（第 6 页）\n• 没空研究季报：长钱直接用低成本宽基指数打底，省心、透明、绝不漂移；\n• 想做一点进阶：「核心 + 卫星」——70%~80% 宽基指数守住底盘，20%~30% 再去配自己研究透的卫星品种。\n\n第 5 页整理了 指数 vs 主动 5 维度速查表，先点个收藏⭐ 下次梳理持仓直接对照～\n\n我自己在「八十分记账」里会自动给每只持仓标出“主动 / 指数”和“大中小盘风格”，一眼就能看出自己有没有不小心买成“一堆名字不同、其实全押在同一赛道”的伪分散。\n\n💬 车长点名：你现在的持仓里，是指数基金占大头，还是主动基金更多？体验怎么样？评论区聊聊～", "tags": "#指数基金 #主动基金 #基金入门 #基金理财 #资产配置 #理财干货 #80号慢巴士 #长期主义", "replies": [{"label": "安全回复 A", "text": "是我自己做的个人记账小工具叫「八十分记账」，全平台同名账号 80号慢巴士 的置顶内容里有放入口和手账索引～"}, {"label": "安全回复 B", "text": "谢谢喜欢！叫「八十分记账」，因为目前还是个人小作品，全平台搜同名 80号慢巴士 都能找到～"}], "extras": []}, "copyWechat": {"titles": [{"text": "指数基金 vs 主动基金：拆解 R = A + B - C，普通人怎么拿稳市场 Beta？", "badge": "推荐"}, {"text": "为什么很多主动基“基金赚钱、基民亏钱”？一图看懂普通人的核心+卫星方案", "badge": ""}, {"text": "80号慢巴士｜选基第 4 课：普通人没空盯季报，该选指数还是主动？", "badge": ""}], "body": "刚接触基金时，几乎每个人都纠结过同一个问题：到底该买按规则运行的指数基金，还是把钱交给专业基金经理打理的主动基金？\n\n今天「80号慢巴士」用 7 张手账卡片，帮你从底层公式把这件事想透：\n\n1️⃣ 看懂收益公式 R = A + B - C：你的真实回报 = 市场平均收益（Beta） + 选股超额（Alpha） − 费用成本（Cost）。主流宽基指数年运作费可低至 0.20%，而典型主动权益约 1.40%，主动基金每年必须先稳定跑赢市场 1.2%，才刚够赚回多收的费用。\n2️⃣ 为什么主动基容易拿不住：冠军魔咒（去年第一常押中单一风口）、风格漂移（名字与实际持仓不符）、经理离职与规模膨胀，以及大跌时因为看不懂底层持仓而慌张割肉。\n3️⃣ 普通人的 80 分方案：没精力跟踪季报的上班族，直接用低成本宽基指数打底；有余力研究的进阶者，可以采用 「核心 70%~80% 宽基指数 + 卫星 20%~30% 主动/主题」 的结构，先稳住基本盘，再锦上添花。\n\n第 5 张和第 6 张分别整理了 「指数 vs 主动 5 维速查表」 与 「30 秒搭配抄作业」，建议长按保存备用。\n\n如果你想一眼看清自己手里跨平台持仓的 主动/指数占比 与 大小盘风格分布、顺手揪出“伪分散”，欢迎长按最后一张图里的太阳码，免费体验我们的自用小程序 「八十分记账」（纯本地记账优先，支持一键隐藏金额）。\n\n📌 下期预告（Vol.05）：常见 A 股宽基指数编制规则全拆解——沪深 300 / 中证 500 / 中证 1000 / 中证 A500 到底差在哪？\n\n仅作基金通识科普，不构成任何投资建议。市场有风险，投资需谨慎。", "tags": "", "replies": [], "extras": []}}, {"slug": "005-broad-index-rules", "volLabel": "Vol.05", "seriesTag": "Vol.05 · 指数与主动基金", "title": "宽基指数怎么选？ · 一图拆懂 4大主流宽基", "totalSlides": 7, "wechatCount": 7, "xhsCount": 7, "rendered": true, "slides": [{"index": 1, "num": "01", "type": "cover", "caption": "宽基指数怎么选？ · 一图拆懂 4大主流宽基", "wechatImg": "posts/005-broad-index-rules/dist/wechat/01.png", "xhsImg": "posts/005-broad-index-rules/dist/xhs/01.png"}, {"index": 2, "num": "02", "type": "spectrum", "caption": "先看排座：4 大宽基是怎么 切蛋糕 的？", "wechatImg": "posts/005-broad-index-rules/dist/wechat/02.png", "xhsImg": "posts/005-broad-index-rules/dist/xhs/02.png"}, {"index": 3, "num": "03", "type": "cards", "caption": "大盘底仓二选一：沪深 300 vs 中证 A500", "wechatImg": "posts/005-broad-index-rules/dist/wechat/03.png", "xhsImg": "posts/005-broad-index-rules/dist/xhs/03.png"}, {"index": 4, "num": "04", "type": "cards", "caption": "中小盘双引擎：中证 500 vs 中证 1000", "wechatImg": "posts/005-broad-index-rules/dist/wechat/04.png", "xhsImg": "posts/005-broad-index-rules/dist/xhs/04.png"}, {"index": 5, "num": "05", "type": "grid_notes", "caption": "挑宽基指数，避开这 4 个高频坑", "wechatImg": "posts/005-broad-index-rules/dist/wechat/05.png", "xhsImg": "posts/005-broad-index-rules/dist/xhs/05.png"}, {"index": 6, "num": "06", "type": "table", "caption": "一图速查：4 大 A 股宽基编制与定位矩阵", "wechatImg": "posts/005-broad-index-rules/dist/wechat/06.png", "xhsImg": "posts/005-broad-index-rules/dist/xhs/06.png"}, {"index": 7, "num": "07", "type": "cta", "caption": "看清大小盘分布，揪出账本里的 伪分散", "wechatImg": "posts/005-broad-index-rules/dist/wechat/07.png", "xhsImg": "posts/005-broad-index-rules/dist/xhs/07.png"}], "copyXhs": {"titles": [{"text": "沪深300/A500/500/1000差在哪？1图看懂", "badge": "推荐"}, {"text": "别再买成伪分散！4大宽基指数编制规则拆解", "badge": ""}, {"text": "沪深300和中证A500怎么选？普通人底仓指南", "badge": ""}], "body": "很多人想买宽基指数打底，一搜发现全是数字：沪深 300、中证 A500、中证 500、中证 1000……看着名字像亲戚，干脆每样买一点？\n千万别！搞不清编制规则，很容易把同一批股票买重了！\n\n整理了 7 页 80号慢巴士·宽基手账，带你一分钟拆清 4 大主流宽基👇\n\n🍰 先看市值排座（第 2 页）\n把全市场 A 股按市值从大到小排队：\n• 沪深 300：第 1～300 名（大盘龙头，金融/消费权重偏高）\n• 中证 500：第 301～800 名（中盘中坚，制造/医药/科技占比高）\n• 中证 1000：第 801～1800 名（小盘锐兵，专精特新多、波动极剧烈）\n👉 这三位成分股完全零重叠！\n\n⚖️ 那中证 A500 又是谁？（第 3 页）\n它换了套“行业均衡”新切法：不唯总市值论，从各个细分行业里挑龙头 + ESG 排雷，调低了传统金融权重，增加了电子、医药、电力设备等新经济占比。\n⚠️ 核心避坑：中证 A500 和沪深 300 核心龙头重合度很高，大盘底仓二选一就够了，没必要同时买沪深 300 + 上证 50 + 中证 A500！\n\n🚨 挑宽基 4 个高频坑（第 5 页）\n1. 同类大盘重复买成“伪分散”\n2. 没比价买贵了年费（优先挑 0.15%+0.05% 低费档）\n3. 误入 <5000 万 迷你基（清盘风险+跟踪误差大）\n4. 纠结场内还是场外：上班族自动定投选场外联接就够省心\n\n第 6 页整理了 4 大宽基编制与定位速查矩阵，先点个收藏⭐ 下次精简持仓直接对照～\n\n我自己在「八十分记账」里会自动解析每只持仓的“大中小盘风格”，一眼就能看出自己有没有买重了大盘股，把 10 只重叠的基金精简成清爽的 3~5 只舒服太多。\n\n💬 车长点名：如果只留 1 只 A 股宽基当核心底仓，你会选沪深 300 还是中证 A500？评论区聊聊～", "tags": "#宽基指数 #沪深300 #中证A500 #中证500 #指数基金 #基金入门 #80号慢巴士 #资产配置", "replies": [{"label": "安全回复 A", "text": "是我自己做的个人记账小工具叫「八十分记账」，全平台同名账号 80号慢巴士 的置顶内容里有放入口和手账索引～"}, {"label": "安全回复 B", "text": "谢谢喜欢！叫「八十分记账」，因为目前还是个人小作品，全平台搜同名 80号慢巴士 都能找到～"}], "extras": []}, "copyWechat": {"titles": [{"text": "沪深 300 / 中证 A500 / 中证 500 / 中证 1000 到底差在哪？一图拆解编制规则", "badge": "推荐"}, {"text": "买了一堆宽基其实全买重了？看懂 4 大主流 A 股宽基，告别“伪分散”", "badge": ""}, {"text": "80号慢巴士｜宽基第 5 课：沪深 300 vs 中证 A500，普通人大盘底仓怎么选？", "badge": ""}], "body": "想用低成本宽基指数打底，却被 沪深 300、中证 A500、中证 500、中证 1000 这些名字绕晕了？今天「80号慢巴士」用 7 张手账卡片，帮你把 4 大主流宽基的底层编制规则一次拆透：\n\n1️⃣ 按市值排座的“零重叠铁三角”：沪深 300 打包第 1~300 名大盘龙头；中证 500 打包第 301~800 名中盘中坚；中证 1000 打包第 801~1800 名小盘股。三者成分股完全不重叠，天然适合按需互补。\n2️⃣ 新一代“行业均衡派”中证 A500：不唯总市值论，而是从各细分行业里挑龙头并叠加 ESG 与互联互通筛选，行业结构更贴近新旧经济全貌。但它和沪深 300 重合度较高，大盘底仓二选一即可，不必同时买成“伪分散”。\n3️⃣ 挑宽基的 4 个避坑细节：同类大盘别重复买；跟踪同一指数优先挑 0.15% 管理费 + 0.05% 托管费 的低费版本；避开规模不足 5000 万的迷你基；上班族日常定投选场外 ETF 联接更省心。\n\n第 6 张整理了 「4 大 A 股宽基编制与定位速查矩阵」，建议长按保存，给持仓做减法时直接对照。\n\n如果你想一键看清自己跨平台持仓的 大盘 / 中盘 / 小盘风格分布、顺手揪出重复持仓，欢迎长按最后一张图里的太阳码，免费体验我们的自用小程序 「八十分记账」（纯本地记账优先，自动解析风格标签与费率）。\n\n📌 下期预告（Vol.06）：为什么平台收益率常骗了你？跨平台记账、XIRR 真实年化与不焦虑的月度复盘模板。\n\n仅作基金通识科普，不构成任何投资建议。市场有风险，投资需谨慎。", "tags": "", "replies": [], "extras": []}}, {"slug": "006-xirr-and-monthly-review", "volLabel": "Vol.06", "seriesTag": "Vol.06 · 养基实操与复盘", "title": "平台收益率常骗了你？ · 用 XIRR 与初心 做复盘", "totalSlides": 7, "wechatCount": 7, "xhsCount": 7, "rendered": true, "slides": [{"index": 1, "num": "01", "type": "cover", "caption": "平台收益率常骗了你？ · 用 XIRR 与初心 做复盘", "wechatImg": "posts/006-xirr-and-monthly-review/dist/wechat/01.png", "xhsImg": "posts/006-xirr-and-monthly-review/dist/xhs/01.png"}, {"index": 2, "num": "02", "type": "grid_notes", "caption": "为什么平台收益率常让你 产生错觉？", "wechatImg": "posts/006-xirr-and-monthly-review/dist/wechat/02.png", "xhsImg": "posts/006-xirr-and-monthly-review/dist/xhs/02.png"}, {"index": 3, "num": "03", "type": "formula_calc", "caption": "看懂 XIRR：每块钱的真实年化效率", "wechatImg": "posts/006-xirr-and-monthly-review/dist/wechat/03.png", "xhsImg": "posts/006-xirr-and-monthly-review/dist/xhs/03.png"}, {"index": 4, "num": "04", "type": "cards", "caption": "不焦虑的复盘，做好 这两件小事 就够", "wechatImg": "posts/006-xirr-and-monthly-review/dist/wechat/04.png", "xhsImg": "posts/006-xirr-and-monthly-review/dist/xhs/04.png"}, {"index": 5, "num": "05", "type": "spectrum", "caption": "直接抄作业：每月 15 分钟 慢复盘 4 步法", "wechatImg": "posts/006-xirr-and-monthly-review/dist/wechat/05.png", "xhsImg": "posts/006-xirr-and-monthly-review/dist/xhs/05.png"}, {"index": 6, "num": "06", "type": "table", "caption": "一图对照：焦虑盯盘 vs 80 分慢巴士复盘", "wechatImg": "posts/006-xirr-and-monthly-review/dist/wechat/06.png", "xhsImg": "posts/006-xirr-and-monthly-review/dist/xhs/06.png"}, {"index": 7, "num": "07", "type": "cta", "caption": "这套慢复盘工作流，都装进了 八十分记账", "wechatImg": "posts/006-xirr-and-monthly-review/dist/wechat/07.png", "xhsImg": "posts/006-xirr-and-monthly-review/dist/xhs/07.png"}], "copyXhs": {"titles": [{"text": "为什么平台收益率常骗了你？看懂XIRR复盘", "badge": "推荐"}, {"text": "告别天天盯盘焦虑！每月15分钟极简记账复盘", "badge": ""}, {"text": "跨平台养基太乱？我的80分月度复盘模板", "badge": ""}], "body": "有没有这种感觉：在不同平台零零散散买了一堆基金，每天下午两点多忍不住刷好几遍估值，越看越焦虑，可真问自己“这一年整体到底跑得怎么样”，却根本算不清？\n\n其实很多时候，是平台显示的“持有收益率”给了你视觉错觉！\n\n作为 80号慢巴士 Season 1 收官第 6 课，整理了 7 页手账，送你一套每月只需 15 分钟的不焦虑复盘法👇\n\n🔍 为什么平台收益率会骗人？（第 2~3 页）\n• 不看时间：拿 3 年赚 15%（年化才 4.77%）和拿 3 个月赚 15%，表面都写着 +15%；\n• 加仓摊薄：前期赚 30%，后面刚加仓一大笔，收益率瞬间被摊薄到 3%；\n• 定投低估：每月定投 1,000 元投满 1 年赚 720 元，平台显示 +6%，但资金平均只在场约半年，用 XIRR（资金加权年化） 一算，真实年化其实高达 11.4%！\n\n📒 不焦虑的月度复盘，只需 4 步（第 5 页）\n关掉每天的实时估值，每月固定一天花 15 分钟：\n1. 同步跨平台变动（把不同平台的定投、分红归进同一张总表）\n2. 核对四笔钱与股债比例（偏离目标 ±5% 再温和再平衡）\n3. 体检年费与满 30 天 XIRR（看真实效率，剔除高费伪分散）\n4. 回看“买入初心”（只要用钱期限与逻辑没变，就安心合上账本）\n\n我自己平时就用自做的「八十分记账」走完这套流程：自动算满 30 天的真实 XIRR、记录每笔“买入初心”、还能一键隐藏敏感金额生成月度卡片，彻底治好了我以前天天盯盘的内耗。\n\n🚌 Season 1 的 6 节基础课到这里就全部发车完毕啦！建议收藏合集慢慢看～\n\n💬 车长点名：你平时是每天刷估值，还是按月复盘？Season 2 你最想先看什么主题（债基细拆 / 红利低波 / 看懂季报 / 四笔钱实操）？评论区点菜～", "tags": "#基金复盘 #XIRR #基金记账 #理财干货 #资产配置 #80号慢巴士 #告别焦虑 #长期主义", "replies": [{"label": "安全回复 A", "text": "是我自己做的个人记账小工具叫「八十分记账」，全平台同名账号 80号慢巴士 的置顶内容里有放入口和手账索引～"}, {"label": "安全回复 B", "text": "谢谢喜欢！叫「八十分记账」，因为目前还是个人小作品，全平台搜同名 80号慢巴士 都能找到～"}], "extras": []}, "copyWechat": {"titles": [{"text": "为什么平台收益率常骗了你？用 XIRR 真实年化与“买入初心”做每月 15 分钟复盘", "badge": "推荐"}, {"text": "跨平台养基太乱、天天盯盘好焦虑？送你一套极简 4 步月度复盘模板", "badge": ""}, {"text": "80号慢巴士｜Season 1 收官第 6 课：看懂 XIRR，告别情绪化追涨杀跌", "badge": ""}], "body": "在不同平台零零散散买了一堆基金，每天下午忍不住刷好几遍实时估值，可真问自己“这一年整体到底赚了多少、股债比例合不合理”，却往往一头雾水。\n\n今天是 「80号慢巴士」Season 1 收官第 6 课，用 7 张手账卡片，帮你理清收益率迷雾，搭好一套每月只需 15 分钟的慢复盘体系：\n\n1️⃣ 看穿平台收益率的 4 个盲区：表面持有收益率不计持有时间（拿 3 年赚 15% 年化仅 4.77%）、大笔加仓瞬间摊薄比例、跨平台分散看不到全局、历史分红与清仓记录常被隐身。\n2️⃣ 定投必看 XIRR（资金加权年化）：同样每月定投 1,000 元投满 1 年赚 720 元，平台表面显示 +6.0%，但因为资金平均只在场约半年，用 XIRR 算出的真实年化其实高达 约 11.4%！（注意：持有满 30 天以上再看 XIRR 才靠谱）\n3️⃣ 每月 15 分钟慢复盘 4 步清单：同步跨平台变动 → 核对四笔钱与股债比例 → 体检年度隐性费率与 XIRR → 回看当初写下的「买入初心」，没变就安心合上账本。\n\n第 3 张和第 5 张分别整理了 「XIRR 3 场景实算对比」 与 「每月 15 分钟复盘 4 步法」，建议长按保存，月末直接照着走一遍。\n\n这套“跨平台统一记账 + 满 30 天真实 XIRR + 买入初心备忘 + 一键隐藏金额脱敏复盘”的工作流，已经完整做进了我们的自用小程序 「八十分记账」——长按最后一张图里的太阳码即可免费体验。\n\n📌 Season 2 预告：接下来我们会继续深挖 债基细拆、红利低波指数、3 分钟看懂基金季报、四笔钱家庭配置实操，欢迎在评论区告诉车长你最想先看哪一期！\n\n仅作基金通识科普，不构成任何投资建议。市场有风险，投资需谨慎。", "tags": "", "replies": [], "extras": []}}];
 
     const state = {
       postIdx: Math.max(0, POSTS.findLastIndex ? POSTS.findLastIndex(p => p.rendered) : 0),
@@ -380,12 +491,38 @@
 
     function getCurrentPost() { return POSTS[state.postIdx]; }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function copyToClipboard(text, btn) {
+      const orig = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "已复制 ✓";
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        btn.textContent = "已复制 ✓";
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      }
+    }
+
     function renderTabs() {
       const el = document.getElementById("issueTabs");
       el.innerHTML = POSTS.map((p, idx) => `
         <button class="issue-tab ${idx === state.postIdx ? "active" : ""}" data-idx="${idx}">
           <span class="status-dot ${p.rendered ? "" : "pending"}"></span>
-          <span>${p.volLabel} Showcase</span>
+          <span>${escapeHtml(p.volLabel)} Showcase</span>
         </button>
       `).join("");
       el.querySelectorAll("button").forEach(btn => {
@@ -413,7 +550,7 @@
           <div class="empty-state">
             <div>这一期尚未在本地渲染成图（${state.platform === "wechat" ? "微信版" : "小红书版"}）</div>
             <div>在终端运行下面命令即可生成并自动刷新画廊：</div>
-            <code>/usr/bin/python3 scripts/render_post.py posts/${post.slug} --platform both</code>
+            <code>python3 scripts/render_post.py posts/${escapeHtml(post.slug)} --platform both</code>
           </div>
         `;
         return;
@@ -425,7 +562,7 @@
             ${post.slides.map((s, idx) => `
               <div class="grid-card" data-sidx="${idx}">
                 <img src="${s[imgKey]}" alt="P${s.index}" loading="lazy" />
-                <div class="grid-card-meta">P${s.index} · ${s.caption}</div>
+                <div class="grid-card-meta">P${s.index} · ${escapeHtml(s.caption)}</div>
               </div>
             `).join("")}
           </div>
@@ -457,7 +594,7 @@
             <img src="${slide[imgKey]}" alt="P${slide.index}" />
           </div>
           <div class="stage-caption">
-            <strong>P${slide.index} / ${post.slides.length}</strong>（${slide.type}）：${slide.caption}
+            <strong>P${slide.index} / ${post.slides.length}</strong>（${escapeHtml(slide.type)}）：${escapeHtml(slide.caption)}
           </div>
         </div>
         <div class="kbd-hint">提示：支持键盘 ← / → 方向键快速翻页</div>
@@ -482,11 +619,102 @@
 
     function renderCopy() {
       const post = getCurrentPost();
-      const box = document.getElementById("copyBox");
-      if (!post) { box.textContent = ""; return; }
-      box.textContent = state.copyTab === "xhs"
-        ? (post.copyXhs || "暂无小红书文案")
-        : (post.copyWechat || "暂无公众号文案");
+      const container = document.getElementById("copySections");
+      container.innerHTML = "";
+      if (!post) return;
+
+      const data = state.copyTab === "xhs" ? post.copyXhs : post.copyWechat;
+      if (!data) return;
+
+      // 1. 备选标题（每条独立复制）
+      if (data.titles && data.titles.length > 0) {
+        const card = document.createElement("div");
+        card.className = "copy-card";
+        card.innerHTML = `
+          <div class="copy-card-head">
+            <div class="copy-card-title">📌 备选标题（点击单条直接复制）</div>
+          </div>
+          <div class="title-list"></div>
+        `;
+        const list = card.querySelector(".title-list");
+        data.titles.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "title-item";
+          const badgeHtml = item.badge ? `<span class="rec-badge">${escapeHtml(item.badge)}</span>` : "";
+          row.innerHTML = `
+            <div class="title-text-wrap">${escapeHtml(item.text)}${badgeHtml}</div>
+            <button class="copy-btn">复制</button>
+          `;
+          row.querySelector("button").onclick = (e) => copyToClipboard(item.text, e.target);
+          list.appendChild(row);
+        });
+        container.appendChild(card);
+      }
+
+      // 2. 正文内容（纯文本）
+      if (data.body) {
+        const card = document.createElement("div");
+        card.className = "copy-card";
+        const hasTags = Boolean(data.tags);
+        card.innerHTML = `
+          <div class="copy-card-head">
+            <div class="copy-card-title">📝 正文内容</div>
+            <div class="copy-card-actions">
+              <button class="copy-btn" id="copyBodyBtn">复制正文</button>
+              ${hasTags ? '<button class="copy-btn secondary" id="copyBodyTagsBtn">正文+标签</button>' : ""}
+            </div>
+          </div>
+          <div class="plain-text-box">${escapeHtml(data.body)}</div>
+        `;
+        card.querySelector("#copyBodyBtn").onclick = (e) => copyToClipboard(data.body, e.target);
+        if (hasTags) {
+          card.querySelector("#copyBodyTagsBtn").onclick = (e) =>
+            copyToClipboard(`${data.body}\n\n${data.tags}`, e.target);
+        }
+        container.appendChild(card);
+      }
+
+      // 3. 推荐标签（纯文本）
+      if (data.tags) {
+        const card = document.createElement("div");
+        card.className = "copy-card";
+        card.innerHTML = `
+          <div class="copy-card-head">
+            <div class="copy-card-title">🏷️ 推荐标签</div>
+            <button class="copy-btn">复制标签</button>
+          </div>
+          <div class="tags-box">${escapeHtml(data.tags)}</div>
+        `;
+        card.querySelector("button").onclick = (e) => copyToClipboard(data.tags, e.target);
+        container.appendChild(card);
+      }
+
+      // 4. 评论区回复模板（每条独立复制）
+      if (data.replies && data.replies.length > 0) {
+        const card = document.createElement("div");
+        card.className = "copy-card";
+        card.innerHTML = `
+          <div class="copy-card-head">
+            <div class="copy-card-title">💬 评论区合规回复模板</div>
+          </div>
+          <div class="reply-list"></div>
+        `;
+        const list = card.querySelector(".reply-list");
+        data.replies.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "reply-item";
+          row.innerHTML = `
+            <div class="reply-item-head">
+              <span class="reply-label">${escapeHtml(item.label)}</span>
+              <button class="copy-btn secondary">复制回复</button>
+            </div>
+            <div class="reply-text">${escapeHtml(item.text)}</div>
+          `;
+          row.querySelector("button").onclick = (e) => copyToClipboard(item.text, e.target);
+          list.appendChild(row);
+        });
+        container.appendChild(card);
+      }
     }
 
     function syncSegmentButtons() {
@@ -528,18 +756,6 @@
     document.querySelectorAll("#copySwitch button").forEach(b => {
       b.onclick = () => { state.copyTab = b.dataset.copy; syncSegmentButtons(); renderCopy(); };
     });
-
-    document.getElementById("copyBtn").onclick = async () => {
-      const text = document.getElementById("copyBox").textContent;
-      try {
-        await navigator.clipboard.writeText(text);
-        const btn = document.getElementById("copyBtn");
-        btn.textContent = "已复制 ✓";
-        setTimeout(() => btn.textContent = "复制文案", 1500);
-      } catch {
-        alert("复制失败，请手动全选复制");
-      }
-    };
 
     window.addEventListener("keydown", (e) => {
       if (state.view !== "carousel") return;

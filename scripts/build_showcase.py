@@ -27,6 +27,116 @@ def clean_rich_text(text: str) -> str:
     return s.replace("\n", " · ").strip()
 
 
+def strip_markdown(text: str) -> str:
+    """Convert Markdown prose to clean plain text ready for Xiaohongshu / WeChat."""
+    lines = text.splitlines()
+    out_lines: list[str] = []
+    for raw in lines:
+        line = raw.rstrip()
+        # Drop horizontal rules
+        if re.match(r"^\s*[-*_]{3,}\s*$", line):
+            continue
+        # Strip leading blockquote marker
+        line = re.sub(r"^\s*>\s?", "", line)
+        # Strip heading markers if any remain
+        line = re.sub(r"^#{1,6}\s+", "", line)
+        # Convert markdown links [text](url) -> text
+        line = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", line)
+        # Strip inline code backticks
+        line = re.sub(r"`([^`]+)`", r"\1", line)
+        # Strip bold / italic markers
+        line = re.sub(r"\*\*(.+?)\*\*", r"\1", line)
+        line = re.sub(r"__(.+?)__", r"\1", line)
+        # Normalize markdown bullet prefix "- " to "• "
+        line = re.sub(r"^\s*[-*]\s+", "• ", line)
+        out_lines.append(line)
+
+    cleaned = "\n".join(out_lines).strip()
+    # Collapse 3+ consecutive newlines to 2
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
+    return cleaned
+
+
+def parse_title_options(section_body: str) -> list[dict]:
+    items: list[dict] = []
+    for raw in section_body.splitlines():
+        line = raw.strip()
+        if not line or re.match(r"^[-*_]{3,}$", line):
+            continue
+        # Remove leading "1. " / "- "
+        line = re.sub(r"^(?:\d+\.\s+|[-*]\s+)", "", line)
+        badge = ""
+        # Extract trailing recommendation note like （推荐...）
+        m = re.search(r"（(推荐[^）]*)）\s*$", line)
+        if m:
+            badge = m.group(1)
+            line = line[: m.start()].strip()
+        plain = strip_markdown(line).strip()
+        if plain:
+            items.append({"text": plain, "badge": badge})
+    return items
+
+
+def parse_reply_templates(section_body: str) -> list[dict]:
+    items: list[dict] = []
+    for raw in section_body.splitlines():
+        line = raw.strip()
+        if not line or re.match(r"^[-*_]{3,}$", line):
+            continue
+        line = re.sub(r"^[-*]\s+", "", line)
+        plain = strip_markdown(line)
+        label = "回复模板"
+        m = re.match(r"^([^：:]+)[：:]\s*(.+)$", plain)
+        if m:
+            label = m.group(1).strip()
+            body = m.group(2).strip()
+        else:
+            body = plain.strip()
+        # Strip surrounding Chinese corner quotes if present
+        if body.startswith("「") and body.endswith("」"):
+            body = body[1:-1].strip()
+        if body:
+            items.append({"label": label, "text": body})
+    return items
+
+
+def parse_copy_markdown(md_text: str) -> dict:
+    """Split copy-xhs.md or copy-wechat.md into clean plain-text blocks."""
+    result: dict = {
+        "titles": [],
+        "body": "",
+        "tags": "",
+        "replies": [],
+        "extras": [],
+    }
+    if not md_text.strip():
+        return result
+
+    # Split by level-2 headings (## ...)
+    parts = re.split(r"(?m)^##\s+(.+)$", md_text)
+    # parts = [preamble, heading1, body1, heading2, body2, ...]
+    for i in range(1, len(parts), 2):
+        heading = parts[i].strip()
+        body = parts[i + 1] if i + 1 < len(parts) else ""
+        if "标题" in heading:
+            result["titles"].extend(parse_title_options(body))
+        elif "正文" in heading:
+            result["body"] = strip_markdown(body)
+        elif "标签" in heading or "Hashtag" in heading:
+            # Strip backticks and extra spacing
+            tags_plain = strip_markdown(body)
+            tags_plain = re.sub(r"\s+", " ", tags_plain).strip()
+            result["tags"] = tags_plain
+        elif "评论" in heading or "回复" in heading:
+            result["replies"].extend(parse_reply_templates(body))
+        else:
+            plain = strip_markdown(body)
+            if plain:
+                result["extras"].append({"label": heading, "text": plain})
+
+    return result
+
+
 def collect_posts() -> list[dict]:
     items: list[dict] = []
     if not POSTS_DIR.exists():
@@ -78,14 +188,10 @@ def collect_posts() -> list[dict]:
                 }
             )
 
-        copy_xhs = ""
-        copy_wechat = ""
         xhs_md = post_dir / "copy-xhs.md"
         wc_md = post_dir / "copy-wechat.md"
-        if xhs_md.exists():
-            copy_xhs = xhs_md.read_text(encoding="utf-8")
-        if wc_md.exists():
-            copy_wechat = wc_md.read_text(encoding="utf-8")
+        copy_xhs_parsed = parse_copy_markdown(xhs_md.read_text(encoding="utf-8")) if xhs_md.exists() else parse_copy_markdown("")
+        copy_wechat_parsed = parse_copy_markdown(wc_md.read_text(encoding="utf-8")) if wc_md.exists() else parse_copy_markdown("")
 
         items.append(
             {
@@ -98,8 +204,8 @@ def collect_posts() -> list[dict]:
                 "xhsCount": xhs_count,
                 "rendered": wechat_count > 0 or xhs_count > 0,
                 "slides": slide_entries,
-                "copyXhs": copy_xhs,
-                "copyWechat": copy_wechat,
+                "copyXhs": copy_xhs_parsed,
+                "copyWechat": copy_wechat_parsed,
             }
         )
 
@@ -202,7 +308,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     .controls-bar {
       padding: 16px 24px 0;
-      max-width: 1360px;
+      max-width: 1400px;
       width: 100%;
       margin: 0 auto;
       display: flex;
@@ -252,12 +358,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     .main-layout {
-      max-width: 1360px;
+      max-width: 1400px;
       width: 100%;
       margin: 18px auto 36px;
       padding: 0 24px;
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+      grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr);
       gap: 24px;
       align-items: start;
     }
@@ -320,7 +426,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     .stage-frame {
       width: 100%;
-      max-width: 540px;
+      max-width: 520px;
       aspect-ratio: 3 / 4;
       background: #0D0F0E;
       border-radius: 14px;
@@ -366,7 +472,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     /* Grid View */
     .grid-view {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
       gap: 14px;
     }
     .grid-card {
@@ -393,39 +499,150 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       text-overflow: ellipsis;
     }
 
-    /* Copy panel */
+    /* Modular Plain-Text Copy Panel */
     .copy-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .plain-tip {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .copy-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .copy-card {
+      background: #121614;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .copy-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .copy-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .copy-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     .copy-btn {
       appearance: none;
       border: 1px solid var(--green);
       background: var(--green-deep);
       color: #FFFFFF;
-      padding: 6px 12px;
-      border-radius: 8px;
+      padding: 5px 11px;
+      border-radius: 7px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
     }
     .copy-btn:hover { background: var(--green); }
-    .copy-box {
-      background: #101312;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 13px;
-      line-height: 1.65;
-      color: #D7DDD9;
-      white-space: pre-wrap;
-      max-height: 680px;
-      overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    .copy-btn.secondary {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
     }
+    .copy-btn.secondary:hover { border-color: var(--amber); }
+
+    .title-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .title-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+    }
+    .title-text-wrap {
+      flex: 1;
+      min-width: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .rec-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(200, 160, 88, 0.2);
+      color: var(--amber);
+      vertical-align: middle;
+    }
+
+    .plain-text-box {
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: #E2E7E4;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .tags-box {
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: #93C5FD;
+      word-break: break-word;
+    }
+    .reply-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .reply-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .reply-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .reply-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .reply-text {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #D7DDD9;
+    }
+
     .kbd-hint {
       margin-top: 12px;
       font-size: 12px;
@@ -468,9 +685,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <button data-copy="xhs" class="active">小红书文案</button>
           <button data-copy="wechat">公众号文案</button>
         </div>
-        <button class="copy-btn" id="copyBtn">复制文案</button>
+        <span class="plain-tip">已自动去除 Markdown，点即复制纯文本</span>
       </div>
-      <div class="copy-box" id="copyBox"></div>
+      <div class="copy-sections" id="copySections"></div>
     </aside>
   </main>
 
@@ -488,12 +705,38 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     function getCurrentPost() { return POSTS[state.postIdx]; }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function copyToClipboard(text, btn) {
+      const orig = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "已复制 ✓";
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        btn.textContent = "已复制 ✓";
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      }
+    }
+
     function renderTabs() {
       const el = document.getElementById("issueTabs");
       el.innerHTML = POSTS.map((p, idx) => `
         <button class="issue-tab ${idx === state.postIdx ? "active" : ""}" data-idx="${idx}">
           <span class="status-dot ${p.rendered ? "" : "pending"}"></span>
-          <span>${p.volLabel} Showcase</span>
+          <span>${escapeHtml(p.volLabel)} Showcase</span>
         </button>
       `).join("");
       el.querySelectorAll("button").forEach(btn => {
@@ -521,7 +764,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="empty-state">
             <div>这一期尚未在本地渲染成图（${state.platform === "wechat" ? "微信版" : "小红书版"}）</div>
             <div>在终端运行下面命令即可生成并自动刷新画廊：</div>
-            <code>/usr/bin/python3 scripts/render_post.py posts/${post.slug} --platform both</code>
+            <code>python3 scripts/render_post.py posts/${escapeHtml(post.slug)} --platform both</code>
           </div>
         `;
         return;
@@ -533,7 +776,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             ${post.slides.map((s, idx) => `
               <div class="grid-card" data-sidx="${idx}">
                 <img src="${s[imgKey]}" alt="P${s.index}" loading="lazy" />
-                <div class="grid-card-meta">P${s.index} · ${s.caption}</div>
+                <div class="grid-card-meta">P${s.index} · ${escapeHtml(s.caption)}</div>
               </div>
             `).join("")}
           </div>
@@ -565,7 +808,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <img src="${slide[imgKey]}" alt="P${slide.index}" />
           </div>
           <div class="stage-caption">
-            <strong>P${slide.index} / ${post.slides.length}</strong>（${slide.type}）：${slide.caption}
+            <strong>P${slide.index} / ${post.slides.length}</strong>（${escapeHtml(slide.type)}）：${escapeHtml(slide.caption)}
           </div>
         </div>
         <div class="kbd-hint">提示：支持键盘 ← / → 方向键快速翻页</div>
@@ -590,11 +833,102 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     function renderCopy() {
       const post = getCurrentPost();
-      const box = document.getElementById("copyBox");
-      if (!post) { box.textContent = ""; return; }
-      box.textContent = state.copyTab === "xhs"
-        ? (post.copyXhs || "暂无小红书文案")
-        : (post.copyWechat || "暂无公众号文案");
+      const container = document.getElementById("copySections");
+      container.innerHTML = "";
+      if (!post) return;
+
+      const data = state.copyTab === "xhs" ? post.copyXhs : post.copyWechat;
+      if (!data) return;
+
+      // 1. 备选标题（每条独立复制）
+      if (data.titles && data.titles.length > 0) {
+        const card = document.createElement("div");
+        card.className = "copy-card";
+        card.innerHTML = `
+          <div class="copy-card-head">
+            <div class="copy-card-title">📌 备选标题（点击单条直接复制）</div>
+          </div>
+          <div class="title-list"></div>
+        `;
+        const list = card.querySelector(".title-list");
+        data.titles.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "title-item";
+          const badgeHtml = item.badge ? `<span class="rec-badge">${escapeHtml(item.badge)}</span>` : "";
+          row.innerHTML = `
+            <div class="title-text-wrap">${escapeHtml(item.text)}${badgeHtml}</div>
+            <button class="copy-btn">复制</button>
+          `;
+          row.querySelector("button").onclick = (e) => copyToClipboard(item.text, e.target);
+          list.appendChild(row);
+        });
+        container.appendChild(card);
+      }
+
+      // 2. 正文内容（纯文本）
+      if (data.body) {
+        const card = document.createElement("div");
+        card.className = "copy-card";
+        const hasTags = Boolean(data.tags);
+        card.innerHTML = `
+          <div class="copy-card-head">
+            <div class="copy-card-title">📝 正文内容</div>
+            <div class="copy-card-actions">
+              <button class="copy-btn" id="copyBodyBtn">复制正文</button>
+              ${hasTags ? '<button class="copy-btn secondary" id="copyBodyTagsBtn">正文+标签</button>' : ""}
+            </div>
+          </div>
+          <div class="plain-text-box">${escapeHtml(data.body)}</div>
+        `;
+        card.querySelector("#copyBodyBtn").onclick = (e) => copyToClipboard(data.body, e.target);
+        if (hasTags) {
+          card.querySelector("#copyBodyTagsBtn").onclick = (e) =>
+            copyToClipboard(`${data.body}\n\n${data.tags}`, e.target);
+        }
+        container.appendChild(card);
+      }
+
+      // 3. 推荐标签（纯文本）
+      if (data.tags) {
+        const card = document.createElement("div");
+        card.className = "copy-card";
+        card.innerHTML = `
+          <div class="copy-card-head">
+            <div class="copy-card-title">🏷️ 推荐标签</div>
+            <button class="copy-btn">复制标签</button>
+          </div>
+          <div class="tags-box">${escapeHtml(data.tags)}</div>
+        `;
+        card.querySelector("button").onclick = (e) => copyToClipboard(data.tags, e.target);
+        container.appendChild(card);
+      }
+
+      // 4. 评论区回复模板（每条独立复制）
+      if (data.replies && data.replies.length > 0) {
+        const card = document.createElement("div");
+        card.className = "copy-card";
+        card.innerHTML = `
+          <div class="copy-card-head">
+            <div class="copy-card-title">💬 评论区合规回复模板</div>
+          </div>
+          <div class="reply-list"></div>
+        `;
+        const list = card.querySelector(".reply-list");
+        data.replies.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "reply-item";
+          row.innerHTML = `
+            <div class="reply-item-head">
+              <span class="reply-label">${escapeHtml(item.label)}</span>
+              <button class="copy-btn secondary">复制回复</button>
+            </div>
+            <div class="reply-text">${escapeHtml(item.text)}</div>
+          `;
+          row.querySelector("button").onclick = (e) => copyToClipboard(item.text, e.target);
+          list.appendChild(row);
+        });
+        container.appendChild(card);
+      }
     }
 
     function syncSegmentButtons() {
@@ -636,18 +970,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     document.querySelectorAll("#copySwitch button").forEach(b => {
       b.onclick = () => { state.copyTab = b.dataset.copy; syncSegmentButtons(); renderCopy(); };
     });
-
-    document.getElementById("copyBtn").onclick = async () => {
-      const text = document.getElementById("copyBox").textContent;
-      try {
-        await navigator.clipboard.writeText(text);
-        const btn = document.getElementById("copyBtn");
-        btn.textContent = "已复制 ✓";
-        setTimeout(() => btn.textContent = "复制文案", 1500);
-      } catch {
-        alert("复制失败，请手动全选复制");
-      }
-    };
 
     window.addEventListener("keydown", (e) => {
       if (state.view !== "carousel") return;
