@@ -1,0 +1,101 @@
+name: Auto Render Cards & Showcase
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "posts/**/slides.json"
+      - "posts/**/copy-*.md"
+      - "templates/**"
+      - "assets/**"
+      - "scripts/**"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "渲染目标：留空或填 all 渲染全部，或填单期目录（如 posts/003-fund-fees-breakdown）"
+        required: false
+        default: "all"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-fundnotes-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install fallback CJK fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji
+
+      - name: Install Playwright & Chromium
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install playwright
+          playwright install chromium --with-deps
+
+      - name: Render updated or all posts
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TARGET: ${{ github.event.inputs.target }}
+        run: |
+          set -euo pipefail
+
+          TARGETS=()
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "${INPUT_TARGET:-}" ] && [ "$INPUT_TARGET" != "all" ]; then
+            TARGETS=("$INPUT_TARGET")
+          elif [ "$EVENT_NAME" = "push" ]; then
+            CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || true)
+            if echo "$CHANGED" | grep -qE '^(templates/|assets/|scripts/)'; then
+              for d in posts/*/; do
+                [ -f "${d}slides.json" ] && TARGETS+=("${d%/}")
+              done
+            else
+              while IFS= read -r f; do
+                if [[ "$f" == posts/*/slides.json ]]; then
+                  TARGETS+=("$(dirname "$f")")
+                fi
+              done <<< "$CHANGED"
+            fi
+          else
+            for d in posts/*/; do
+              [ -f "${d}slides.json" ] && TARGETS+=("${d%/}")
+            done
+          fi
+
+          if [ ${#TARGETS[@]} -gt 0 ]; then
+            for d in "${TARGETS[@]}"; do
+              echo "=== Rendering $d ==="
+              python3 scripts/render_post.py "$d" --platform both
+            done
+          else
+            echo "No slides.json changes detected; refreshing showcase only."
+            python3 scripts/build_showcase.py
+          fi
+
+      - name: Commit rendered images and showcase
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add posts/*/dist showcase.html
+          if git diff --cached --quiet; then
+            echo "No rendered output changes to commit."
+          else
+            git commit -m "chore(render): auto-render cards and refresh showcase [skip ci]"
+            git push
+          fi

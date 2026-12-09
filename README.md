@@ -65,7 +65,7 @@ python3 scripts/render_post.py posts/001-fund-categories --platform xhs
 | :--- | :--- | :--- | :--- |
 | [Vol.01](posts/001-fund-categories/notes.md) | 一图看懂基金 5 大类别：货币 / 债券 / 混合 / 股票 / QDII | 基金品类地图 | 已完成样稿 |
 | [Vol.02](posts/002-fund-class-a-vs-c/notes.md) | 买基金选 A 类还是 C 类？算清持有天数临界点 | 费用与份额避坑 | 已完成样稿 |
-| Vol.03 | 基金费用全拆解：7 天 1.5% 之外，每天从净值里扣的隐性三费 | 费用与份额避坑 | 规划中 |
-| Vol.04 | 指数基金 vs 主动基金：普通人怎么拿稳市场 Beta？ | 指数与主动基金 | 规划中 |
-| Vol.05 | 常见宽基指数编制规则拆解：沪深 300 / 中证 500 / 中证 A500 | 指数与主动基金 | 规划中 |
-| Vol.06 | 为什么平台收益率常骗了你？用 XIRR 与初心记录做月度复盘 | 养基实操与复盘 | 规划中 |
+| [Vol.03](posts/003-fund-fees-breakdown/notes.md) | 基金费用全拆解：7 天 1.5% 之外，每天从净值里扣的隐性三费 | 费用与份额避坑 | 已完成样稿 |
+| [Vol.04](posts/004-index-vs-active-funds/notes.md) | 指数基金 vs 主动基金：普通人怎么拿稳市场 Beta？ | 指数与主动基金 | 已完成文稿（待渲染） |
+| [Vol.05](posts/005-broad-index-rules/notes.md) | 常见宽基指数编制规则拆解：沪深 300 / 中证 500 / 中证 A500 | 指数与主动基金 | 已完成文稿（待渲染） |
+| [Vol.06](posts/006-xirr-and-monthly-review/notes.md) | 为什么平台收益率常骗了你？用 XIRR 与初心记录做月度复盘 | 养基实操与复盘 | 已完成文稿（待渲染） |

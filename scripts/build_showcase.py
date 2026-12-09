@@ -1,0 +1,675 @@
+#!/usr/bin/env python3
+"""
+Build an interactive local HTML gallery (`showcase.html`) for all posts in `posts/`.
+Zero external dependencies (Python stdlib only).
+
+Usage:
+    python3 scripts/build_showcase.py
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+POSTS_DIR = REPO_ROOT / "posts"
+OUTPUT_HTML = REPO_ROOT / "showcase.html"
+
+
+def clean_rich_text(text: str) -> str:
+    s = str(text or "")
+    s = re.sub(r"==(.+?)==", r"\1", s)
+    s = re.sub(r"\[\[(.+?)\]\]", r"\1", s)
+    s = re.sub(r"\{\{(.+?)\}\}", r"\1", s)
+    s = re.sub(r"\*\*(.+?)\*\*", r"\1", s)
+    return s.replace("\n", " · ").strip()
+
+
+def collect_posts() -> list[dict]:
+    items: list[dict] = []
+    if not POSTS_DIR.exists():
+        return items
+
+    for post_dir in sorted(POSTS_DIR.iterdir()):
+        if not post_dir.is_dir():
+            continue
+        slides_file = post_dir / "slides.json"
+        if not slides_file.exists():
+            continue
+
+        data = json.loads(slides_file.read_text(encoding="utf-8"))
+        meta = data.get("meta", {})
+        slides = data.get("slides", [])
+        slug = post_dir.name
+        vol_match = re.match(r"^(\d+)", slug)
+        vol_label = f"Vol.{vol_match.group(1)[-2:]}" if vol_match else slug
+
+        cover_title = clean_rich_text(slides[0].get("title", slug)) if slides else slug
+        series_tag = meta.get("seriesTag", vol_label)
+
+        wechat_dir = post_dir / "dist" / "wechat"
+        xhs_dir = post_dir / "dist" / "xhs"
+
+        slide_entries = []
+        wechat_count = 0
+        xhs_count = 0
+        for idx, s in enumerate(slides):
+            num = f"{idx + 1:02d}"
+            w_path = wechat_dir / f"{num}.png"
+            x_path = xhs_dir / f"{num}.png"
+            has_w = w_path.exists()
+            has_x = x_path.exists()
+            if has_w:
+                wechat_count += 1
+            if has_x:
+                xhs_count += 1
+
+            caption = clean_rich_text(s.get("title", f"P{idx + 1}"))
+            slide_entries.append(
+                {
+                    "index": idx + 1,
+                    "num": num,
+                    "type": s.get("type", ""),
+                    "caption": caption,
+                    "wechatImg": f"posts/{slug}/dist/wechat/{num}.png" if has_w else "",
+                    "xhsImg": f"posts/{slug}/dist/xhs/{num}.png" if has_x else "",
+                }
+            )
+
+        copy_xhs = ""
+        copy_wechat = ""
+        xhs_md = post_dir / "copy-xhs.md"
+        wc_md = post_dir / "copy-wechat.md"
+        if xhs_md.exists():
+            copy_xhs = xhs_md.read_text(encoding="utf-8")
+        if wc_md.exists():
+            copy_wechat = wc_md.read_text(encoding="utf-8")
+
+        items.append(
+            {
+                "slug": slug,
+                "volLabel": vol_label,
+                "seriesTag": series_tag,
+                "title": cover_title,
+                "totalSlides": len(slides),
+                "wechatCount": wechat_count,
+                "xhsCount": xhs_count,
+                "rendered": wechat_count > 0 or xhs_count > 0,
+                "slides": slide_entries,
+                "copyXhs": copy_xhs,
+                "copyWechat": copy_wechat,
+            }
+        )
+
+    return items
+
+
+HTML_TEMPLATE = r"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>80号慢巴士 · 全期成图 Showcase</title>
+  <style>
+    :root {
+      --bg: #121514;
+      --surface: #1A1F1D;
+      --surface-2: #222926;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #ECEEEB;
+      --muted: #9AA5A0;
+      --green: #5E8773;
+      --green-deep: #315C4B;
+      --amber: #C8A058;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(18, 21, 20, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+    }
+    .brand-badge {
+      background: var(--green-deep);
+      color: #F6F5F1;
+      border: 1px solid var(--green);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .issue-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .issue-tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .issue-tab:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+    .issue-tab.active {
+      background: var(--green-deep);
+      color: #FFFFFF;
+      border-color: var(--green);
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ADE80;
+    }
+    .status-dot.pending { background: #64748B; }
+
+    .controls-bar {
+      padding: 16px 24px 0;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .post-heading h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .post-heading p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .segmented button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .segmented button.active {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .main-layout {
+      max-width: 1360px;
+      width: 100%;
+      margin: 18px auto 36px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .main-layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    /* Carousel */
+    .carousel-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+    .nav-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover:not(:disabled) { border-color: var(--green); background: #283530; }
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.22);
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.18s ease;
+    }
+    .dot.active {
+      width: 24px;
+      background: var(--amber);
+    }
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .stage-frame {
+      width: 100%;
+      max-width: 540px;
+      aspect-ratio: 3 / 4;
+      background: #0D0F0E;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .stage-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .stage-caption {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .stage-caption strong { color: var(--text); }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 24px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .empty-state code {
+      display: inline-block;
+      margin-top: 12px;
+      background: #0D0F0E;
+      border: 1px solid var(--border);
+      color: #86EFAC;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      word-break: break-all;
+    }
+
+    /* Grid View */
+    .grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 14px;
+    }
+    .grid-card {
+      background: #0D0F0E;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .grid-card:hover { transform: translateY(-2px); border-color: var(--amber); }
+    .grid-card img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      display: block;
+    }
+    .grid-card-meta {
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Copy panel */
+    .copy-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .copy-btn {
+      appearance: none;
+      border: 1px solid var(--green);
+      background: var(--green-deep);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--green); }
+    .copy-box {
+      background: #101312;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #D7DDD9;
+      white-space: pre-wrap;
+      max-height: 680px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    }
+    .kbd-hint {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>🚌 80号慢巴士 · Showcase</span>
+      <span class="brand-badge">1080×1440 手账画廊</span>
+    </div>
+    <nav class="issue-tabs" id="issueTabs"></nav>
+  </header>
+
+  <section class="controls-bar">
+    <div class="post-heading">
+      <h1 id="postTitle">加载中...</h1>
+      <p id="postMeta"></p>
+    </div>
+    <div class="control-group">
+      <div class="segmented" id="platformSwitch">
+        <button data-platform="wechat" class="active">微信贴图版</button>
+        <button data-platform="xhs">小红书合规版</button>
+      </div>
+      <div class="segmented" id="viewSwitch">
+        <button data-view="carousel" class="active">轮播预览</button>
+        <button data-view="grid">全图平铺</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-layout">
+    <section class="panel" id="viewerPanel"></section>
+    <aside class="panel">
+      <div class="copy-header">
+        <div class="segmented" id="copySwitch">
+          <button data-copy="xhs" class="active">小红书文案</button>
+          <button data-copy="wechat">公众号文案</button>
+        </div>
+        <button class="copy-btn" id="copyBtn">复制文案</button>
+      </div>
+      <div class="copy-box" id="copyBox"></div>
+    </aside>
+  </main>
+
+  <script>
+    const POSTS = __POSTS_JSON__;
+
+    const state = {
+      postIdx: Math.max(0, POSTS.findLastIndex ? POSTS.findLastIndex(p => p.rendered) : 0),
+      platform: "wechat",
+      view: "carousel",
+      slideIdx: 0,
+      copyTab: "xhs"
+    };
+    if (state.postIdx < 0) state.postIdx = 0;
+
+    function getCurrentPost() { return POSTS[state.postIdx]; }
+
+    function renderTabs() {
+      const el = document.getElementById("issueTabs");
+      el.innerHTML = POSTS.map((p, idx) => `
+        <button class="issue-tab ${idx === state.postIdx ? "active" : ""}" data-idx="${idx}">
+          <span class="status-dot ${p.rendered ? "" : "pending"}"></span>
+          <span>${p.volLabel} Showcase</span>
+        </button>
+      `).join("");
+      el.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => {
+          state.postIdx = Number(btn.dataset.idx);
+          state.slideIdx = 0;
+          renderAll();
+        };
+      });
+    }
+
+    function renderViewer() {
+      const post = getCurrentPost();
+      const panel = document.getElementById("viewerPanel");
+      if (!post) {
+        panel.innerHTML = '<div class="empty-state">未找到任何期数</div>';
+        return;
+      }
+
+      const imgKey = state.platform === "wechat" ? "wechatImg" : "xhsImg";
+      const hasImgs = post.slides.some(s => Boolean(s[imgKey]));
+
+      if (!hasImgs) {
+        panel.innerHTML = `
+          <div class="empty-state">
+            <div>这一期尚未在本地渲染成图（${state.platform === "wechat" ? "微信版" : "小红书版"}）</div>
+            <div>在终端运行下面命令即可生成并自动刷新画廊：</div>
+            <code>/usr/bin/python3 scripts/render_post.py posts/${post.slug} --platform both</code>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.view === "grid") {
+        panel.innerHTML = `
+          <div class="grid-view">
+            ${post.slides.map((s, idx) => `
+              <div class="grid-card" data-sidx="${idx}">
+                <img src="${s[imgKey]}" alt="P${s.index}" loading="lazy" />
+                <div class="grid-card-meta">P${s.index} · ${s.caption}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+        panel.querySelectorAll(".grid-card").forEach(card => {
+          card.onclick = () => {
+            state.slideIdx = Number(card.dataset.sidx);
+            state.view = "carousel";
+            syncSegmentButtons();
+            renderViewer();
+          };
+        });
+        return;
+      }
+
+      const slide = post.slides[state.slideIdx] || post.slides[0];
+      const dots = post.slides.map((_, idx) =>
+        `<button class="dot ${idx === state.slideIdx ? "active" : ""}" data-sidx="${idx}" aria-label="P${idx + 1}"></button>`
+      ).join("");
+
+      panel.innerHTML = `
+        <div class="carousel-nav">
+          <button class="nav-btn" id="prevBtn" ${state.slideIdx === 0 ? "disabled" : ""}>← Previous</button>
+          <div class="dots">${dots}</div>
+          <button class="nav-btn" id="nextBtn" ${state.slideIdx >= post.slides.length - 1 ? "disabled" : ""}>Next →</button>
+        </div>
+        <div class="stage">
+          <div class="stage-frame">
+            <img src="${slide[imgKey]}" alt="P${slide.index}" />
+          </div>
+          <div class="stage-caption">
+            <strong>P${slide.index} / ${post.slides.length}</strong>（${slide.type}）：${slide.caption}
+          </div>
+        </div>
+        <div class="kbd-hint">提示：支持键盘 ← / → 方向键快速翻页</div>
+      `;
+
+      document.getElementById("prevBtn").onclick = () => stepSlide(-1);
+      document.getElementById("nextBtn").onclick = () => stepSlide(1);
+      panel.querySelectorAll(".dot").forEach(d => {
+        d.onclick = () => { state.slideIdx = Number(d.dataset.sidx); renderViewer(); };
+      });
+    }
+
+    function stepSlide(delta) {
+      const post = getCurrentPost();
+      if (!post) return;
+      const next = state.slideIdx + delta;
+      if (next >= 0 && next < post.slides.length) {
+        state.slideIdx = next;
+        renderViewer();
+      }
+    }
+
+    function renderCopy() {
+      const post = getCurrentPost();
+      const box = document.getElementById("copyBox");
+      if (!post) { box.textContent = ""; return; }
+      box.textContent = state.copyTab === "xhs"
+        ? (post.copyXhs || "暂无小红书文案")
+        : (post.copyWechat || "暂无公众号文案");
+    }
+
+    function syncSegmentButtons() {
+      document.querySelectorAll("#platformSwitch button").forEach(b =>
+        b.classList.toggle("active", b.dataset.platform === state.platform)
+      );
+      document.querySelectorAll("#viewSwitch button").forEach(b =>
+        b.classList.toggle("active", b.dataset.view === state.view)
+      );
+      document.querySelectorAll("#copySwitch button").forEach(b =>
+        b.classList.toggle("active", b.dataset.copy === state.copyTab)
+      );
+    }
+
+    function renderAll() {
+      const post = getCurrentPost();
+      document.getElementById("postTitle").textContent = post ? `${post.volLabel}｜${post.title}` : "80号慢巴士";
+      document.getElementById("postMeta").textContent = post
+        ? `${post.seriesTag} · 微信版 ${post.wechatCount}/${post.totalSlides} 张 · 小红书版 ${post.xhsCount}/${post.totalSlides} 张`
+        : "";
+      renderTabs();
+      syncSegmentButtons();
+      renderViewer();
+      renderCopy();
+    }
+
+    document.querySelectorAll("#platformSwitch button").forEach(b => {
+      b.onclick = () => {
+        state.platform = b.dataset.platform;
+        state.copyTab = state.platform;
+        syncSegmentButtons();
+        renderViewer();
+        renderCopy();
+      };
+    });
+    document.querySelectorAll("#viewSwitch button").forEach(b => {
+      b.onclick = () => { state.view = b.dataset.view; syncSegmentButtons(); renderViewer(); };
+    });
+    document.querySelectorAll("#copySwitch button").forEach(b => {
+      b.onclick = () => { state.copyTab = b.dataset.copy; syncSegmentButtons(); renderCopy(); };
+    });
+
+    document.getElementById("copyBtn").onclick = async () => {
+      const text = document.getElementById("copyBox").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "已复制 ✓";
+        setTimeout(() => btn.textContent = "复制文案", 1500);
+      } catch {
+        alert("复制失败，请手动全选复制");
+      }
+    };
+
+    window.addEventListener("keydown", (e) => {
+      if (state.view !== "carousel") return;
+      if (e.key === "ArrowLeft") stepSlide(-1);
+      if (e.key === "ArrowRight") stepSlide(1);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
+"""
+
+
+def build_showcase() -> Path:
+    posts = collect_posts()
+    posts_json = json.dumps(posts, ensure_ascii=False).replace("</script>", "<\\/script>")
+    html = HTML_TEMPLATE.replace("__POSTS_JSON__", posts_json)
+    OUTPUT_HTML.write_text(html, encoding="utf-8")
+    print(f"Showcase built -> {OUTPUT_HTML} ({len(posts)} posts indexed)")
+    return OUTPUT_HTML
+
+
+if __name__ == "__main__":
+    build_showcase()

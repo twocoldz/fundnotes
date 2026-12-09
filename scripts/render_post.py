@@ -13,11 +13,17 @@ import argparse
 import base64
 import json
 import mimetypes
+import os
 import sys
 from pathlib import Path
-from playwright.sync_api import sync_playwright
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+_LOCAL_BROWSERS = REPO_ROOT / ".playwright-browsers"
+if not os.environ.get("PLAYWRIGHT_BROWSERS_PATH") and _LOCAL_BROWSERS.exists():
+    os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(_LOCAL_BROWSERS)
+
+from playwright.sync_api import sync_playwright
+
 TEMPLATE_PATH = REPO_ROOT / "templates" / "style-c-notebook.html"
 
 DEFAULT_ASSETS = {
@@ -46,6 +52,7 @@ def build_local_fonts_css() -> str:
         ("LocalHandwriting", fonts_dir / "LXGWWenKai-Bold.ttf", 700),
         ("LocalHandwriting", fonts_dir / "LXGWWenKai-Regular.ttf", 400),
         ("LocalBodySans", fonts_dir / "LXGWWenKai-Regular.ttf", 400),
+        ("LocalBodySans", fonts_dir / "LXGWWenKai-Bold.ttf", 700),
     ]
     for family, font_path, weight in candidates:
         if font_path.exists():
@@ -182,6 +189,11 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
         return 1
 
     print("\nAll slides rendered cleanly: zero overflow, all images loaded, XHS compliance PASS.")
+    try:
+        from build_showcase import build_showcase
+        build_showcase()
+    except Exception as exc:
+        print(f"Warning: failed to refresh showcase.html: {exc}", file=sys.stderr)
     return 0
 
 
