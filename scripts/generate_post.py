@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 """
 Cloud/Local automated post generator for fundnotes ("80号慢巴士").
-Calls Gemini REST API (Python stdlib only, zero extra dependencies) to generate:
-  - notes.md
-  - slides.json (7-slide Style C deck)
-  - copy-xhs.md
-  - copy-wechat.md
-Then automatically runs `scripts/render_post.py` (with self-healing retries on
-layout overflow or XHS compliance failures) and updates `README.md` & `showcase.html`.
+Supports:
+  1. OpenAI-compatible APIs (Tencent Cloud Token Plan / TokenHub / LKEAP / DeepSeek / Hunyuan, etc.)
+     via LLM_API_KEY + LLM_BASE_URL + LLM_MODEL
+  2. Gemini native REST API (fallback) via GEMINI_API_KEY + GEMINI_MODEL
 
-Usage:
-    GEMINI_API_KEY=AIza... python3 scripts/generate_post.py [--topic "债券基金细拆"] [--notes "..."]
+Zero external Python dependencies (stdlib only). Automatically runs
+`scripts/render_post.py` (with self-healing retries on layout overflow or
+XHS compliance failures) and updates `README.md` & `showcase.html`.
 """
 
 from __future__ import annotations
@@ -60,6 +58,82 @@ def get_existing_posts() -> list[tuple[int, str, str]]:
     return sorted(posts, key=lambda x: x[0])
 
 
+def extract_json_object(raw_text: str) -> dict:
+    """Robustly parse a JSON object from LLM output (handles <think> tags & code fences)."""
+    text = raw_text.strip()
+    # Remove reasoning tags such as <think>...</think>
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+    # Strip markdown code fences
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*", "", text)
+        text = re.sub(r"\s*```$", "", text).strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        # Fallback: locate outermost {...}
+        start = text.find("{")
+        end = text.rfind("}")
+        if start != -1 and end != -1 and end > start:
+            return json.loads(text[start : end + 1])
+        raise
+
+
+def call_openai_compatible_json(
+    api_key: str,
+    base_url: str,
+    model: str,
+    system_prompt: str,
+    user_prompt: str,
+) -> dict:
+    endpoint = base_url.rstrip("/")
+    if not endpoint.endswith("/chat/completions"):
+        endpoint = f"{endpoint}/chat/completions"
+
+    base_payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        "temperature": 0.6,
+        "max_tokens": 8192,
+    }
+
+    # Try with response_format=json_object first; fall back if a provider/model rejects it
+    for use_json_mode in (True, False):
+        payload = dict(base_payload)
+        if use_json_mode:
+            payload["response_format"] = {"type": "json_object"}
+
+        req = urllib.request.Request(
+            endpoint,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=240) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            choices = body.get("choices") or []
+            if not choices:
+                raise RuntimeError(f"OpenAI-compatible API returned no choices: {body}")
+            content = choices[0].get("message", {}).get("content", "")
+            if not content:
+                raise RuntimeError(f"OpenAI-compatible API returned empty content: {body}")
+            return extract_json_object(content)
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="replace")
+            if use_json_mode and e.code in (400, 422) and "response_format" in err_body.lower():
+                print("Provider rejected response_format=json_object, retrying without it...")
+                continue
+            raise RuntimeError(f"OpenAI-compatible API HTTP {e.code} ({endpoint}): {err_body}") from e
+
+    raise RuntimeError("Failed to call OpenAI-compatible API.")
+
+
 def call_gemini_json(api_key: str, model: str, system_prompt: str, user_prompt: str) -> dict:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     payload = {
@@ -88,10 +162,62 @@ def call_gemini_json(api_key: str, model: str, system_prompt: str, user_prompt: 
         raise RuntimeError(f"Gemini API returned no candidates: {body}")
     parts = candidates[0].get("content", {}).get("parts") or []
     raw_text = "".join(p.get("text", "") for p in parts).strip()
-    if raw_text.startswith("```"):
-        raw_text = re.sub(r"^```(?:json)?\s*", "", raw_text)
-        raw_text = re.sub(r"\s*```$", "", raw_text)
-    return json.loads(raw_text)
+    return extract_json_object(raw_text)
+
+
+def resolve_llm_config(cli_provider: str, cli_model: str, cli_base_url: str) -> tuple[str, str, str, str]:
+    """Return (provider, api_key, base_url, model)."""
+    llm_key = (
+        os.environ.get("LLM_API_KEY")
+        or os.environ.get("TENCENT_API_KEY")
+        or os.environ.get("OPENAI_API_KEY")
+        or ""
+    ).strip()
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+
+    provider = cli_provider.lower().strip()
+    if provider == "auto":
+        provider = "openai" if llm_key else ("gemini" if gemini_key else "openai")
+
+    if provider == "openai":
+        if not llm_key:
+            raise RuntimeError(
+                "未配置 LLM_API_KEY（腾讯云 Token Plan API Key）。请在 GitHub Secrets 添加 LLM_API_KEY、LLM_BASE_URL 和 LLM_MODEL。"
+            )
+        base_url = (
+            cli_base_url
+            or os.environ.get("LLM_BASE_URL")
+            or os.environ.get("OPENAI_BASE_URL")
+            or "https://tokenhub.tencentcloudmaas.com/v1"
+        ).strip()
+        model = (
+            cli_model
+            or os.environ.get("LLM_MODEL")
+            or os.environ.get("OPENAI_MODEL")
+            or "deepseek-v3"
+        ).strip()
+        return ("openai", llm_key, base_url, model)
+
+    if provider == "gemini":
+        if not gemini_key:
+            raise RuntimeError("未配置 GEMINI_API_KEY。")
+        model = (cli_model or os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash").strip()
+        return ("gemini", gemini_key, "", model)
+
+    raise RuntimeError(f"Unsupported provider: {provider}")
+
+
+def call_llm_json(
+    provider: str,
+    api_key: str,
+    base_url: str,
+    model: str,
+    system_prompt: str,
+    user_prompt: str,
+) -> dict:
+    if provider == "openai":
+        return call_openai_compatible_json(api_key, base_url, model, system_prompt, user_prompt)
+    return call_gemini_json(api_key, model, system_prompt, user_prompt)
 
 
 def build_generation_prompts(
@@ -134,7 +260,7 @@ def build_generation_prompts(
    - `## 标题备选（图片消息标题）`（3 条）
    - `## 图片消息正文（简练实用版）`
 
-请仅返回一个 JSON 对象，结构必须为：
+请仅返回一个合法的 JSON 对象（不要输出任何额外解释文字），结构必须为：
 {{
   "slug": "简短英文短横线目录名，如 bond-funds-guide（不含期号前缀）",
   "title": "本期完整中文标题（用于 README 索引）",
@@ -206,7 +332,14 @@ def precheck_slides_and_xhs(slides_data: dict, copy_xhs_md: str) -> list[str]:
     return issues
 
 
-def repair_slides_with_gemini(api_key: str, model: str, slides_data: dict, error_report: str) -> dict:
+def repair_slides_with_llm(
+    provider: str,
+    api_key: str,
+    base_url: str,
+    model: str,
+    slides_data: dict,
+    error_report: str,
+) -> dict:
     sys_prompt = (
         "你是「80号慢巴士」的卡片排版修复助手。请根据渲染校验报错信息，精简溢出页面的文字字数、"
         "修正非法字段或移除小红书违禁词（微信/扫码/二维码/太阳码/加微/wx/vx），保持 JSON 结构与其余正常页面不变。"
@@ -219,7 +352,7 @@ def repair_slides_with_gemini(api_key: str, model: str, slides_data: dict, error
 {json.dumps(slides_data, ensure_ascii=False, indent=2)}
 
 请修复上述问题并返回完整的 slides.json 对象。"""
-    return call_gemini_json(api_key, model, sys_prompt, user_prompt)
+    return call_llm_json(provider, api_key, base_url, model, sys_prompt, user_prompt)
 
 
 def append_to_readme(vol: int, dir_name: str, title: str, column: str, rendered: bool) -> None:
@@ -237,29 +370,28 @@ def append_to_readme(vol: int, dir_name: str, title: str, column: str, rendered:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate a new fundnotes post via Gemini API.")
+    parser = argparse.ArgumentParser(description="Generate a new fundnotes post via OpenAI-compatible (Tencent Token Plan) or Gemini API.")
     parser.add_argument("--topic", default="auto", help="Post topic or 'auto' to pick next planned topic")
     parser.add_argument("--notes", default="", help="Optional extra requirements or key points")
-    parser.add_argument("--model", default=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"), help="Gemini model name")
+    parser.add_argument("--provider", default="auto", choices=["auto", "openai", "gemini"], help="LLM provider")
+    parser.add_argument("--base-url", default="", help="OpenAI-compatible Base URL (e.g. Tencent Cloud Token Plan URL)")
+    parser.add_argument("--model", default="", help="Model ID (overrides LLM_MODEL / GEMINI_MODEL)")
     parser.add_argument("--max-retries", type=int, default=2, help="Max auto-repair retries on render failure")
     parser.add_argument("--skip-render", action="store_true", help="Only write files without running render_post.py")
     args = parser.parse_args()
 
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        print("Error: GEMINI_API_KEY environment variable is not set.", file=sys.stderr)
-        print(
-            "请先在 Google AI Studio (https://aistudio.google.com/apikey) 获取密钥并配置到 GitHub Secrets -> GEMINI_API_KEY。",
-            file=sys.stderr,
-        )
+    try:
+        provider, api_key, base_url, model = resolve_llm_config(args.provider, args.model, args.base_url)
+    except RuntimeError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
         return 1
 
     existing = get_existing_posts()
     next_vol = (existing[-1][0] + 1) if existing else 1
-    print(f"Preparing Vol.{next_vol:02d} (topic={args.topic!r}, model={args.model})...")
+    print(f"Preparing Vol.{next_vol:02d} (provider={provider}, model={model}, topic={args.topic!r})...")
 
     sys_prompt, user_prompt = build_generation_prompts(next_vol, existing, args.topic, args.notes)
-    result = call_gemini_json(api_key, args.model, sys_prompt, user_prompt)
+    result = call_llm_json(provider, api_key, base_url, model, sys_prompt, user_prompt)
 
     slug = sanitize_slug(str(result.get("slug", "")), next_vol)
     dir_name = f"{next_vol:03d}-{slug}"
@@ -275,8 +407,8 @@ def main() -> int:
 
     issues = precheck_slides_and_xhs(slides_data, copy_xhs_md)
     if issues:
-        print(f"Pre-check found issues, requesting Gemini repair: {issues}")
-        slides_data = repair_slides_with_gemini(api_key, args.model, slides_data, "\n".join(issues))
+        print(f"Pre-check found issues, requesting auto-repair: {issues}")
+        slides_data = repair_slides_with_llm(provider, api_key, base_url, model, slides_data, "\n".join(issues))
         for bad in XHS_FORBIDDEN_TERMS:
             copy_xhs_md = re.sub(re.escape(bad), "", copy_xhs_md, flags=re.IGNORECASE)
 
@@ -301,9 +433,9 @@ def main() -> int:
                 break
             print(proc.stderr, file=sys.stderr)
             if attempt < args.max_retries:
-                print("Attempting automatic slide repair via Gemini...")
-                slides_data = repair_slides_with_gemini(
-                    api_key, args.model, slides_data, proc.stderr or proc.stdout
+                print("Attempting automatic slide repair via LLM...")
+                slides_data = repair_slides_with_llm(
+                    provider, api_key, base_url, model, slides_data, proc.stderr or proc.stdout
                 )
                 (post_dir / "slides.json").write_text(
                     json.dumps(slides_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

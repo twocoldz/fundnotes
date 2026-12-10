@@ -12,9 +12,9 @@ on:
         required: false
         default: ""
       model:
-        description: "Gemini 模型名称"
+        description: "覆盖模型 ID（留空则使用仓库 Secret/Variable 中的 LLM_MODEL）"
         required: false
-        default: "gemini-2.5-flash"
+        default: ""
 
   issues:
     types: [opened, labeled]
@@ -44,12 +44,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Verify GEMINI_API_KEY secret
+      - name: Verify API key secret
         env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          if [ -z "$GEMINI_API_KEY" ]; then
-            echo "::error::未配置 GEMINI_API_KEY。请前往仓库 Settings -> Secrets and variables -> Actions 添加 GEMINI_API_KEY。"
+          if [ -z "$LLM_API_KEY" ] && [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::未配置 LLM_API_KEY（腾讯云 Token Plan）或 GEMINI_API_KEY。请前往仓库 Settings -> Secrets and variables -> Actions 添加。"
             exit 1
           fi
 
@@ -77,6 +78,9 @@ jobs:
       - name: Generate post, render cards, and refresh showcase
         id: gen
         env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL || vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL || vars.LLM_MODEL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           EVENT_NAME: ${{ github.event_name }}
           INPUT_TOPIC: ${{ github.event.inputs.topic }}
@@ -88,7 +92,6 @@ jobs:
           set -euo pipefail
           TOPIC="auto"
           NOTES=""
-          MODEL="${INPUT_MODEL:-gemini-2.5-flash}"
 
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             TOPIC="${INPUT_TOPIC:-auto}"
@@ -98,10 +101,15 @@ jobs:
             NOTES="${ISSUE_BODY:-}"
           fi
 
+          EXTRA_ARGS=()
+          if [ -n "${INPUT_MODEL:-}" ]; then
+            EXTRA_ARGS+=(--model "$INPUT_MODEL")
+          fi
+
           python3 scripts/generate_post.py \
             --topic "$TOPIC" \
             --notes "$NOTES" \
-            --model "$MODEL"
+            "${EXTRA_ARGS[@]}"
 
       - name: Commit and push generated post
         run: |
