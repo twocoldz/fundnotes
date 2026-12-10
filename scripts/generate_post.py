@@ -252,9 +252,9 @@ def build_generation_prompts(
 ) -> tuple[str, str]:
     style_guide = (DOCS_DIR / "style-guide.md").read_text(encoding="utf-8")
     content_plan = (DOCS_DIR / "content-plan.md").read_text(encoding="utf-8")
-    sample_dir = POSTS_DIR / "009-bond-fund-a-or-c"
+    sample_dir = POSTS_DIR / "003-ac-class-bond"
     if not sample_dir.exists():
-        sample_dir = POSTS_DIR / "002-fund-class-a-vs-c"
+        sample_dir = POSTS_DIR / "001-fund-categories-safe"
     sample_slides = (sample_dir / "slides.json").read_text(encoding="utf-8")
     sample_xhs = (sample_dir / "copy-xhs.md").read_text(encoding="utf-8")
     sample_wechat = (sample_dir / "copy-wechat.md").read_text(encoding="utf-8")

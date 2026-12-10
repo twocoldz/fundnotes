@@ -59,15 +59,19 @@ python3 scripts/render_post.py posts/001-fund-categories --platform xhs
 
 ---
 
-## 四、已上线 / 规划内容索引
+## 四、已上线 / 规划内容索引（3 图极简真人版 · 第一季 12 期）
 
 | 期号 | 标题 | 对应专栏 | 状态 |
 | :--- | :--- | :--- | :--- |
-| [Vol.01](posts/001-fund-categories/notes.md) | 一图看懂基金 5 大类别：货币 / 债券 / 混合 / 股票 / QDII | 基金品类地图 | 已完成样稿 |
-| [Vol.02](posts/002-fund-class-a-vs-c/notes.md) | 买基金选 A 类还是 C 类？算清持有天数临界点 | 费用与份额避坑 | 已完成样稿 |
-| [Vol.03](posts/003-fund-fees-breakdown/notes.md) | 基金费用全拆解：7 天 1.5% 之外，每天从净值里扣的隐性三费 | 费用与份额避坑 | 已完成样稿 |
-| [Vol.04](posts/004-index-vs-active-funds/notes.md) | 指数基金 vs 主动基金：普通人怎么拿稳市场 Beta？ | 指数与主动基金 | 已完成文稿（待渲染） |
-| [Vol.05](posts/005-broad-index-rules/notes.md) | 常见宽基指数编制规则拆解：沪深 300 / 中证 500 / 中证 A500 | 指数与主动基金 | 已完成文稿（待渲染） |
-| [Vol.06](posts/006-xirr-and-monthly-review/notes.md) | 为什么平台收益率常骗了你？用 XIRR 与初心记录做月度复盘 | 养基实操与复盘 | 已完成文稿（待渲染） |
-| [Vol.07](posts/007-fund-trading-time-guide/notes.md) | 基金买入时间：为什么周五 15:00 后买，收益晚整整 4 天？ | 费用与份额避坑 | 已完成样稿 |
-| [Vol.08](posts/008-fund-dividend-cash-vs-reinvest/notes.md) | 现金分红 vs 红利再投资：基金分红真的是白赚的吗？ | 费用与份额避坑 | 已完成样稿 |
+| [Vol.01](posts/001-fund-categories-safe/notes.md) | 基金分类（上）：货币和债券基金，放稳健钱前先分清这两类 | 基金品类地图 | 3 图文稿完成（待渲染） |
+| [Vol.02](posts/002-fund-categories-equity/notes.md) | 基金分类（下）：混合、股票和 QDII，长钱到底该放哪一类？ | 基金品类地图 | 3 图文稿完成（待渲染） |
+| [Vol.03](posts/003-ac-class-bond/notes.md) | A/C 类怎么选（上）：纯债买 C 图个免申购，拿满 4 个月就已经亏了 | 费用与份额避坑 | 3 图文稿完成（待渲染） |
+| [Vol.04](posts/004-ac-class-equity/notes.md) | A/C 类怎么选（下）：偏股基算上赎回费阶梯，1 年才是真分界 | 费用与份额避坑 | 3 图文稿完成（待渲染） |
+| [Vol.05](posts/005-fund-hidden-fees/notes.md) | 费用账本（上）：账单没扣钱，净值却每天变少？算清隐性三费 | 费用与份额避坑 | 3 图文稿完成（待渲染） |
+| [Vol.06](posts/006-fund-7day-rule/notes.md) | 费用账本（下）：不到 7 天卖基金扣 1.5%，天数到底从哪天算？ | 费用与份额避坑 | 3 图文稿完成（待渲染） |
+| [Vol.07](posts/007-index-vs-active/notes.md) | 指数还是主动基？算完 R=A+B-C，我把长钱底仓换成了宽基 | 指数与主动基金 | 3 图文稿完成（待渲染） |
+| [Vol.08](posts/008-broad-index-size/notes.md) | 宽基图鉴（上）：沪深 300、中证 500、中证 1000 其实就差在公司大小 | 指数与主动基金 | 3 图文稿完成（待渲染） |
+| [Vol.09](posts/009-broad-index-a500/notes.md) | 宽基图鉴（下）：都在说中证 A500，它和沪深 300 到底差在哪？ | 指数与主动基金 | 3 图文稿完成（待渲染） |
+| [Vol.10](posts/010-xirr-and-review/notes.md) | 记账与复盘：平台显示的收益率，为什么总和我的体感不一样？ | 养基实操与复盘 | 3 图文稿完成（待渲染） |
+| [Vol.11](posts/011-trading-time-1500/notes.md) | 交易规则：周五三点后买基金，钱真的在账户里白躺了 4 天 | 费用与份额避坑 | 3 图文稿完成（待渲染） |
+| [Vol.12](posts/012-dividend-cash-vs-reinvest/notes.md) | 交易规则：基金分红不是白捡钱，但选错方式真的会多交手续费 | 费用与份额避坑 | 3 图文稿完成（待渲染） |
