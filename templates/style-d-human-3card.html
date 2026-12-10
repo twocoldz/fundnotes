@@ -267,12 +267,41 @@
       margin-bottom: 34px;
     }
 
-    /* ===================== P2: CORE_SHEET ===================== */
+    /* ===================== P2: CORE_SHEET & 2-PAGE P1 ===================== */
     .core-content {
       flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
+      padding-top: 8px;
+    }
+
+    .p1-voice {
+      padding: 4px 0 4px 22px;
+      border-left: 3.5px solid var(--forest);
+      font-size: 24px;
+      line-height: 1.56;
+      color: var(--ink-body);
+      margin-bottom: 24px;
+    }
+
+    .p1-section-lead {
+      font-size: 21px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+
+    .p1-foot {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1.5px solid var(--rule);
+      font-size: 20px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
     }
 
     /* Mode 1: Editorial 3-Line Table */
@@ -819,6 +848,82 @@
       document.getElementById("dynamic-fonts").textContent = fontFacesCss || "";
     };
 
+    function renderPage1Core(slide, meta, assets) {
+      let mainBlock = "";
+      const mode = slide.layoutMode || (slide.rows ? "table" : (slide.blocks ? "compare" : "steps"));
+      if (mode === "table") mainBlock = renderCoreTable(slide);
+      else if (mode === "compare") mainBlock = renderCoreCompare(slide);
+      else mainBlock = renderCoreSteps(slide);
+
+      return `
+        ${slide.kicker ? `<div class="cover-kicker" style="margin-bottom:14px">${escapeHtml(slide.kicker)}</div>` : ""}
+        <h1 class="cover-title" style="font-size:58px;line-height:1.25;margin-bottom:22px">${formatRich(slide.title || "").replace(/\n/g, "<br/>")}</h1>
+        ${slide.voice ? `<div class="p1-voice">${formatRich(slide.voice).replace(/\n/g, "<br/>")}</div>` : ""}
+        <div class="core-content">
+          ${slide.sectionLead ? `<p class="p1-section-lead">${formatRich(slide.sectionLead)}</p>` : ""}
+          ${slide.formula ? `<div class="formula-line" style="margin-bottom:20px">${formatRich(slide.formula)}</div>` : ""}
+          ${mainBlock}
+          ${slide.keyStrip ? `<div class="key-strip">${formatRich(slide.keyStrip)}</div>` : ""}
+        </div>
+        <div class="p1-foot">
+          <span>${escapeHtml(slide.footerLeft || "80号慢巴士 · 普通人的基金慢笔记")}</span>
+          <span class="cover-foot-cue">${escapeHtml(slide.footerRight || "右滑看实操习惯 →")}</span>
+        </div>
+      `;
+    }
+
+    function renderPage2End(slide, meta, assets, platform) {
+      const pointsHtml = (slide.points || []).map(p => `
+        <div class="takeaway-item ${p.warn ? 'is-warn' : ''}">
+          <div class="takeaway-head">${formatRich(p.title || "")}</div>
+          <div class="takeaway-body">${formatRich(p.body || "")}</div>
+        </div>
+      `).join("");
+
+      const avatarSrc = assets[slide.mascot || "sloth_tea_calm"] || assets.sloth_tea_calm || "";
+      let footerHtml = "";
+      if (platform === "wechat") {
+        const wc = slide.wechatFooter || {};
+        footerHtml = `
+          <div class="wechat-signoff">
+            <div class="signoff-left">
+              ${avatarSrc ? `<div class="signoff-avatar"><img src="${avatarSrc}" alt="头像" /></div>` : ""}
+              <div>
+                <div class="signoff-text-title">${escapeHtml(wc.title || "顺手记一笔")}</div>
+                <div class="signoff-text-desc">${formatRich(wc.desc || "我平时用自己做的「八十分记账」核对每只基金的真实费率和年化，长按右侧太阳码就能免费用。")}</div>
+              </div>
+            </div>
+            <div class="mini-qr-card">
+              <img src="${assets.miniprogram_qr || ''}" alt="八十分记账小程序码" />
+              <div class="mini-qr-caption">${escapeHtml(wc.qrCaption || "八十分记账 · 小程序")}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        const xhs = slide.xhsFooter || {};
+        footerHtml = `
+          <div class="xhs-signoff">
+            ${avatarSrc ? `<div class="signoff-avatar"><img src="${avatarSrc}" alt="头像" /></div>` : ""}
+            <div>
+              <div class="signoff-text-title">${escapeHtml(xhs.title || "80号慢巴士 · 普通人的基金慢笔记")}</div>
+              <div class="signoff-text-desc">${formatRich(xhs.desc || "把平时记账踩过的坑拆成 2 张图慢慢写，不推代码，也不制造焦虑。")}</div>
+              ${xhs.question ? `<div class="xhs-question">${formatRich(xhs.question)}</div>` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <h2 class="inner-title">${formatRich(slide.title || "")}</h2>
+        ${slide.lead ? `<p class="inner-lead">${formatRich(slide.lead)}</p>` : ""}
+        <div class="takeaway-list">${pointsHtml}</div>
+        ${slide.marginNote ? `<div class="margin-note" style="margin-top:0;margin-bottom:20px;padding-top:14px"><span class="margin-note-label">${escapeHtml(slide.marginLabel || "注：")}</span>${formatRich(slide.marginNote)}</div>` : ""}
+        ${slide.seriesBridge ? `<div class="series-bridge">${formatRich(slide.seriesBridge)}</div>` : ""}
+        <div class="end-footer-wrap">${footerHtml}</div>
+        <div class="disclaimer-line">${escapeHtml(slide.disclaimer || "仅作个人基金通识记录，不构成投资建议，市场有风险，投资需谨慎。")}</div>
+      `;
+    }
+
     window.renderSlide = function(slide, meta, assets, platform, index, total) {
       const mount = document.getElementById("slide-mount");
       const padNum = (n) => String(n).padStart(2, "0");
@@ -828,7 +933,9 @@
         case "hook_cover": bodyHtml = renderHookCover(slide, meta, assets); break;
         case "core_sheet": bodyHtml = renderCoreSheet(slide, meta, assets); break;
         case "takeaway_end": bodyHtml = renderTakeawayEnd(slide, meta, assets, platform); break;
-        default: throw new Error("Unsupported 3-card slide type: " + slide.type);
+        case "page1_core": bodyHtml = renderPage1Core(slide, meta, assets); break;
+        case "page2_end": bodyHtml = renderPage2End(slide, meta, assets, platform); break;
+        default: throw new Error("Unsupported slide type: " + slide.type);
       }
 
       mount.innerHTML = `

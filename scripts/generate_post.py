@@ -30,7 +30,7 @@ README_PATH = REPO_ROOT / "README.md"
 
 VALID_SLIDE_TYPES = {
     "cover", "spectrum", "cards", "grid_notes", "table", "formula_calc", "cta",
-    "hook_cover", "core_sheet", "takeaway_end",
+    "hook_cover", "core_sheet", "takeaway_end", "page1_core", "page2_end",
 }
 VALID_MASCOTS = {"bus_hero", "sloth_pointing", "sloth_tea_calm", "sloth_ticket_guide"}
 XHS_FORBIDDEN_TERMS = ["微信", "扫码", "二维码", "太阳码", "加微", "wx", "vx"]
@@ -270,13 +270,13 @@ def build_generation_prompts(
 2. 专栏体系与排期参考：
 {content_plan}
 
-3. **3 图原则与主动拆期（极重要）**：
-   - 每期固定 **3 张图**，只切 **1 个最小痛点** 讲透。
-   - 如果选题太大、3 张图塞不下，**严禁硬塞或压缩成流水账**！必须主动只切出最核心的一个切口作为（上篇），在 `meta.seriesTag` 标注 `（上）`，并在第 3 页 `seriesBridge` 说明下篇接着聊什么。
+3. **2 图原则与主动拆期（极重要）**：
+   - 每期固定 **2 张图**，只切 **1 个最小痛点** 讲透。
+   - 如果选题太大、2 张图塞不下，**严禁硬塞或压缩成流水账**！必须主动只切出最核心的一个切口作为（上篇），在 `meta.seriesTag` 标注 `（上）`，并在第 2 页 `seriesBridge` 说明下篇接着聊什么。
 
-4. `slides.json` 必须严格兼容 3 图新模板 `templates/style-d-human-3card.html`：
+4. `slides.json` 必须严格兼容新模板 `templates/style-d-human-3card.html`：
    - `meta.template` 必须设为 `"human-3card"`。
-   - 固定 3 页：`[0]` type 为 `hook_cover`，`[1]` type 为 `core_sheet`（`layoutMode` 从 `table` / `compare` / `steps` 三选一），`[2]` type 为 `takeaway_end`。
+   - 固定 2 页：`[0]` type 为 `page1_core`（封面主标题 + 真人开场白 + 核心 `table` / `compare` / `steps` + 总结条），`[1]` type 为 `page2_end`（3 条实操结论 + 注脚 + 下篇预告 + 落款）。
    - `mascot` 只能从以下 4 个值中选择：`bus_hero`、`sloth_pointing`、`sloth_tea_calm`、`sloth_ticket_guide`。
    - **视觉与文案去 AI 感红线**：
      * 卡片内 **0 Emoji**，不要堆砌图标和感叹号。

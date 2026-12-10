@@ -26,7 +26,7 @@ from playwright.sync_api import sync_playwright
 
 TEMPLATE_PATH = REPO_ROOT / "templates" / "style-c-notebook.html"
 HUMAN_3CARD_TEMPLATE_PATH = REPO_ROOT / "templates" / "style-d-human-3card.html"
-HUMAN_3CARD_TYPES = {"hook_cover", "core_sheet", "takeaway_end"}
+HUMAN_3CARD_TYPES = {"hook_cover", "core_sheet", "takeaway_end", "page1_core", "page2_end"}
 
 DEFAULT_ASSETS = {
     "bus_hero": REPO_ROOT / "assets" / "mascot" / "bus_hero.png",
