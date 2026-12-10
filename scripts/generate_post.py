@@ -28,7 +28,10 @@ POSTS_DIR = REPO_ROOT / "posts"
 DOCS_DIR = REPO_ROOT / "docs"
 README_PATH = REPO_ROOT / "README.md"
 
-VALID_SLIDE_TYPES = {"cover", "spectrum", "cards", "grid_notes", "table", "formula_calc", "cta"}
+VALID_SLIDE_TYPES = {
+    "cover", "spectrum", "cards", "grid_notes", "table", "formula_calc", "cta",
+    "hook_cover", "core_sheet", "takeaway_end",
+}
 VALID_MASCOTS = {"bus_hero", "sloth_pointing", "sloth_tea_calm", "sloth_ticket_guide"}
 XHS_FORBIDDEN_TERMS = ["微信", "扫码", "二维码", "太阳码", "加微", "wx", "vx"]
 
@@ -249,65 +252,76 @@ def build_generation_prompts(
 ) -> tuple[str, str]:
     style_guide = (DOCS_DIR / "style-guide.md").read_text(encoding="utf-8")
     content_plan = (DOCS_DIR / "content-plan.md").read_text(encoding="utf-8")
-    sample_slides = (POSTS_DIR / "002-fund-class-a-vs-c" / "slides.json").read_text(encoding="utf-8")
-    sample_xhs = (POSTS_DIR / "002-fund-class-a-vs-c" / "copy-xhs.md").read_text(encoding="utf-8")
-    sample_wechat = (POSTS_DIR / "002-fund-class-a-vs-c" / "copy-wechat.md").read_text(encoding="utf-8")
+    sample_dir = POSTS_DIR / "008-bond-fund-a-or-c"
+    if not sample_dir.exists():
+        sample_dir = POSTS_DIR / "002-fund-class-a-vs-c"
+    sample_slides = (sample_dir / "slides.json").read_text(encoding="utf-8")
+    sample_xhs = (sample_dir / "copy-xhs.md").read_text(encoding="utf-8")
+    sample_wechat = (sample_dir / "copy-wechat.md").read_text(encoding="utf-8")
 
     existing_summary = "\n".join(f"- Vol.{v:02d} ({slug}): {title}" for v, slug, title in existing_posts)
 
-    system_prompt = f"""你是「80号慢巴士（fundnotes）」的主编与视觉排版策划，专门为「八十分记账（FundTrack）」微信小程序创作基金通识科普手账内容，同步发布到微信公众号贴图和小红书图文笔记。
+    system_prompt = f"""你是「80号慢巴士（fundnotes）」的作者，一个平时认真记账、踩过不少基金小坑的普通上班族，用自己的真实经历和算账过程，写给普通人看的 3 张图极简基金笔记，同步发到微信公众号贴图和小红书。
 
 请严格遵守以下规范：
-1. 风格与合规红线：
+1. 风格与去 AI 感规范：
 {style_guide}
 
 2. 专栏体系与排期参考：
 {content_plan}
 
-3. `slides.json` 必须严格兼容模板 `templates/style-c-notebook.html`：
-   - 共 7 页卡片，第 1 页必须是 `cover`，第 7 页必须是 `cta`，中间 5 页合理搭配 `cards` / `grid_notes` / `formula_calc` / `table` / `spectrum`。
-   - `mascot` 只能从以下 4 个值中选择：`bus_hero`（封面）、`sloth_pointing`、`sloth_tea_calm`、`sloth_ticket_guide`。
-   - 为避免 1080×1440px 溢出，每页文案必须精炼克制：卡片 bullets 每条 ≤ 34 字，`grid_notes` 便签 body ≤ 45 字，`spectrum` 建议 4 项、`table` 建议 4~5 行。
-   - 严禁在 `slides.json`（除 `wechatTicket` 外）和 `copy-xhs.md` 中出现任何小红书违禁词：`微信`、`扫码`、`二维码`、`太阳码`、`加微`、`wx`、`vx`。
+3. **3 图原则与主动拆期（极重要）**：
+   - 每期固定 **3 张图**，只切 **1 个最小痛点** 讲透。
+   - 如果选题太大、3 张图塞不下，**严禁硬塞或压缩成流水账**！必须主动只切出最核心的一个切口作为（上篇），在 `meta.seriesTag` 标注 `（上）`，并在第 3 页 `seriesBridge` 说明下篇接着聊什么。
+
+4. `slides.json` 必须严格兼容 3 图新模板 `templates/style-d-human-3card.html`：
+   - `meta.template` 必须设为 `"human-3card"`。
+   - 固定 3 页：`[0]` type 为 `hook_cover`，`[1]` type 为 `core_sheet`（`layoutMode` 从 `table` / `compare` / `steps` 三选一），`[2]` type 为 `takeaway_end`。
+   - `mascot` 只能从以下 4 个值中选择：`bus_hero`、`sloth_pointing`、`sloth_tea_calm`、`sloth_ticket_guide`。
+   - **视觉与文案去 AI 感红线**：
+     * 卡片内 **0 Emoji**，不要堆砌图标和感叹号。
+     * 禁用 AI/营销号套路词：严禁出现 `别再死背`、`一图速查`、`30秒抄作业`、`避坑清单`、`车长点名`、`底层逻辑`、`核心本质`、`干货满满`、`建议收藏`、`总而言之`、`综上所述`、`不得不说`、`值得注意的是`。
+     * 用第一人称真人口吻（“我之前也以为…”、“前几天拉表算了下…”），短句、口语、克制、有具体数字。
+   - 严禁在 `slides.json`（除 `wechatFooter` 外）和 `copy-xhs.md` 中出现任何小红书违禁词：`微信`、`扫码`、`二维码`、`太阳码`、`加微`、`wx`、`vx`。
    - 严禁推荐具体基金代码、预测涨跌或承诺收益率。
 
-4. `copy-xhs.md` 必须包含以下 4 个二级标题（方便 showcase 自动拆块纯文本复制）：
+5. `copy-xhs.md` 必须包含以下 4 个二级标题（方便 showcase 自动拆块纯文本复制，正文全文 0~2 个表情，不要每段加 Emoji）：
    - `## 标题备选（均控制在 20 字以内）`（3 条，第 1 条带 `（推荐）`）
    - `## 正文文案`
    - `## 推荐标签（Hashtags）`
-   - `## 评论区高频提问合规回复模板（若读者问工具名称）`（2 条安全回复）
+   - `## 评论区高频提问合规回复模板（若读者问工具名称）`（2 条自然口吻的安全回复）
 
-5. `copy-wechat.md` 必须包含以下 2 个二级标题：
+6. `copy-wechat.md` 必须包含以下 2 个二级标题：
    - `## 标题备选（图片消息标题）`（3 条）
    - `## 图片消息正文（简练实用版）`
 
 请仅返回一个合法的 JSON 对象（不要输出任何额外解释文字），结构必须为：
 {{
-  "slug": "简短英文短横线目录名，如 bond-funds-guide（不含期号前缀）",
+  "slug": "简短英文短横线目录名，如 bond-fund-a-or-c（不含期号前缀）",
   "title": "本期完整中文标题（用于 README 索引）",
   "column": "对应专栏名称（如 基金品类地图 / 费用与份额避坑 / 指数与主动基金 / 读懂指标与体检 / 养基实操与复盘）",
   "notes_md": "完整的 notes.md Markdown 字符串",
-  "slides_json": {{ ... 完整的 slides.json 对象 ... }},
+  "slides_json": {{ ... 完整的 3 页 slides.json 对象 ... }},
   "copy_xhs_md": "完整的 copy-xhs.md Markdown 字符串",
   "copy_wechat_md": "完整的 copy-wechat.md Markdown 字符串"
 }}
 """
 
     topic_instruction = (
-        f"请围绕指定选题创作本期内容：**{topic}**"
+        f"请围绕指定选题创作本期内容：**{topic}**（若话题过大，请主动切出最聚焦的一个子问题写成 3 图上篇）"
         if topic and topic.lower() != "auto"
-        else "请从《内容规划》五大专栏中尚未写过的选题里，自动挑选最适合承接上一期的一篇作为本期主题。"
+        else "请从《内容规划》五大专栏中尚未写过（或上期预告衔接）的选题里，挑选一个 3 张图能讲透的最小切口作为本期主题。"
     )
     extra_notes = f"\n用户补充要求：\n{notes}\n" if notes.strip() else ""
 
-    user_prompt = f"""现在需要创作 **Vol.{next_vol:02d}** 的完整内容包。
+    user_prompt = f"""现在需要创作 **Vol.{next_vol:02d}** 的 3 图真人版内容包。
 
 已完成的历史期数（请勿重复）：
 {existing_summary}
 
 {topic_instruction}{extra_notes}
 
-以下是 Vol.02 的标准结构样例，请保持完全一致的字段名、信息密度与温暖克制的「阿慢车长」口吻：
+以下是 3 图真人版标准样例（Vol.08），请保持完全一致的 JSON 字段名、留白信息密度与克制自然的真人口吻：
 
 === SAMPLE slides.json ===
 {sample_slides}
@@ -341,7 +355,7 @@ def precheck_slides_and_xhs(slides_data: dict, copy_xhs_md: str) -> list[str]:
         cn = s.get("conductorNote")
         if isinstance(cn, dict) and cn.get("mascot") not in VALID_MASCOTS:
             issues.append(f"第 {idx} 页 conductorNote.mascot 非法: {cn.get('mascot')}")
-        xhs_slice = {k: v for k, v in s.items() if k != "wechatTicket"}
+        xhs_slice = {k: v for k, v in s.items() if k not in ("wechatTicket", "wechatFooter")}
         txt = json.dumps(xhs_slice, ensure_ascii=False).lower()
         hits = [t for t in XHS_FORBIDDEN_TERMS if t in txt]
         if hits:

@@ -110,10 +110,12 @@ def build_revision_prompts(
 1. 风格与合规红线：
 {style_guide}
 
-2. `slides.json` 模板兼容规范（`templates/style-c-notebook.html`）：
-   - 保持合法的 `type`（`cover` / `spectrum` / `cards` / `grid_notes` / `table` / `formula_calc` / `cta`）和 `mascot`（`bus_hero` / `sloth_pointing` / `sloth_tea_calm` / `sloth_ticket_guide`）。
-   - 控制字数防止 1080×1440px 溢出：卡片 bullets 每条 ≤ 34 字，`grid_notes` 便签 body ≤ 45 字，`spectrum` 建议 4 项、`table` 建议 4~5 行。
-   - 严禁在 `slides.json`（除 `wechatTicket` 外）和 `copy-xhs.md` 中出现任何小红书违禁词：`微信`、`扫码`、`二维码`、`太阳码`、`加微`、`wx`、`vx`。
+2. `slides.json` 模板兼容规范：
+   - 若为 3 图真人版（`meta.template == "human-3card"`），保持 3 页结构（`hook_cover` / `core_sheet` / `takeaway_end`），卡片内 **0 Emoji**，禁用 AI/营销模板词（`别再死背`、`一图速查`、`30秒抄作业`、`避坑清单`、`车长点名`、`底层逻辑`、`干货满满`等），保持第一人称自然真人口吻。
+   - 若为旧版 7 图手账，保持合法的 `type`（`cover` / `spectrum` / `cards` / `grid_notes` / `table` / `formula_calc` / `cta`）。
+   - `mascot` 仅限 `bus_hero` / `sloth_pointing` / `sloth_tea_calm` / `sloth_ticket_guide`。
+   - 控制字数防止 1080×1440px 溢出。
+   - 严禁在 `slides.json`（除 `wechatTicket` / `wechatFooter` 外）和 `copy-xhs.md` 中出现任何小红书违禁词：`微信`、`扫码`、`二维码`、`太阳码`、`加微`、`wx`、`vx`。
    - 严禁推荐具体基金代码、预测涨跌或承诺收益率。
 
 3. `copy-xhs.md` 必须保留 4 个二级标题（`## 标题备选...`、`## 正文文案`、`## 推荐标签（Hashtags）`、`## 评论区高频提问合规回复模板...`）；`copy-wechat.md` 必须保留 2 个二级标题（`## 标题备选...`、`## 图片消息正文...`）。

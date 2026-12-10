@@ -25,6 +25,8 @@ if not os.environ.get("PLAYWRIGHT_BROWSERS_PATH") and _LOCAL_BROWSERS.exists():
 from playwright.sync_api import sync_playwright
 
 TEMPLATE_PATH = REPO_ROOT / "templates" / "style-c-notebook.html"
+HUMAN_3CARD_TEMPLATE_PATH = REPO_ROOT / "templates" / "style-d-human-3card.html"
+HUMAN_3CARD_TYPES = {"hook_cover", "core_sheet", "takeaway_end"}
 
 DEFAULT_ASSETS = {
     "bus_hero": REPO_ROOT / "assets" / "mascot" / "bus_hero.png",
@@ -36,6 +38,14 @@ DEFAULT_ASSETS = {
 }
 
 XHS_FORBIDDEN_TERMS = ["微信", "扫码", "二维码", "太阳码", "加微", "wx", "vx"]
+
+
+def select_template_path(meta: dict, slides: list[dict]) -> Path:
+    if meta.get("template") == "human-3card":
+        return HUMAN_3CARD_TEMPLATE_PATH
+    if slides and all(s.get("type") in HUMAN_3CARD_TYPES for s in slides):
+        return HUMAN_3CARD_TEMPLATE_PATH
+    return TEMPLATE_PATH
 
 
 def to_data_uri(path: Path) -> str:
@@ -83,15 +93,16 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
     if not slides_path.exists():
         print(f"Error: slides.json not found in {post_dir}", file=sys.stderr)
         return 1
-    if not TEMPLATE_PATH.exists():
-        print(f"Error: template not found at {TEMPLATE_PATH}", file=sys.stderr)
-        return 1
-
     data = json.loads(slides_path.read_text(encoding="utf-8"))
     meta = data.get("meta", {})
     slides = data.get("slides", [])
     if not slides:
         print("Error: no slides defined in slides.json", file=sys.stderr)
+        return 1
+
+    template_path = select_template_path(meta, slides)
+    if not template_path.exists():
+        print(f"Error: template not found at {template_path}", file=sys.stderr)
         return 1
 
     assets = load_assets(data.get("assets"))
@@ -112,7 +123,7 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
             device_scale_factor=1,
         )
         page = context.new_page()
-        page.goto(TEMPLATE_PATH.resolve().as_uri(), wait_until="load")
+        page.goto(template_path.resolve().as_uri(), wait_until="load")
         if fonts_css:
             page.evaluate("(css) => window.setLocalFonts(css)", fonts_css)
 

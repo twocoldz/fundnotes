@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - three-image-try
     paths:
       - "posts/**/slides.json"
       - "posts/**/copy-*.md"

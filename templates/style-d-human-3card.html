@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, initial-scale=1.0" />
+  <title>80号慢巴士 - 3图真人纸感手账模板</title>
+  <style id="dynamic-fonts"></style>
+  <style>
+    :root {
+      --paper: #F8F6F1;
+      --paper-soft: #F1EEE6;
+      --paper-white: #FCFBF8;
+      --ink: #222725;
+      --ink-body: #323936;
+      --ink-muted: #6C736F;
+      --ink-faint: #969D99;
+      --forest: #2D5042;
+      --forest-soft: rgba(45, 80, 66, 0.08);
+      --ochre: #B8823A;
+      --ochre-hl: rgba(212, 168, 92, 0.34);
+      --brick: #B44D3E;
+      --brick-soft: rgba(180, 77, 62, 0.11);
+      --rule: rgba(34, 39, 37, 0.14);
+      --rule-strong: rgba(34, 39, 37, 0.32);
+
+      --font-display: 'LocalHandwriting', 'Noto Serif CJK SC', 'Songti SC', serif;
+      --font-body: 'LocalBodySans', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1080px;
+      height: 1440px;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .slide {
+      position: relative;
+      width: 1080px;
+      height: 1440px;
+      overflow: hidden;
+      background-color: var(--paper);
+      /* Subtle uncoated paper warmth + ultra-light horizontal notebook ruling */
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(212, 168, 92, 0.055), transparent 46%),
+        radial-gradient(circle at 86% 88%, rgba(45, 80, 66, 0.045), transparent 48%),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 47px,
+          rgba(34, 39, 37, 0.028) 47px,
+          rgba(34, 39, 37, 0.028) 48px
+        );
+      display: flex;
+      flex-direction: column;
+      padding: 68px 78px 54px;
+    }
+
+    /* Minimal editorial header */
+    .slide-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1.5px solid var(--rule);
+      margin-bottom: 38px;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      font-family: var(--font-display);
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--forest);
+      letter-spacing: 0.5px;
+    }
+
+    .series-sep {
+      color: var(--ink-faint);
+      font-size: 18px;
+    }
+
+    .series-label {
+      font-size: 20px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .page-num {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    /* Inline marker highlights — restrained, single brush stroke */
+    .hl {
+      position: relative;
+      display: inline;
+      padding: 0 4px;
+      background: linear-gradient(transparent 58%, var(--ochre-hl) 58%, var(--ochre-hl) 92%, transparent 92%);
+      border-radius: 3px;
+    }
+
+    .hl-green {
+      background: linear-gradient(transparent 58%, rgba(45, 80, 66, 0.18) 58%, rgba(45, 80, 66, 0.18) 92%, transparent 92%);
+    }
+
+    .hl-brick {
+      background: linear-gradient(transparent 58%, var(--brick-soft) 58%, var(--brick-soft) 92%, transparent 92%);
+      color: var(--brick);
+    }
+
+    strong {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* ===================== P1: HOOK_COVER ===================== */
+    .cover-layout {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: 12px;
+    }
+
+    .cover-kicker {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--forest);
+      letter-spacing: 0.4px;
+      margin-bottom: 24px;
+    }
+
+    .cover-title {
+      font-family: var(--font-display);
+      font-size: 66px;
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--ink);
+      letter-spacing: -0.5px;
+      margin-bottom: 34px;
+    }
+
+    .cover-voice {
+      padding: 6px 0 6px 26px;
+      border-left: 4px solid var(--forest);
+      font-size: 27px;
+      line-height: 1.66;
+      color: var(--ink-body);
+      max-width: 860px;
+    }
+
+    .cover-visual-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      margin-top: auto;
+      padding-top: 28px;
+      padding-bottom: 24px;
+    }
+
+    .cover-meta-note {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 16px;
+    }
+
+    .cover-fact-chip {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 21px;
+      color: var(--ink-muted);
+      padding: 6px 0;
+      border-bottom: 1.5px dashed var(--rule-strong);
+    }
+
+    .cover-art-wrap {
+      width: 390px;
+      height: 310px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cover-art-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 8px 16px rgba(34, 39, 37, 0.06));
+    }
+
+    .cover-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 20px;
+      border-top: 1.5px solid var(--rule);
+      font-size: 21px;
+      color: var(--ink-muted);
+    }
+
+    .cover-foot-cue {
+      color: var(--forest);
+      font-weight: 600;
+    }
+
+    /* ===================== SHARED INNER HEADINGS ===================== */
+    .inner-title {
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+      margin-bottom: 14px;
+      letter-spacing: -0.3px;
+    }
+
+    .inner-lead {
+      font-size: 24px;
+      line-height: 1.58;
+      color: var(--ink-muted);
+      margin-bottom: 34px;
+    }
+
+    /* ===================== P2: CORE_SHEET ===================== */
+    .core-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Mode 1: Editorial 3-Line Table */
+    .editorial-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border-top: 2.5px solid var(--ink);
+      border-bottom: 2.5px solid var(--ink);
+      margin-bottom: 28px;
+    }
+
+    .editorial-table th {
+      text-align: left;
+      padding: 18px 14px;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--forest);
+      border-bottom: 1.5px solid var(--rule-strong);
+      background: rgba(45, 80, 66, 0.04);
+    }
+
+    .editorial-table td {
+      padding: 24px 14px;
+      font-size: 23px;
+      line-height: 1.48;
+      color: var(--ink-body);
+      border-bottom: 1px dashed var(--rule);
+      vertical-align: middle;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .editorial-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .editorial-table tr.is-highlight td {
+      background: rgba(212, 168, 92, 0.12);
+    }
+
+    .editorial-table .cell-main {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .editorial-table .cell-accent {
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .editorial-table .cell-warn {
+      font-weight: 700;
+      color: var(--brick);
+    }
+
+    /* Mode 2: Clean Ledger Compare */
+    .compare-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 28px;
+    }
+
+    .compare-block {
+      padding: 28px 12px;
+      border-bottom: 1px dashed var(--rule-strong);
+    }
+
+    .compare-block:last-child {
+      border-bottom: none;
+    }
+
+    .compare-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .compare-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .compare-tag {
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--ochre);
+    }
+
+    .compare-summary {
+      font-size: 25px;
+      line-height: 1.56;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .compare-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .compare-bullets li {
+      position: relative;
+      padding-left: 24px;
+      font-size: 23px;
+      line-height: 1.54;
+      color: var(--ink-body);
+    }
+
+    .compare-bullets li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--ink-faint);
+    }
+
+    /* Mode 3: Editorial Numbered Steps */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 28px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      padding: 24px 8px;
+      border-bottom: 1px dashed var(--rule);
+    }
+
+    .step-row:last-child {
+      border-bottom: none;
+    }
+
+    .step-num {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--forest);
+      line-height: 1.3;
+      width: 48px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step-title {
+      font-size: 27px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.38;
+      margin-bottom: 6px;
+    }
+
+    .step-desc {
+      font-size: 23px;
+      line-height: 1.58;
+      color: var(--ink-body);
+    }
+
+    /* Formula callout (optional inside core_sheet) */
+    .formula-line {
+      padding: 18px 24px;
+      background: var(--paper-soft);
+      border-left: 4px solid var(--ochre);
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.45;
+      margin-bottom: 26px;
+    }
+
+    /* Subtle conclusion strip */
+    .key-strip {
+      padding: 20px 24px;
+      background: var(--paper-soft);
+      border-radius: 8px;
+      font-size: 23px;
+      line-height: 1.58;
+      color: var(--ink);
+    }
+
+    /* Quiet handwritten margin footnote */
+    .margin-note {
+      margin-top: auto;
+      padding-top: 22px;
+      border-top: 1px solid var(--rule);
+      font-size: 21px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+
+    .margin-note-label {
+      color: var(--forest);
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    /* ===================== P3: TAKEAWAY_END ===================== */
+    .takeaway-list {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      margin-bottom: 30px;
+    }
+
+    .takeaway-item {
+      padding-left: 24px;
+      border-left: 3.5px solid var(--forest);
+    }
+
+    .takeaway-item.is-warn {
+      border-left-color: var(--brick);
+    }
+
+    .takeaway-head {
+      font-family: var(--font-display);
+      font-size: 29px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .takeaway-body {
+      font-size: 23.5px;
+      line-height: 1.62;
+      color: var(--ink-body);
+    }
+
+    .series-bridge {
+      padding: 18px 22px;
+      background: var(--paper-soft);
+      border-radius: 8px;
+      font-size: 22px;
+      line-height: 1.55;
+      color: var(--ink-body);
+      margin-bottom: auto;
+    }
+
+    /* Understated platform footer */
+    .end-footer-wrap {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1.5px solid var(--rule-strong);
+      flex-shrink: 0;
+    }
+
+    .wechat-signoff {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .signoff-left {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .signoff-avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: var(--paper-soft);
+      border: 1.5px solid var(--rule-strong);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .signoff-avatar img {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+    }
+
+    .signoff-text-title {
+      font-family: var(--font-display);
+      font-size: 25px;
+      font-weight: 700;
+      color: var(--forest);
+      margin-bottom: 6px;
+    }
+
+    .signoff-text-desc {
+      font-size: 21px;
+      line-height: 1.52;
+      color: var(--ink-muted);
+    }
+
+    .mini-qr-card {
+      width: 216px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--rule);
+      border-radius: 12px;
+      padding: 12px 12px 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .mini-qr-card img {
+      width: 188px;
+      height: 188px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .mini-qr-caption {
+      margin-top: 6px;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--forest);
+    }
+
+    .xhs-signoff {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .xhs-question {
+      margin-top: 10px;
+      font-size: 22px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .disclaimer-line {
+      margin-top: 18px;
+      font-size: 16.5px;
+      color: var(--ink-faint);
+      text-align: left;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="slide">
+    <div id="slide-mount" style="display:flex;flex-direction:column;height:100%;"></div>
+  </div>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatRich(text) {
+      let s = escapeHtml(text);
+      s = s.replace(/==(.+?)==/g, '<span class="hl">$1</span>');
+      s = s.replace(/\[\[(.+?)\]\]/g, '<span class="hl hl-green">$1</span>');
+      s = s.replace(/\{\{(.+?)\}\}/g, '<span class="hl hl-brick">$1</span>');
+      s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      return s;
+    }
+
+    function renderHookCover(slide, meta, assets) {
+      const facts = (slide.facts || []).slice(0, 2).map(f =>
+        `<div class="cover-fact-chip">${formatRich(f)}</div>`
+      ).join("");
+      const artKey = slide.mascot || "bus_hero";
+      const artSrc = assets[artKey] || assets.bus_hero || "";
+
+      return `
+        <div class="cover-layout">
+          <div>
+            ${slide.kicker ? `<div class="cover-kicker">${escapeHtml(slide.kicker)}</div>` : ""}
+            <h1 class="cover-title">${formatRich(slide.title).replace(/\n/g, "<br/>")}</h1>
+            ${slide.voice ? `<div class="cover-voice">${formatRich(slide.voice).replace(/\n/g, "<br/>")}</div>` : ""}
+          </div>
+
+          <div class="cover-visual-row">
+            <div class="cover-meta-note">${facts}</div>
+            ${artSrc ? `<div class="cover-art-wrap"><img src="${artSrc}" alt="插图" /></div>` : ""}
+          </div>
+
+          <div class="cover-foot">
+            <span>${escapeHtml(slide.footerLeft || "80号慢巴士 · 写给普通人的基金慢笔记")}</span>
+            <span class="cover-foot-cue">${escapeHtml(slide.footerRight || "右滑看拆解 →")}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCoreTable(slide) {
+      const headers = (slide.headers || []).map(h =>
+        `<th style="width:${escapeHtml(h.width || 'auto')}">${escapeHtml(h.label)}</th>`
+      ).join("");
+      const rows = (slide.rows || []).map(r => {
+        const cls = r.highlight ? ' class="is-highlight"' : "";
+        const tds = (r.cells || []).map((cell, cIdx) => {
+          if (cell && typeof cell === "object") {
+            const cClass = cell.tone === "warn" ? "cell-warn" : (cell.tone === "accent" ? "cell-accent" : "cell-main");
+            return `<td class="${cClass}">${formatRich(cell.text || "")}</td>`;
+          }
+          return `<td class="${cIdx === 0 ? 'cell-main' : ''}">${formatRich(String(cell || ""))}</td>`;
+        }).join("");
+        return `<tr${cls}>${tds}</tr>`;
+      }).join("");
+
+      return `
+        <table class="editorial-table">
+          <thead><tr>${headers}</tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderCoreCompare(slide) {
+      const blocks = (slide.blocks || []).map(b => {
+        const bullets = (b.bullets || []).map(item => `<li>${formatRich(item)}</li>`).join("");
+        return `
+          <div class="compare-block">
+            <div class="compare-head">
+              <div class="compare-title">${escapeHtml(b.title || "")}</div>
+              ${b.tag ? `<div class="compare-tag">${escapeHtml(b.tag)}</div>` : ""}
+            </div>
+            ${b.summary ? `<div class="compare-summary">${formatRich(b.summary)}</div>` : ""}
+            ${bullets ? `<ul class="compare-bullets">${bullets}</ul>` : ""}
+          </div>
+        `;
+      }).join("");
+      return `<div class="compare-list">${blocks}</div>`;
+    }
+
+    function renderCoreSteps(slide) {
+      const rows = (slide.steps || []).map((s, idx) => `
+        <div class="step-row">
+          <div class="step-num">0${idx + 1}</div>
+          <div class="step-main">
+            <div class="step-title">${formatRich(s.title || "")}</div>
+            <div class="step-desc">${formatRich(s.desc || "")}</div>
+          </div>
+        </div>
+      `).join("");
+      return `<div class="steps-list">${rows}</div>`;
+    }
+
+    function renderCoreSheet(slide, meta, assets) {
+      let mainBlock = "";
+      const mode = slide.layoutMode || (slide.rows ? "table" : (slide.blocks ? "compare" : "steps"));
+      if (mode === "table") mainBlock = renderCoreTable(slide);
+      else if (mode === "compare") mainBlock = renderCoreCompare(slide);
+      else mainBlock = renderCoreSteps(slide);
+
+      return `
+        <h2 class="inner-title">${formatRich(slide.title || "")}</h2>
+        ${slide.lead ? `<p class="inner-lead">${formatRich(slide.lead)}</p>` : ""}
+        <div class="core-content">
+          ${slide.formula ? `<div class="formula-line">${formatRich(slide.formula)}</div>` : ""}
+          ${mainBlock}
+          ${slide.keyStrip ? `<div class="key-strip">${formatRich(slide.keyStrip)}</div>` : ""}
+        </div>
+        ${slide.marginNote ? `
+          <div class="margin-note">
+            <span class="margin-note-label">${escapeHtml(slide.marginLabel || "注：")}</span>${formatRich(slide.marginNote)}
+          </div>
+        ` : ""}
+      `;
+    }
+
+    function renderTakeawayEnd(slide, meta, assets, platform) {
+      const pointsHtml = (slide.points || []).map(p => `
+        <div class="takeaway-item ${p.warn ? 'is-warn' : ''}">
+          <div class="takeaway-head">${formatRich(p.title || "")}</div>
+          <div class="takeaway-body">${formatRich(p.body || "")}</div>
+        </div>
+      `).join("");
+
+      const avatarSrc = assets[slide.mascot || "sloth_tea_calm"] || assets.sloth_tea_calm || "";
+      let footerHtml = "";
+
+      if (platform === "wechat") {
+        const wc = slide.wechatFooter || {};
+        footerHtml = `
+          <div class="wechat-signoff">
+            <div class="signoff-left">
+              ${avatarSrc ? `<div class="signoff-avatar"><img src="${avatarSrc}" alt="头像" /></div>` : ""}
+              <div>
+                <div class="signoff-text-title">${escapeHtml(wc.title || "顺手记一笔")}</div>
+                <div class="signoff-text-desc">${formatRich(wc.desc || "我平时用自己做的「八十分记账」核对每只基金的真实费率和年化，长按右侧太阳码就能免费用。")}</div>
+              </div>
+            </div>
+            <div class="mini-qr-card">
+              <img src="${assets.miniprogram_qr || ''}" alt="八十分记账小程序码" />
+              <div class="mini-qr-caption">${escapeHtml(wc.qrCaption || "八十分记账 · 小程序")}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        const xhs = slide.xhsFooter || {};
+        footerHtml = `
+          <div class="xhs-signoff">
+            ${avatarSrc ? `<div class="signoff-avatar"><img src="${avatarSrc}" alt="头像" /></div>` : ""}
+            <div>
+              <div class="signoff-text-title">${escapeHtml(xhs.title || "80号慢巴士 · 普通人的基金慢笔记")}</div>
+              <div class="signoff-text-desc">${formatRich(xhs.desc || "把平时记账踩过的坑拆成 3 张图慢慢写，不推代码，也不贩卖焦虑。")}</div>
+              ${xhs.question ? `<div class="xhs-question">${formatRich(xhs.question)}</div>` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <h2 class="inner-title">${formatRich(slide.title || "")}</h2>
+        ${slide.lead ? `<p class="inner-lead">${formatRich(slide.lead)}</p>` : ""}
+        <div class="takeaway-list">${pointsHtml}</div>
+        ${slide.seriesBridge ? `<div class="series-bridge">${formatRich(slide.seriesBridge)}</div>` : ""}
+        <div class="end-footer-wrap">${footerHtml}</div>
+        <div class="disclaimer-line">${escapeHtml(slide.disclaimer || "仅作个人基金通识记录，不构成投资建议，市场有风险，投资需谨慎。")}</div>
+      `;
+    }
+
+    window.setLocalFonts = function(fontFacesCss) {
+      document.getElementById("dynamic-fonts").textContent = fontFacesCss || "";
+    };
+
+    window.renderSlide = function(slide, meta, assets, platform, index, total) {
+      const mount = document.getElementById("slide-mount");
+      const padNum = (n) => String(n).padStart(2, "0");
+
+      let bodyHtml = "";
+      switch (slide.type) {
+        case "hook_cover": bodyHtml = renderHookCover(slide, meta, assets); break;
+        case "core_sheet": bodyHtml = renderCoreSheet(slide, meta, assets); break;
+        case "takeaway_end": bodyHtml = renderTakeawayEnd(slide, meta, assets, platform); break;
+        default: throw new Error("Unsupported 3-card slide type: " + slide.type);
+      }
+
+      mount.innerHTML = `
+        <header class="slide-header">
+          <div class="header-left">
+            <span class="brand-mark">${escapeHtml(meta.brandName || "80号慢巴士")}</span>
+            <span class="series-sep">/</span>
+            <span class="series-label">${escapeHtml(meta.seriesTag || "")}</span>
+          </div>
+          <div class="page-num">${padNum(index + 1)} / ${padNum(total)}</div>
+        </header>
+        <main class="slide-body">${bodyHtml}</main>
+      `;
+    };
+  </script>
+</body>
+</html>

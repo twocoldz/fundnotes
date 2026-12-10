@@ -72,7 +72,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -133,5 +133,5 @@ jobs:
             echo "No changes to commit."
           else
             git commit -m "fix(post): revise ${{ steps.rev.outputs.vol }} (${{ steps.rev.outputs.scope }}) [skip ci]"
-            git push origin HEAD:main
+            git push origin HEAD:${{ github.ref_name }}
           fi
