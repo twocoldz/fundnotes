@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""
+Cloud/Local automated post reviser for fundnotes ("80号慢巴士").
+Revises an existing post in `posts/` based on user instructions, re-renders
+cards when needed (with self-healing retries), and refreshes `showcase.html`.
+
+Reuses LLM providers (Tencent Cloud Token Plan OpenAI-compatible API & Gemini)
+and validation utilities from `scripts/generate_post.py`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+from generate_post import (
+    DOCS_DIR,
+    POSTS_DIR,
+    README_PATH,
+    REPO_ROOT,
+    XHS_FORBIDDEN_TERMS,
+    call_llm_json,
+    get_existing_posts,
+    precheck_slides_and_xhs,
+    repair_slides_with_llm,
+    resolve_llm_config,
+)
+
+
+def resolve_target_post(target: str) -> tuple[int, Path]:
+    """Resolve 'latest', '7', '07', 'Vol.07', or a directory name to (vol_num, Path)."""
+    existing = get_existing_posts()
+    if not existing:
+        raise RuntimeError("posts/ 目录下没有任何可修改的期数。")
+
+    raw = (target or "latest").strip()
+    if not raw or raw.lower() == "latest":
+        vol, dir_name, _ = existing[-1]
+        return vol, POSTS_DIR / dir_name
+
+    # Strip optional leading "posts/"
+    cleaned = re.sub(r"^posts/", "", raw).strip("/")
+
+    # Match volume number formats: "7", "07", "007", "Vol.07", "vol 7", "Vol07"
+    m = re.match(r"^(?:vol\.?\s*)?(\d+)$", cleaned, flags=re.IGNORECASE)
+    if m:
+        wanted_vol = int(m.group(1))
+        for vol, dir_name, _ in existing:
+            if vol == wanted_vol:
+                return vol, POSTS_DIR / dir_name
+
+    # Exact or substring directory name match
+    for vol, dir_name, _ in existing:
+        if cleaned == dir_name or cleaned.lower() == dir_name.lower():
+            return vol, POSTS_DIR / dir_name
+    for vol, dir_name, _ in existing:
+        if cleaned.lower() in dir_name.lower():
+            return vol, POSTS_DIR / dir_name
+
+    available = ", ".join(f"Vol.{v:02d} ({d})" for v, d, _ in existing)
+    raise RuntimeError(f"未找到目标期数 {target!r}。当前可用期数：{available}")
+
+
+def build_revision_prompts(
+    vol: int,
+    post_dir: Path,
+    scope: str,
+    instruction: str,
+) -> tuple[str, str]:
+    style_guide = (DOCS_DIR / "style-guide.md").read_text(encoding="utf-8")
+    notes_md = (post_dir / "notes.md").read_text(encoding="utf-8") if (post_dir / "notes.md").exists() else ""
+    slides_text = (post_dir / "slides.json").read_text(encoding="utf-8")
+    copy_xhs_md = (post_dir / "copy-xhs.md").read_text(encoding="utf-8") if (post_dir / "copy-xhs.md").exists() else ""
+    copy_wechat_md = (
+        (post_dir / "copy-wechat.md").read_text(encoding="utf-8") if (post_dir / "copy-wechat.md").exists() else ""
+    )
+
+    if scope == "slides":
+        schema_desc = """{
+  "title": "修改后的本期中文标题（若封面标题未变则保持原样）",
+  "slides_json": { ... 修改后的完整 slides.json 对象 ... }
+}"""
+        scope_rule = "本次仅修改 `slides.json`（图文卡片）。请精准落实用户的修改意见，未提及的页面与字段保持原样。"
+    elif scope == "copy":
+        schema_desc = """{
+  "copy_xhs_md": "修改后的完整 copy-xhs.md Markdown 字符串",
+  "copy_wechat_md": "修改后的完整 copy-wechat.md Markdown 字符串"
+}"""
+        scope_rule = "本次仅修改 `copy-xhs.md` 和 `copy-wechat.md`（双平台发布文案）。请保持与当前卡片内容一致，并精准落实用户的修改意见。"
+    else:
+        schema_desc = """{
+  "title": "修改后的本期中文标题（若主题未变则保持原样）",
+  "notes_md": "修改后的完整 notes.md Markdown 字符串",
+  "slides_json": { ... 修改后的完整 slides.json 对象 ... },
+  "copy_xhs_md": "修改后的完整 copy-xhs.md Markdown 字符串",
+  "copy_wechat_md": "修改后的完整 copy-wechat.md Markdown 字符串"
+}"""
+        scope_rule = "本次同步修改全套内容（`notes.md`、`slides.json`、`copy-xhs.md`、`copy-wechat.md`），确保图文卡片、备忘笔记与双平台文案前后一致，未提及的部分保持原有水准与结构。"
+
+    system_prompt = f"""你是「80号慢巴士（fundnotes）」的主编与视觉排版编辑，负责对已生成的基金通识科普手账内容进行精准修改。
+
+{scope_rule}
+
+请严格遵守以下规范：
+1. 风格与合规红线：
+{style_guide}
+
+2. `slides.json` 模板兼容规范（`templates/style-c-notebook.html`）：
+   - 保持合法的 `type`（`cover` / `spectrum` / `cards` / `grid_notes` / `table` / `formula_calc` / `cta`）和 `mascot`（`bus_hero` / `sloth_pointing` / `sloth_tea_calm` / `sloth_ticket_guide`）。
+   - 控制字数防止 1080×1440px 溢出：卡片 bullets 每条 ≤ 34 字，`grid_notes` 便签 body ≤ 45 字，`spectrum` 建议 4 项、`table` 建议 4~5 行。
+   - 严禁在 `slides.json`（除 `wechatTicket` 外）和 `copy-xhs.md` 中出现任何小红书违禁词：`微信`、`扫码`、`二维码`、`太阳码`、`加微`、`wx`、`vx`。
+   - 严禁推荐具体基金代码、预测涨跌或承诺收益率。
+
+3. `copy-xhs.md` 必须保留 4 个二级标题（`## 标题备选...`、`## 正文文案`、`## 推荐标签（Hashtags）`、`## 评论区高频提问合规回复模板...`）；`copy-wechat.md` 必须保留 2 个二级标题（`## 标题备选...`、`## 图片消息正文...`）。
+
+请仅返回一个合法的 JSON 对象（不要输出任何额外解释文字），结构必须为：
+{schema_desc}
+"""
+
+    sections = [
+        f"当前待修改期数：**Vol.{vol:02d}**（目录：`posts/{post_dir.name}`）",
+        f"用户的修改要求：\n{instruction.strip()}",
+        f"=== 当前 slides.json ===\n{slides_text}",
+    ]
+    if scope in ("all", "copy"):
+        sections.append(f"=== 当前 copy-xhs.md ===\n{copy_xhs_md}")
+        sections.append(f"=== 当前 copy-wechat.md ===\n{copy_wechat_md}")
+    if scope == "all":
+        sections.append(f"=== 当前 notes.md ===\n{notes_md}")
+
+    user_prompt = "\n\n".join(sections)
+    return system_prompt, user_prompt
+
+
+def update_readme_title(vol: int, dir_name: str, new_title: str) -> None:
+    if not README_PATH.exists() or not new_title:
+        return
+    content = README_PATH.read_text(encoding="utf-8")
+    vol_tag = f"Vol.{vol:02d}"
+    pattern = re.compile(
+        rf"^(\|\s*\[{re.escape(vol_tag)}\]\(posts/{re.escape(dir_name)}/notes\.md\)\s*\|\s*)([^|]+?)(\s*\|.*)$",
+        flags=re.MULTILINE,
+    )
+    updated, count = pattern.subn(rf"\g<1>{new_title}\g<3>", content, count=1)
+    if count and updated != content:
+        README_PATH.write_text(updated, encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Revise an existing fundnotes post via LLM and re-render.")
+    parser.add_argument("--target", default="latest", help="Target post ('latest', volume number like '7', or dir name)")
+    parser.add_argument("--instruction", required=True, help="Revision instructions describing what to change")
+    parser.add_argument("--scope", default="all", choices=["all", "slides", "copy"], help="Revision scope")
+    parser.add_argument("--provider", default="auto", choices=["auto", "openai", "gemini"], help="LLM provider")
+    parser.add_argument("--base-url", default="", help="OpenAI-compatible Base URL")
+    parser.add_argument("--model", default="", help="Model ID (overrides LLM_MODEL / GEMINI_MODEL)")
+    parser.add_argument("--max-retries", type=int, default=2, help="Max auto-repair retries on render failure")
+    parser.add_argument("--skip-render", action="store_true", help="Write files without running render_post.py")
+    args = parser.parse_args()
+
+    if not args.instruction.strip():
+        print("Error: --instruction 不能为空，请填写具体修改要求。", file=sys.stderr)
+        return 1
+
+    try:
+        provider, api_key, base_url, model = resolve_llm_config(args.provider, args.model, args.base_url)
+        vol, post_dir = resolve_target_post(args.target)
+    except RuntimeError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    print(f"Revising Vol.{vol:02d} ({post_dir.name}, scope={args.scope}, provider={provider}, model={model})...")
+    sys_prompt, user_prompt = build_revision_prompts(vol, post_dir, args.scope, args.instruction)
+    result = call_llm_json(provider, api_key, base_url, model, sys_prompt, user_prompt)
+
+    current_slides = json.loads((post_dir / "slides.json").read_text(encoding="utf-8"))
+    current_xhs = (post_dir / "copy-xhs.md").read_text(encoding="utf-8") if (post_dir / "copy-xhs.md").exists() else ""
+
+    slides_data = result.get("slides_json", current_slides) if args.scope in ("all", "slides") else current_slides
+    copy_xhs_md = (
+        str(result.get("copy_xhs_md", current_xhs)).strip() + "\n" if args.scope in ("all", "copy") else current_xhs
+    )
+    copy_wechat_md = (
+        str(result.get("copy_wechat_md", "")).strip() + "\n" if args.scope in ("all", "copy") else ""
+    )
+    notes_md = str(result.get("notes_md", "")).strip() + "\n" if args.scope == "all" else ""
+
+    # Compliance & structure precheck
+    issues = precheck_slides_and_xhs(slides_data, copy_xhs_md)
+    if issues:
+        print(f"Pre-check found issues, requesting auto-repair: {issues}")
+        if args.scope in ("all", "slides"):
+            slides_data = repair_slides_with_llm(provider, api_key, base_url, model, slides_data, "\n".join(issues))
+        if args.scope in ("all", "copy"):
+            for bad in XHS_FORBIDDEN_TERMS:
+                copy_xhs_md = re.sub(re.escape(bad), "", copy_xhs_md, flags=re.IGNORECASE)
+
+    # Write modified files
+    if args.scope == "all" and notes_md.strip():
+        (post_dir / "notes.md").write_text(notes_md, encoding="utf-8")
+    if args.scope in ("all", "slides"):
+        (post_dir / "slides.json").write_text(json.dumps(slides_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if args.scope in ("all", "copy"):
+        if copy_xhs_md.strip():
+            (post_dir / "copy-xhs.md").write_text(copy_xhs_md, encoding="utf-8")
+        if copy_wechat_md.strip():
+            (post_dir / "copy-wechat.md").write_text(copy_wechat_md, encoding="utf-8")
+
+    print(f"Updated files in posts/{post_dir.name}/ (scope={args.scope})")
+
+    # Re-render cards or refresh showcase
+    if not args.skip_render:
+        if args.scope in ("all", "slides"):
+            rendered_ok = False
+            for attempt in range(args.max_retries + 1):
+                print(f"Running render_post.py (attempt {attempt + 1}/{args.max_retries + 1})...")
+                proc = subprocess.run(
+                    [sys.executable, str(REPO_ROOT / "scripts" / "render_post.py"), str(post_dir), "--platform", "both"],
+                    capture_output=True,
+                    text=True,
+                )
+                print(proc.stdout)
+                if proc.returncode == 0:
+                    rendered_ok = True
+                    break
+                print(proc.stderr, file=sys.stderr)
+                if attempt < args.max_retries:
+                    print("Attempting automatic slide repair via LLM...")
+                    slides_data = repair_slides_with_llm(
+                        provider, api_key, base_url, model, slides_data, proc.stderr or proc.stdout
+                    )
+                    (post_dir / "slides.json").write_text(
+                        json.dumps(slides_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+                    )
+            if not rendered_ok:
+                print("Error: Rendering failed after auto-repair retries.", file=sys.stderr)
+                return 1
+        else:
+            print("Copy-only revision: refreshing showcase.html without re-rendering PNGs...")
+            proc = subprocess.run(
+                [sys.executable, str(REPO_ROOT / "scripts" / "build_showcase.py")],
+                capture_output=True,
+                text=True,
+            )
+            print(proc.stdout)
+            if proc.returncode != 0:
+                print(proc.stderr, file=sys.stderr)
+                return 1
+
+    new_title = str(result.get("title", "")).strip()
+    if not new_title and slides_data.get("slides"):
+        new_title = str(slides_data["slides"][0].get("title", post_dir.name)).replace("\n", " ").strip()
+    if args.scope in ("all", "slides") and new_title:
+        update_readme_title(vol, post_dir.name, new_title)
+
+    gh_out = os.environ.get("GITHUB_OUTPUT")
+    if gh_out:
+        with open(gh_out, "a", encoding="utf-8") as f:
+            f.write(f"vol=Vol.{vol:02d}\n")
+            f.write(f"post_dir=posts/{post_dir.name}\n")
+            f.write(f"title={new_title}\n")
+            f.write(f"scope={args.scope}\n")
+
+    print(f"\nDONE: Revised Vol.{vol:02d} ({new_title}) -> posts/{post_dir.name}/")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

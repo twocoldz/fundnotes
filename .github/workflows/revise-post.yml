@@ -1,0 +1,137 @@
+name: Mobile Revise Existing Post
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "要修改的期数（填 latest 改最新一期，或填期号如 7 / Vol.07 / 目录名）"
+        required: true
+        default: "latest"
+      instruction:
+        description: "修改要求（例：第3页精简字数；第5页换个定投案例；小红书标题再口语化一点）"
+        required: true
+        default: ""
+      scope:
+        description: "修改范围（all=全套图文 / slides=仅改卡片并重渲 / copy=仅改文案不重渲，最快）"
+        type: choice
+        required: true
+        default: "all"
+        options:
+          - all
+          - slides
+          - copy
+      provider:
+        description: "大模型通道（tencent=腾讯云Token Plan / gemini=Gemini API / auto=优先腾讯云）"
+        type: choice
+        required: true
+        default: "tencent"
+        options:
+          - tencent
+          - gemini
+          - auto
+      model:
+        description: "覆盖模型 ID（留空则使用默认模型，如腾讯云 LLM_MODEL 或 gemini-2.5-flash）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-fundnotes-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  revise:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify inputs and selected provider API key
+        env:
+          INPUT_INSTRUCTION: ${{ github.event.inputs.instruction }}
+          INPUT_PROVIDER: ${{ github.event.inputs.provider }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "${INPUT_INSTRUCTION// /}" ]; then
+            echo "::error::修改要求（instruction）不能为空。"
+            exit 1
+          fi
+          PROVIDER="${INPUT_PROVIDER:-auto}"
+          if [ "$PROVIDER" = "tencent" ] && [ -z "$LLM_API_KEY" ]; then
+            echo "::error::已选择腾讯云通道，但未配置 LLM_API_KEY Secret。"
+            exit 1
+          elif [ "$PROVIDER" = "gemini" ] && [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::已选择 Gemini 通道，但未配置 GEMINI_API_KEY Secret。"
+            exit 1
+          elif [ "$PROVIDER" = "auto" ] && [ -z "$LLM_API_KEY" ] && [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::未配置 LLM_API_KEY 或 GEMINI_API_KEY。请前往仓库 Settings -> Secrets and variables -> Actions 添加。"
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install fallback CJK fonts
+        if: inputs.scope != 'copy'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji
+
+      - name: Install Playwright & Chromium
+        if: inputs.scope != 'copy'
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install playwright
+          playwright install chromium --with-deps
+
+      - name: Revise post, re-render cards, and refresh showcase
+        id: rev
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL || vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL || vars.LLM_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          INPUT_TARGET: ${{ github.event.inputs.target }}
+          INPUT_INSTRUCTION: ${{ github.event.inputs.instruction }}
+          INPUT_SCOPE: ${{ github.event.inputs.scope }}
+          INPUT_PROVIDER: ${{ github.event.inputs.provider }}
+          INPUT_MODEL: ${{ github.event.inputs.model }}
+        run: |
+          set -euo pipefail
+          case "${INPUT_PROVIDER:-auto}" in
+            tencent) CLI_PROVIDER="openai" ;;
+            gemini)  CLI_PROVIDER="gemini" ;;
+            *)       CLI_PROVIDER="auto" ;;
+          esac
+
+          EXTRA_ARGS=(
+            --target "${INPUT_TARGET:-latest}"
+            --instruction "$INPUT_INSTRUCTION"
+            --scope "${INPUT_SCOPE:-all}"
+            --provider "$CLI_PROVIDER"
+          )
+          if [ -n "${INPUT_MODEL:-}" ]; then
+            EXTRA_ARGS+=(--model "$INPUT_MODEL")
+          fi
+
+          python3 scripts/revise_post.py "${EXTRA_ARGS[@]}"
+
+      - name: Commit and push revised post
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add posts/ showcase.html README.md
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "fix(post): revise ${{ steps.rev.outputs.vol }} (${{ steps.rev.outputs.scope }}) [skip ci]"
+            git push origin HEAD:main
+          fi
