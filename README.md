@@ -70,3 +70,4 @@ python3 scripts/render_post.py posts/001-fund-categories --platform xhs
 | [Vol.05](posts/005-broad-index-rules/notes.md) | 常见宽基指数编制规则拆解：沪深 300 / 中证 500 / 中证 A500 | 指数与主动基金 | 已完成文稿（待渲染） |
 | [Vol.06](posts/006-xirr-and-monthly-review/notes.md) | 为什么平台收益率常骗了你？用 XIRR 与初心记录做月度复盘 | 养基实操与复盘 | 已完成文稿（待渲染） |
 | [Vol.07](posts/007-fund-trading-time-guide/notes.md) | 基金买入时间：为什么周五 15:00 后买，收益晚整整 4 天？ | 费用与份额避坑 | 已完成样稿 |
+| [Vol.08](posts/008-fund-dividend-cash-vs-reinvest/notes.md) | 现金分红 vs 红利再投资：基金分红真的是白赚的吗？ | 费用与份额避坑 | 已完成样稿 |
