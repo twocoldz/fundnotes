@@ -3,6 +3,15 @@ name: Mobile Auto-Generate New Post
 on:
   workflow_dispatch:
     inputs:
+      provider:
+        description: "大模型通道（tencent=腾讯云Token Plan / gemini=Gemini API / auto=优先腾讯云）"
+        type: choice
+        required: true
+        default: "tencent"
+        options:
+          - tencent
+          - gemini
+          - auto
       topic:
         description: "本期选题（留空或填 auto 则自动按 content-plan.md 顺延下一期）"
         required: false
@@ -12,7 +21,7 @@ on:
         required: false
         default: ""
       model:
-        description: "覆盖模型 ID（留空则使用仓库 Secret/Variable 中的 LLM_MODEL）"
+        description: "覆盖模型 ID（留空则使用默认模型，如腾讯云 LLM_MODEL 或 gemini-2.5-flash）"
         required: false
         default: ""
 
@@ -33,7 +42,7 @@ concurrency:
 
 jobs:
   generate:
-    # 仅允许仓库拥有者通过 Issue 触发（防止他人消耗 API 额度）
+    # 仅允许仓库拥有者通过 Issue 触发（公开仓库下陌生人提 Issue 会直接跳过，不会消耗 API 额度）
     if: >-
       github.event_name != 'issues' ||
       (github.actor == github.repository_owner &&
@@ -44,13 +53,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Verify API key secret
+      - name: Verify selected provider API key
         env:
+          INPUT_PROVIDER: ${{ github.event.inputs.provider }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          if [ -z "$LLM_API_KEY" ] && [ -z "$GEMINI_API_KEY" ]; then
-            echo "::error::未配置 LLM_API_KEY（腾讯云 Token Plan）或 GEMINI_API_KEY。请前往仓库 Settings -> Secrets and variables -> Actions 添加。"
+          PROVIDER="${INPUT_PROVIDER:-auto}"
+          if [ "$PROVIDER" = "tencent" ] && [ -z "$LLM_API_KEY" ]; then
+            echo "::error::已选择腾讯云通道，但未配置 LLM_API_KEY Secret。"
+            exit 1
+          elif [ "$PROVIDER" = "gemini" ] && [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::已选择 Gemini 通道，但未配置 GEMINI_API_KEY Secret。"
+            exit 1
+          elif [ "$PROVIDER" = "auto" ] && [ -z "$LLM_API_KEY" ] && [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::未配置 LLM_API_KEY 或 GEMINI_API_KEY。请前往仓库 Settings -> Secrets and variables -> Actions 添加。"
             exit 1
           fi
 
@@ -83,6 +100,7 @@ jobs:
           LLM_MODEL: ${{ secrets.LLM_MODEL || vars.LLM_MODEL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           EVENT_NAME: ${{ github.event_name }}
+          INPUT_PROVIDER: ${{ github.event.inputs.provider }}
           INPUT_TOPIC: ${{ github.event.inputs.topic }}
           INPUT_NOTES: ${{ github.event.inputs.notes }}
           INPUT_MODEL: ${{ github.event.inputs.model }}
@@ -92,16 +110,22 @@ jobs:
           set -euo pipefail
           TOPIC="auto"
           NOTES=""
+          CLI_PROVIDER="auto"
 
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             TOPIC="${INPUT_TOPIC:-auto}"
             NOTES="${INPUT_NOTES:-}"
+            case "${INPUT_PROVIDER:-auto}" in
+              tencent) CLI_PROVIDER="openai" ;;
+              gemini)  CLI_PROVIDER="gemini" ;;
+              *)       CLI_PROVIDER="auto" ;;
+            esac
           elif [ "$EVENT_NAME" = "issues" ]; then
             TOPIC=$(echo "$ISSUE_TITLE" | sed -E 's/^(\[新期\]|生成[:：])\s*//')
             NOTES="${ISSUE_BODY:-}"
           fi
 
-          EXTRA_ARGS=()
+          EXTRA_ARGS=(--provider "$CLI_PROVIDER")
           if [ -n "${INPUT_MODEL:-}" ]; then
             EXTRA_ARGS+=(--model "$INPUT_MODEL")
           fi
