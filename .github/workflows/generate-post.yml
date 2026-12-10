@@ -25,16 +25,12 @@ on:
         required: false
         default: ""
 
-  issues:
-    types: [opened, labeled]
-
   # 需要开启「每天北京时间早 8 点自动生成 1 期」时，取消下面两行注释即可：
   # schedule:
   #   - cron: "0 0 * * *"
 
 permissions:
   contents: write
-  issues: write
 
 concurrency:
   group: generate-fundnotes-${{ github.ref }}
@@ -42,14 +38,6 @@ concurrency:
 
 jobs:
   generate:
-    # 仅允许仓库拥有者通过 Issue 触发（公开仓库下陌生人提 Issue 会直接跳过，不会消耗 API 额度）
-    if: >-
-      github.event_name != 'issues' ||
-      (github.actor == github.repository_owner &&
-       (contains(github.event.issue.labels.*.name, 'generate') ||
-        startsWith(github.event.issue.title, '[新期]') ||
-        startsWith(github.event.issue.title, '生成：') ||
-        startsWith(github.event.issue.title, '生成:')))
     runs-on: ubuntu-latest
 
     steps:
@@ -104,8 +92,6 @@ jobs:
           INPUT_TOPIC: ${{ github.event.inputs.topic }}
           INPUT_NOTES: ${{ github.event.inputs.notes }}
           INPUT_MODEL: ${{ github.event.inputs.model }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
           set -euo pipefail
           TOPIC="auto"
@@ -120,9 +106,6 @@ jobs:
               gemini)  CLI_PROVIDER="gemini" ;;
               *)       CLI_PROVIDER="auto" ;;
             esac
-          elif [ "$EVENT_NAME" = "issues" ]; then
-            TOPIC=$(echo "$ISSUE_TITLE" | sed -E 's/^(\[新期\]|生成[:：])\s*//')
-            NOTES="${ISSUE_BODY:-}"
           fi
 
           EXTRA_ARGS=(--provider "$CLI_PROVIDER")
@@ -146,27 +129,3 @@ jobs:
             git commit -m "feat(post): auto-generate ${{ steps.gen.outputs.vol }} ${{ steps.gen.outputs.title }} [skip ci]"
             git push origin HEAD:main
           fi
-
-      - name: Reply & close triggering Issue with Showcase link
-        if: github.event_name == 'issues'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            const vol = "${{ steps.gen.outputs.vol }}";
-            const title = "${{ steps.gen.outputs.title }}";
-            const postDir = "${{ steps.gen.outputs.post_dir }}";
-            const pagesUrl = `https://${owner}.github.io/${repo}/showcase.html`;
-            await github.rest.issues.createComment({
-              owner,
-              repo,
-              issue_number: context.issue.number,
-              body: `🚌 **${vol}｜${title}** 已自动生成并完成双平台渲染！\n\n- 仓库目录：\`${postDir}\`\n- 手机预览与一键复制文案：${pagesUrl}\n\n*(GitHub Pages 约 1 分钟内自动生效，刷新即可存图发帖)*`
-            });
-            await github.rest.issues.update({
-              owner,
-              repo,
-              issue_number: context.issue.number,
-              state: "closed"
-            });
