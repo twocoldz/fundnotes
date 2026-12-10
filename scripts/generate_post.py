@@ -89,6 +89,7 @@ def call_openai_compatible_json(
     if not endpoint.endswith("/chat/completions"):
         endpoint = f"{endpoint}/chat/completions"
 
+    max_tokens = int(os.environ.get("LLM_MAX_TOKENS", "32768"))
     base_payload = {
         "model": model,
         "messages": [
@@ -96,12 +97,21 @@ def call_openai_compatible_json(
             {"role": "user", "content": user_prompt},
         ],
         "temperature": 0.6,
-        "max_tokens": 8192,
+        "max_tokens": max_tokens,
     }
 
-    # Try with response_format=json_object first; fall back if a provider/model rejects it
-    for use_json_mode in (True, False):
+    # Try with response_format=json_object first; fall back if a provider/model rejects it or max_tokens is too large
+    attempts = [
+        (True, max_tokens),
+        (False, max_tokens),
+        (False, None),
+    ]
+    for use_json_mode, tok_limit in attempts:
         payload = dict(base_payload)
+        if tok_limit is None:
+            payload.pop("max_tokens", None)
+        else:
+            payload["max_tokens"] = tok_limit
         if use_json_mode:
             payload["response_format"] = {"type": "json_object"}
 
@@ -115,19 +125,30 @@ def call_openai_compatible_json(
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=240) as resp:
+            with urllib.request.urlopen(req, timeout=300) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
             choices = body.get("choices") or []
             if not choices:
                 raise RuntimeError(f"OpenAI-compatible API returned no choices: {body}")
-            content = choices[0].get("message", {}).get("content", "")
+            choice = choices[0]
+            content = (choice.get("message") or {}).get("content") or ""
             if not content:
+                finish_reason = choice.get("finish_reason", "")
+                if finish_reason == "length":
+                    raise RuntimeError(
+                        f"模型思考过程耗尽了 max_tokens={tok_limit} 导致正文为空（finish_reason=length）。"
+                        "建议改用非深度思考模型，或在 Secrets 中调大 LLM_MAX_TOKENS。"
+                    )
                 raise RuntimeError(f"OpenAI-compatible API returned empty content: {body}")
             return extract_json_object(content)
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="replace")
-            if use_json_mode and e.code in (400, 422) and "response_format" in err_body.lower():
+            lower_err = err_body.lower()
+            if use_json_mode and e.code in (400, 422) and "response_format" in lower_err:
                 print("Provider rejected response_format=json_object, retrying without it...")
+                continue
+            if tok_limit is not None and e.code in (400, 422) and "max_tokens" in lower_err:
+                print(f"Provider rejected max_tokens={tok_limit}, retrying without max_tokens...")
                 continue
             raise RuntimeError(f"OpenAI-compatible API HTTP {e.code} ({endpoint}): {err_body}") from e
 
