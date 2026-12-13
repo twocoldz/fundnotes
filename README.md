@@ -6,11 +6,11 @@
 
 ## 一、项目定位与双向闭环
 
-**80号慢巴士** 是一套以「轻手绘纸感笔记」为视觉载体的基金通识与理性养基分享项目，与微信小程序 **八十分记账（FundTrack）** 深度咬合：
+**80号慢巴士** 是一套以 **霞鹜文楷（LXGW WenKai）轻手绘方格手账** 为视觉载体的基金通识与理性养基分享项目，与微信小程序 **八十分记账（FundTrack）** 深度咬合：
 
-1. **内容反哺工具**：每期科普拆解一个真实的养基认知误区或规则痛点（如基金 5 大类、A/C 类选择、隐性三费、宽基编制规则等），自然对应到「八十分记账」中的**四笔钱分桶、7 大类资产视图、费率成本汇总（`R = A + B - C`）、XIRR 真实年化**与**买入初心记录**。
+1. **内容反哺工具**：规划全 **30 期** 系列科普，目前已上线 **`Vol.01`–`Vol.08`**，每期拆解一个真实的养基认知误区或最新监管规则（如基金 5 大类、2026 销售新规下的 A/C 类重算、显/隐性 5 大费用账单、指数编制规则与 15:00 确认时间），自然对应到「八十分记账」的**四笔钱分桶、7 大类资产视图、费率成本汇总（`R = A + B - C`）、XIRR 真实年化**与**买入初心记录**。
 2. **双平台合规引流闭环**：
-   - **微信贴图（`dist/wechat/`）**：尾页附「八十分记账」小程序高清太阳码，读者长按即可直达记账；同时「八十分记账」内置的 **「八十分书架」** 支持通过 `wx.openOfficialAccountArticle` 直接回跳阅读本系列公众号文章，形成双向闭环。
+   - **微信贴图（`dist/wechat/`）**：尾页附「八十分记账」小程序高清太阳码，读者长按即可直达记账；同时「八十分记账」内置的 **「八十分书架」** 支持直接阅读本系列公众号文章，形成双向闭环。
    - **小红书图文（`dist/xhs/`）**：自动剥离太阳码与站外引流敏感词，通过统一品牌名 **「80号慢巴士」** 建立跨平台心智，由同名公众号与小程序承接。
 
 ---
@@ -19,55 +19,71 @@
 
 ```text
 fundnotes/
-├── README.md                  # 项目概览与渲染快速上手
-├── .gitignore                 # 忽略临时与缓存文件
+├── README.md                              # 项目概览、Vol.01–30 总索引与出图说明
+├── .gitignore                             # 忽略临时与构建缓存文件
+├── .github/workflows/                     # 自动渲染、画廊刷新及移动端生成/修订工作流
+├── showcase.html                          # 全期交互式双平台手账图库与文案一键复制画廊
 ├── assets/
-│   ├── brand/                 # 「八十分记账」小程序 Logo 与太阳码原图
-│   ├── mascot/                # 原创手绘 IP「80号慢巴士」与「阿慢车长」多姿态透明素材
-│   └── fonts/                 # 可选离线手写字体目录（见内附说明）
+│   ├── brand/                             # 「八十分记账」小程序 Logo 与太阳码原图
+│   ├── mascot/                            # 原创手绘 IP「80号慢巴士」与「阿慢车长」透明素材
+│   └── fonts/                             # 内置霞鹜文楷（LXGWWenKai-Regular/Bold.ttf）
 ├── docs/
-│   ├── content-plan.md        # 5 大专栏体系、Season 1 排期与产品功能映射
-│   └── style-guide.md         # 风格 C 手账规范、配色表、IP 设定与双平台合规红线
+│   ├── content-plan.md                    # 30 期完整课表与「八十分记账」功能映射
+│   └── style-guide.md                     # Style C 霞鹜文楷手账视觉规范、配色与双平台合规红线
 ├── templates/
-│   └── style-c-notebook.html  # 3:4 轻手绘笔记卡片模板（1080×1440，100% 离线渲染）
+│   └── style-c-notebook.html              # 3:4 霞鹜文楷轻手绘方格手账模板（1080×1440，100% 离线）
 ├── scripts/
-│   ├── process_mascot.py      # 边缘洪水填充抠图脚本（生成透明 RGBA 吉祥物素材）
-│   └── render_post.py         # 一键双平台渲染器（含溢出检测与小红书合规校验）
+│   ├── process_mascot.py                  # 边缘洪水填充抠图脚本（生成透明 RGBA 吉祥物素材）
+│   ├── render_post.py                     # 双平台渲染器（字体检查、溢出校验、小红书合规门禁）
+│   ├── build_showcase.py                  # 生成与刷新交互式 showcase.html
+│   ├── generate_post.py / revise_post.py  # 自动化内容生成与修订脚本
 └── posts/
-    └── 001-fund-categories/   # Vol.01 完整样稿（笔记底稿 / 卡片配置 / 双平台文案 / 导出成图）
+    ├── 001-fund-categories/               # Vol.01：基金 5 大类别（已审校重渲）
+    ├── 002-fund-class-a-vs-c/             # Vol.02：2026 销售新规选 A 还是 C（新规重写）
+    ├── 003-fund-fees-breakdown/           # Vol.03：基金费用全景账单与三阶段降费（新规更新）
+    ├── 004-index-vs-active-funds/         # Vol.04：指数基金 vs 主动基金
+    ├── 005-broad-index-rules/             # Vol.05：常见宽基指数编制规则拆解
+    ├── 006-xirr-and-monthly-review/       # Vol.06：真实年化 XIRR 与月度复盘
+    ├── 007-fund-trading-time-guide/       # Vol.07：15:00 与 7 个自然日交易时间规则
+    └── 008-fund-dividend-cash-vs-reinvest/# Vol.08：现金分红 vs 红利再投资
 ```
 
 ---
 
 ## 三、快速出图
 
-环境依赖：`python3`、`playwright`（需本地 Chrome/Chromium）、`Pillow`。渲染过程 **100% 离线运行**，不依赖外部 CDN。
+环境依赖：`python3`、`playwright`（需本地 Chrome/Chromium）、`Pillow`，仓库已在 `assets/fonts/` 内置离线手写字体 `LXGWWenKai`。渲染过程 **100% 离线运行**，并自动更新根目录 [`showcase.html`](showcase.html)。
 
 ```bash
 # 同时导出微信公众号贴图版（wechat/ 带太阳码）与小红书合规版（xhs/ 无码）
-python3 scripts/render_post.py posts/001-fund-categories --platform both
+python3 scripts/render_post.py posts/003-fund-fees-breakdown --platform both
 
-# 仅导出单平台
-python3 scripts/render_post.py posts/001-fund-categories --platform wechat
-python3 scripts/render_post.py posts/001-fund-categories --platform xhs
+# 仅导出单平台 / 单独刷新画廊
+python3 scripts/render_post.py posts/003-fund-fees-breakdown --platform xhs
+python3 scripts/build_showcase.py
 ```
 
-渲染脚本会自动执行三项校验：
-1. **零溢出检查**：确保每张卡片严格控制在 `1080×1440px` 内不被裁切；
-2. **资源完整性检查**：确保所有插画、Logo、太阳码图片均成功加载（`naturalWidth > 0`）；
-3. **小红书合规门禁**：自动扫描 `xhs` 输出页，禁止出现太阳码图片及“微信 / 扫码 / 二维码 / 太阳码 / 加微”等引流敏感词。
+渲染脚本会自动执行四项校验：
+1. **字体就位校验**：自动优先加载 `assets/fonts/` 下的 `LXGWWenKai` 字体，并在 `document.fonts` 中确认真实生效；
+2. **零溢出检查**：确保每张卡片严格控制在 `1080×1440px` 内不被裁切；
+3. **资源完整性检查**：确保所有插画、Logo、太阳码图片均成功加载（`naturalWidth > 0`）；
+4. **小红书合规门禁**：自动扫描 `xhs` 输出页，禁止出现太阳码图片及站外引流触发词。
 
 ---
 
-## 四、已上线 / 规划内容索引
+## 四、已上线 / 30 期规划内容索引（详见 [30 期全景计划](docs/content-plan.md)）
 
 | 期号 | 标题 | 对应专栏 | 状态 |
 | :--- | :--- | :--- | :--- |
-| [Vol.01](posts/001-fund-categories/notes.md) | 一图看懂基金 5 大类别：货币 / 债券 / 混合 / 股票 / QDII | 基金品类地图 | 已完成样稿 |
-| [Vol.02](posts/002-fund-class-a-vs-c/notes.md) | 买基金选 A 类还是 C 类？算清持有天数临界点 | 费用与份额避坑 | 已完成样稿 |
-| [Vol.03](posts/003-fund-fees-breakdown/notes.md) | 基金费用全拆解：7 天 1.5% 之外，每天从净值里扣的隐性三费 | 费用与份额避坑 | 已完成样稿 |
-| [Vol.04](posts/004-index-vs-active-funds/notes.md) | 指数基金 vs 主动基金：普通人怎么拿稳市场 Beta？ | 指数与主动基金 | 已完成文稿（待渲染） |
-| [Vol.05](posts/005-broad-index-rules/notes.md) | 常见宽基指数编制规则拆解：沪深 300 / 中证 500 / 中证 A500 | 指数与主动基金 | 已完成文稿（待渲染） |
-| [Vol.06](posts/006-xirr-and-monthly-review/notes.md) | 为什么平台收益率常骗了你？用 XIRR 与初心记录做月度复盘 | 养基实操与复盘 | 已完成文稿（待渲染） |
-| [Vol.07](posts/007-fund-trading-time-guide/notes.md) | 基金买入时间：为什么周五 15:00 后买，收益晚整整 4 天？ | 费用与份额避坑 | 已完成样稿 |
-| [Vol.08](posts/008-fund-dividend-cash-vs-reinvest/notes.md) | 现金分红 vs 红利再投资：基金分红真的是白赚的吗？ | 费用与份额避坑 | 已完成样稿 |
+| [Vol.01](posts/001-fund-categories/notes.md) | 一图看懂基金 5 大类别：货币 / 债券 / 混合 / 股票 / QDII | 基金品类地图 | **已审校重渲** |
+| [Vol.02](posts/002-fund-class-a-vs-c/notes.md) | 2026 销售新规后，买基金选 A 还是 C？新版临界天数全变了 | 费用与份额避坑 | **按 2026 新规重写** |
+| [Vol.03](posts/003-fund-fees-breakdown/notes.md) | 基金费用全景账单：除了 7 天 1.5%，每天从净值里暗扣哪些钱？ | 费用与份额避坑 | **按 2026 新规更新** |
+| [Vol.04](posts/004-index-vs-active-funds/notes.md) | 指数基金 vs 主动基金：普通人怎么拿稳市场 Beta？ | 指数与主动基金 | **已完成 · 新版重渲** |
+| [Vol.05](posts/005-broad-index-rules/notes.md) | 常见宽基指数编制规则拆解：沪深 300 / 中证 500 / 中证 A500 | 指数与主动基金 | **已完成 · 新版重渲** |
+| [Vol.06](posts/006-xirr-and-monthly-review/notes.md) | 为什么平台收益率常骗了你？用 XIRR 与初心记录做月度复盘 | 养基实操与复盘 | **已完成 · 新版重渲** |
+| [Vol.07](posts/007-fund-trading-time-guide/notes.md) | 基金买入时间：为什么周五 15:00 后买，收益晚整整 4 天？ | 费用与份额避坑 | **已完成 · 新版重渲** |
+| [Vol.08](posts/008-fund-dividend-cash-vs-reinvest/notes.md) | 现金分红 vs 红利再投资：基金分红真的是白赚的吗？ | 费用与份额避坑 | **已完成 · 新版重渲** |
+| `Vol.09`–`Vol.14` | 债基 5 级光谱 / 混合后缀 / 成长与海外宽基 / 红利低波 / ETF vs 联接 / 指增跟踪误差 | 品类深潜与指数进阶 | 规划中 |
+| `Vol.15`–`Vol.20` | 回撤与夏普 / 基金规模甜点区 / 3 分钟读季报 / PE·PB 估值 / 识破伪分散 / 半年体检 | 看懂指标与持仓体检 | 规划中 |
+| `Vol.21`–`Vol.25` | 四笔钱实操 / 股债低相关性 / 黄金定位 / 养老金 Y 类与 FOF / 跨平台对账模板 | 组合配置与四笔钱 | 规划中 |
+| `Vol.26`–`Vol.30` | 微笑曲线与钝化 / 止盈与再平衡 / 亏 20% 体检法 / 正负 Gamma 行为税 / 年度复盘总索引 | 穿越牛熊与正 Gamma | 规划中 |

@@ -45,22 +45,51 @@ def to_data_uri(path: Path) -> str:
     return f"data:{mime};base64,{b64}"
 
 
-def build_local_fonts_css() -> str:
-    fonts_dir = REPO_ROOT / "assets" / "fonts"
-    rules: list[str] = []
-    candidates = [
-        ("LocalHandwriting", fonts_dir / "LXGWWenKai-Bold.ttf", 700),
-        ("LocalHandwriting", fonts_dir / "LXGWWenKai-Regular.ttf", 400),
-        ("LocalBodySans", fonts_dir / "LXGWWenKai-Regular.ttf", 400),
-        ("LocalBodySans", fonts_dir / "LXGWWenKai-Bold.ttf", 700),
+def find_font_file(names: list[str]) -> Path | None:
+    search_dirs = [
+        REPO_ROOT / "assets" / "fonts",
+        Path.home() / ".local" / "share" / "fonts" / "lxgw-wenkai",
+        Path("/usr/share/fonts/truetype/lxgw-wenkai"),
     ]
-    for family, font_path, weight in candidates:
-        if font_path.exists():
-            uri = font_path.resolve().as_uri()
-            rules.append(
-                f"@font-face {{ font-family: '{family}'; src: url('{uri}'); font-weight: {weight}; font-style: normal; }}"
-            )
-    return "\n".join(rules)
+    for directory in search_dirs:
+        if not directory.exists():
+            continue
+        for name in names:
+            candidate = directory / name
+            if candidate.exists():
+                return candidate
+    return None
+
+
+def build_local_fonts_css() -> tuple[str, dict[str, Path]]:
+    regular = find_font_file(["LXGWWenKai-Regular.ttf", "LXGWWenKaiMono-Regular.ttf"])
+    bold = find_font_file(
+        ["LXGWWenKai-Bold.ttf", "LXGWWenKai-Medium.ttf", "LXGWWenKai-Regular.ttf"]
+    )
+    rules: list[str] = []
+    resolved: dict[str, Path] = {}
+
+    if regular:
+        uri = regular.resolve().as_uri()
+        rules.append(
+            f"@font-face {{ font-family: 'LXGW WenKai'; src: url('{uri}'); font-weight: 400; font-style: normal; }}"
+        )
+        rules.append(
+            f"@font-face {{ font-family: 'LXGW WenKai'; src: url('{uri}'); font-weight: 500; font-style: normal; }}"
+        )
+        resolved["Regular"] = regular
+
+    if bold:
+        uri = bold.resolve().as_uri()
+        rules.append(
+            f"@font-face {{ font-family: 'LXGW WenKai'; src: url('{uri}'); font-weight: 600; font-style: normal; }}"
+        )
+        rules.append(
+            f"@font-face {{ font-family: 'LXGW WenKai'; src: url('{uri}'); font-weight: 700; font-style: normal; }}"
+        )
+        resolved["Bold"] = bold
+
+    return "\n".join(rules), resolved
 
 
 def load_assets(custom_assets: dict[str, str] | None) -> dict[str, str]:
@@ -96,7 +125,17 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
 
     assets = load_assets(data.get("assets"))
     qr_data_uri = assets.get("miniprogram_qr", "")
-    fonts_css = build_local_fonts_css()
+    fonts_css, font_files = build_local_fonts_css()
+    if font_files:
+        print(
+            f"Loaded LXGW WenKai fonts: Regular={font_files.get('Regular')}, Bold={font_files.get('Bold')}"
+        )
+    else:
+        print(
+            "Warning: LXGWWenKai font files not found; falling back to system CJK fonts.",
+            file=sys.stderr,
+        )
+
     total = len(slides)
     errors: list[str] = []
 
@@ -145,6 +184,9 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
                         const bodyRect = body ? body.getBoundingClientRect() : appRect;
                         const brokenImgs = imgs.filter(i => i.naturalWidth === 0).map(i => i.alt || 'img');
                         const imgSrcs = imgs.map(i => i.getAttribute('src') || '');
+                        const loadedFonts = Array.from(document.fonts)
+                            .filter(f => f.status === 'loaded')
+                            .map(f => `${f.family.replace(/['"]/g, '')}:${f.weight}`);
                         return {
                             scrollWidth: app.scrollWidth,
                             scrollHeight: app.scrollHeight,
@@ -153,6 +195,7 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
                             brokenImgs,
                             imgCount: imgs.length,
                             imgSrcs,
+                            loadedFonts,
                             text: app.innerText || ''
                         };
                     }"""
@@ -165,6 +208,10 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
                     errors.append(
                         f"[{platform}/{slide_num}] Layout overflow: slide=({check['scrollWidth']}x{check['scrollHeight']}), bodyOverflow={check['bodyOverflow']}, bodyBottom={check['bodyBottom']}"
                     )
+                if font_files and not any("LXGW WenKai" in f for f in check.get("loadedFonts", [])):
+                    errors.append(
+                        f"[{platform}/{slide_num}] Font FAIL: LXGW WenKai expected but loadedFonts={check.get('loadedFonts')}"
+                    )
 
                 if platform == "xhs":
                     if qr_data_uri and any(src == qr_data_uri for src in check["imgSrcs"]):
@@ -176,8 +223,9 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
 
                 out_file = out_dir / f"{slide_num}.png"
                 page.locator("#app").screenshot(path=str(out_file))
+                fonts_summary = ",".join(sorted(set(check.get("loadedFonts", [])))) or "system"
                 print(
-                    f"  - {slide_num}.png ({slide.get('type')}) | imgs={check['imgCount']} | bodyBottom={check['bodyBottom']}px"
+                    f"  - {slide_num}.png ({slide.get('type')}) | imgs={check['imgCount']} | bodyBottom={check['bodyBottom']}px | fonts=[{fonts_summary}]"
                 )
 
         browser.close()
