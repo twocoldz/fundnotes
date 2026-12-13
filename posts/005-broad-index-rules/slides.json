@@ -16,10 +16,26 @@
         "拒绝买重了"
       ],
       "categoryPills": [
-        { "label": "沪深300 · 大盘", "color": "#315C4B", "bg": "#EEF5F1" },
-        { "label": "中证A500 · 均衡", "color": "#5A7B9C", "bg": "#EFF4F8" },
-        { "label": "中证500 · 中盘", "color": "#8C6219", "bg": "#FFF9EB" },
-        { "label": "中证1000 · 小盘", "color": "#C95B5B", "bg": "#FDF2F2" }
+        {
+          "label": "沪深300 · 大盘",
+          "color": "#315C4B",
+          "bg": "#EEF5F1"
+        },
+        {
+          "label": "中证A500 · 均衡",
+          "color": "#5A7B9C",
+          "bg": "#EFF4F8"
+        },
+        {
+          "label": "中证500 · 中盘",
+          "color": "#8C6219",
+          "bg": "#FFF9EB"
+        },
+        {
+          "label": "中证1000 · 小盘",
+          "color": "#C95B5B",
+          "bg": "#FDF2F2"
+        }
       ],
       "footerLeft": "做 80 分投资者，过满分生活",
       "footerRight": "右滑：阿慢车长带你拆编制规则 →"
@@ -201,46 +217,97 @@
       "title": "[[一图速查]]：4 大 A 股宽基编制与定位矩阵",
       "subtitle": "建议收藏这页，搭建或精简自己的 A 股指数底仓时直接照着核对",
       "headers": [
-        { "label": "宽基指数", "width": "18%" },
-        { "label": "选股规则", "width": "24%" },
-        { "label": "风格偏向", "width": "18%" },
-        { "label": "波动体感", "width": "15%" },
-        { "label": "组合角色建议", "width": "25%" }
+        {
+          "label": "宽基指数",
+          "width": "18%"
+        },
+        {
+          "label": "选股规则",
+          "width": "24%"
+        },
+        {
+          "label": "风格偏向",
+          "width": "18%"
+        },
+        {
+          "label": "波动体感",
+          "width": "15%"
+        },
+        {
+          "label": "组合角色建议",
+          "width": "25%"
+        }
       ],
       "rows": [
         {
           "cells": [
-            { "pill": "沪深 300", "pillStyle": "solid", "bg": "#315C4B", "color": "#FFFFFF" },
+            {
+              "pill": "沪深 300",
+              "pillStyle": "solid",
+              "bg": "#315C4B",
+              "color": "#FFFFFF"
+            },
             "总市值前 300 名",
             "大盘 · 金融/消费重",
-            { "pill": "中高波动", "bg": "#ECFDF5", "color": "#047857" },
+            {
+              "pill": "中高波动",
+              "bg": "#ECFDF5",
+              "color": "#047857"
+            },
             "经典核心底仓（与A500二选一）"
           ]
         },
         {
           "cells": [
-            { "pill": "中证 A500", "pillStyle": "solid", "bg": "#5A7B9C", "color": "#FFFFFF" },
+            {
+              "pill": "中证 A500",
+              "pillStyle": "solid",
+              "bg": "#5A7B9C",
+              "color": "#FFFFFF"
+            },
             "细分行业均衡 500 只",
             "大中盘 · 新旧均衡",
-            { "pill": "中高波动", "bg": "#EFF4F8", "color": "#345270" },
+            {
+              "pill": "中高波动",
+              "bg": "#EFF4F8",
+              "color": "#345270"
+            },
             "新一代均衡底仓（省心一步到位）"
           ]
         },
         {
           "cells": [
-            { "pill": "中证 500", "pillStyle": "solid", "bg": "#8C6219", "color": "#FFFFFF" },
+            {
+              "pill": "中证 500",
+              "pillStyle": "solid",
+              "bg": "#8C6219",
+              "color": "#FFFFFF"
+            },
             "市值第 301~800 名",
             "中盘 · 制造/医药/科技",
-            { "pill": "高波动", "bg": "#FFF9EB", "color": "#8C6219" },
+            {
+              "pill": "高波动",
+              "bg": "#FFF9EB",
+              "color": "#8C6219"
+            },
             "大盘好搭档（与300零重叠）"
           ]
         },
         {
           "cells": [
-            { "pill": "中证 1000", "pillStyle": "solid", "bg": "#C95B5B", "color": "#FFFFFF" },
+            {
+              "pill": "中证 1000",
+              "pillStyle": "solid",
+              "bg": "#C95B5B",
+              "color": "#FFFFFF"
+            },
             "市值第 801~1800 名",
             "小盘 · 专精特新多",
-            { "pill": "极高波动", "bg": "#FEF2F2", "color": "#B91C1C" },
+            {
+              "pill": "极高波动",
+              "bg": "#FEF2F2",
+              "color": "#B91C1C"
+            },
             "小仓位弹性卫星（控仓位）"
           ]
         }
@@ -274,14 +341,14 @@
       ],
       "nextEpisode": "🚌 下期预告：**Vol.06《为什么平台收益率常骗了你？用 XIRR 与初心记录做月度复盘》**",
       "wechatTicket": {
-        "kicker": "🎫 本站直达上车",
-        "headline": "长按右侧太阳码\n打开「八十分记账」",
+        "kicker": "本站直达上车",
+        "headline": "扫码或浏览器打开\n「八十分记账」网页版",
         "bullets": [
           "完全免费 · 无需注册即可开始记账",
           "自动解析大小盘风格与前三大持仓集中度",
-          "内置「八十分书架」，随时回顾科普卡片"
+          "浏览器直达：eightypoints.ai.studio"
         ],
-        "qrCaption": "八十分记账 · 小程序"
+        "qrCaption": "eightypoints.ai.studio"
       },
       "xhsTicket": {
         "kicker": "🎫 80号慢巴士 · 检票口",

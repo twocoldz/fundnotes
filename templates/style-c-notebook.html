@@ -1116,7 +1116,7 @@
       color: var(--ink-muted);
     }
 
-    /* Crisp white scan patch for WeChat Mini Program Sun Code */
+    /* Crisp white scan patch for Web App QR Code */
     .ticket-qr-frame {
       width: 252px;
       background: #FFFFFF;
@@ -1138,9 +1138,12 @@
 
     .ticket-qr-caption {
       margin-top: 7px;
-      font-size: 17.5px;
+      font-size: 16px;
       font-weight: 600;
+      letter-spacing: 0.01em;
       color: var(--green-deep);
+      word-break: break-all;
+      text-align: center;
     }
 
     .xhs-question-box {
@@ -1615,12 +1618,12 @@
           <img class="ticket-sloth-img" src="${assets.sloth_ticket_guide || ""}" alt="阿慢车长" />
           <div class="ticket-info">
             <div class="ticket-kicker">${renderText(wc.kicker || "本站直达上车")}</div>
-            <div class="ticket-headline">${formatRich(wc.headline || "长按右侧太阳码\n打开「八十分记账」").replace(/\n/g, "<br/>")}</div>
+            <div class="ticket-headline">${formatRich(wc.headline || "扫码或浏览器打开\n「八十分记账」网页版").replace(/\n/g, "<br/>")}</div>
             <ul class="ticket-list">${bullets}</ul>
           </div>
           <div class="ticket-qr-frame">
-            <img src="${assets.miniprogram_qr || ""}" alt="八十分记账小程序码" />
-            <div class="ticket-qr-caption">${renderText(wc.qrCaption || "八十分记账 · 小程序")}</div>
+            <img src="${assets.webapp_qr || assets.miniprogram_qr || ""}" alt="八十分记账网页版二维码" />
+            <div class="ticket-qr-caption">${renderText(wc.qrCaption || "eightypoints.ai.studio")}</div>
           </div>
         `;
       } else {

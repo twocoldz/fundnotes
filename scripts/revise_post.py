@@ -113,7 +113,7 @@ def build_revision_prompts(
 2. `slides.json` 模板兼容规范（`templates/style-c-notebook.html`）：
    - 保持合法的 `type`（`cover` / `spectrum` / `cards` / `grid_notes` / `table` / `formula_calc` / `cta`）和 `mascot`（`bus_hero` / `sloth_pointing` / `sloth_tea_calm` / `sloth_ticket_guide`）。
    - 控制字数防止 1080×1440px 溢出：卡片 bullets 每条 ≤ 34 字，`grid_notes` 便签 body ≤ 45 字，`spectrum` 建议 4 项、`table` 建议 4~5 行。
-   - 严禁在 `slides.json`（除 `wechatTicket` 外）和 `copy-xhs.md` 中出现任何小红书违禁词：`微信`、`扫码`、`二维码`、`太阳码`、`加微`、`wx`、`vx`。
+   - 严禁在 `slides.json`（除 `wechatTicket` 外）和 `copy-xhs.md` 中出现任何小红书违禁词或站外网址：`微信`、`扫码`、`二维码`、`太阳码`、`加微`、`wx`、`vx`、`http://`、`https://`、`eightypoints.ai.studio`。
    - 严禁推荐具体基金代码、预测涨跌或承诺收益率。
 
 3. `copy-xhs.md` 必须保留 4 个二级标题（`## 标题备选...`、`## 正文文案`、`## 推荐标签（Hashtags）`、`## 评论区高频提问合规回复模板...`）；`copy-wechat.md` 必须保留 2 个二级标题（`## 标题备选...`、`## 图片消息正文...`）。

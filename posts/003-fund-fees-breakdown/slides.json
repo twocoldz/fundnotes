@@ -16,10 +16,22 @@
         "三阶段降费省 500 亿+"
       ],
       "categoryPills": [
-        { "label": "认/申购费", "color": "#2C5545" },
-        { "label": "赎回费", "color": "#B04E3E" },
-        { "label": "管理 + 托管费", "color": "#4A657A" },
-        { "label": "销售服务费", "color": "#8B6220" }
+        {
+          "label": "认/申购费",
+          "color": "#2C5545"
+        },
+        {
+          "label": "赎回费",
+          "color": "#B04E3E"
+        },
+        {
+          "label": "管理 + 托管费",
+          "color": "#4A657A"
+        },
+        {
+          "label": "销售服务费",
+          "color": "#8B6220"
+        }
       ],
       "footerLeft": "做 80 分投资者，过满分生活",
       "footerRight": "右滑：阿慢车长带你逐项对账单 →"
@@ -65,16 +77,35 @@
       "title": "[[一图速查]]：基金 5 大费用 2026 降费后全景表",
       "subtitle": "经过 2023–2026 三阶段费率改革，最新主流费率已经和几年前大不一样",
       "headers": [
-        { "label": "费用名称", "width": "17%" },
-        { "label": "扣费方式", "width": "15%" },
-        { "label": "2026 主流 / 上限", "width": "24%" },
-        { "label": "钱归谁", "width": "17%" },
-        { "label": "省钱核心动作", "width": "27%" }
+        {
+          "label": "费用名称",
+          "width": "17%"
+        },
+        {
+          "label": "扣费方式",
+          "width": "15%"
+        },
+        {
+          "label": "2026 主流 / 上限",
+          "width": "24%"
+        },
+        {
+          "label": "钱归谁",
+          "width": "17%"
+        },
+        {
+          "label": "省钱核心动作",
+          "width": "27%"
+        }
       ],
       "rows": [
         {
           "cells": [
-            { "pill": "认 / 申购费", "pillStyle": "solid", "color": "#2C5545" },
+            {
+              "pill": "认 / 申购费",
+              "pillStyle": "solid",
+              "color": "#2C5545"
+            },
             "买入一次性",
             "上限 0.3~0.8%(1折更低)",
             "代销机构",
@@ -83,16 +114,27 @@
         },
         {
           "cells": [
-            { "pill": "赎回费", "pillStyle": "solid", "color": "#B04E3E" },
+            {
+              "pill": "赎回费",
+              "pillStyle": "solid",
+              "color": "#B04E3E"
+            },
             "卖出一次性",
             "<7天 ≥1.5% / 满期 0%",
-            { "pill": "全额归基金", "color": "#B04E3E" },
+            {
+              "pill": "全额归基金",
+              "color": "#B04E3E"
+            },
             "避开 7 天红线与 6 月内短炒"
           ]
         },
         {
           "cells": [
-            { "pill": "管理费", "pillStyle": "solid", "color": "#4A657A" },
+            {
+              "pill": "管理费",
+              "pillStyle": "solid",
+              "color": "#4A657A"
+            },
             "每日净值扣",
             "主动 ≤1.2% / 宽基 0.15%",
             "基金公司",
@@ -101,7 +143,11 @@
         },
         {
           "cells": [
-            { "pill": "托管费", "pillStyle": "solid", "color": "#5C7E6D" },
+            {
+              "pill": "托管费",
+              "pillStyle": "solid",
+              "color": "#5C7E6D"
+            },
             "每日净值扣",
             "主动 ≤0.2% / 宽基 0.05%",
             "托管银行",
@@ -110,7 +156,11 @@
         },
         {
           "cells": [
-            { "pill": "销售服务费", "pillStyle": "solid", "color": "#8B6220" },
+            {
+              "pill": "销售服务费",
+              "pillStyle": "solid",
+              "color": "#8B6220"
+            },
             "每日净值扣",
             "C类 ≤0.15~0.4%/年",
             "销售机构",
@@ -291,13 +341,13 @@
       "nextEpisode": "下期预告：**Vol.04《指数基金 vs 主动基金：普通人怎么拿稳市场 Beta？》**",
       "wechatTicket": {
         "kicker": "本站直达上车",
-        "headline": "长按右侧太阳码\n打开「八十分记账」",
+        "headline": "扫码或浏览器打开\n「八十分记账」网页版",
         "bullets": [
           "完全免费 · 无需注册即可开始记账",
           "一键查看全仓年度隐性运作费用估算",
-          "内置「八十分书架」，随时重温好文章"
+          "浏览器直达：eightypoints.ai.studio"
         ],
-        "qrCaption": "八十分记账 · 小程序"
+        "qrCaption": "eightypoints.ai.studio"
       },
       "xhsTicket": {
         "kicker": "80号慢巴士 · 检票口",

@@ -16,10 +16,26 @@
         "月度15分清单"
       ],
       "categoryPills": [
-        { "label": "跨平台对账", "color": "#315C4B", "bg": "#EEF5F1" },
-        { "label": "XIRR 真实年化", "color": "#5A7B9C", "bg": "#EFF4F8" },
-        { "label": "买入初心留档", "color": "#8C6219", "bg": "#FFF9EB" },
-        { "label": "隐私脱敏复盘", "color": "#C95B5B", "bg": "#FDF2F2" }
+        {
+          "label": "跨平台对账",
+          "color": "#315C4B",
+          "bg": "#EEF5F1"
+        },
+        {
+          "label": "XIRR 真实年化",
+          "color": "#5A7B9C",
+          "bg": "#EFF4F8"
+        },
+        {
+          "label": "买入初心留档",
+          "color": "#8C6219",
+          "bg": "#FFF9EB"
+        },
+        {
+          "label": "隐私脱敏复盘",
+          "color": "#C95B5B",
+          "bg": "#FDF2F2"
+        }
       ],
       "footerLeft": "做 80 分投资者，过满分生活",
       "footerRight": "右滑：阿慢车长揭开收益率迷雾 →"
@@ -229,35 +245,64 @@
       "title": "[[一图对照]]：焦虑盯盘 vs 80 分慢巴士复盘",
       "subtitle": "真正的正 Gamma 陪伴，是让工具帮你消化波动，而不是制造波动",
       "headers": [
-        { "label": "对比项", "width": "18%" },
-        { "label": "焦虑盯盘模式", "width": "38%" },
-        { "label": "80 分慢巴士复盘", "width": "44%" }
+        {
+          "label": "对比项",
+          "width": "18%"
+        },
+        {
+          "label": "焦虑盯盘模式",
+          "width": "38%"
+        },
+        {
+          "label": "80 分慢巴士复盘",
+          "width": "44%"
+        }
       ],
       "rows": [
         {
           "cells": [
-            { "pill": "查看频率", "pillStyle": "solid", "bg": "#315C4B", "color": "#FFFFFF" },
+            {
+              "pill": "查看频率",
+              "pillStyle": "solid",
+              "bg": "#315C4B",
+              "color": "#FFFFFF"
+            },
             "每天 14:55 死盯实时估值",
             "每月固定 1 次，每次 15 分钟"
           ]
         },
         {
           "cells": [
-            { "pill": "核心指标", "pillStyle": "solid", "bg": "#5A7B9C", "color": "#FFFFFF" },
+            {
+              "pill": "核心指标",
+              "pillStyle": "solid",
+              "bg": "#5A7B9C",
+              "color": "#FFFFFF"
+            },
             "单日涨跌额、表面持有收益率",
             "**四笔钱比例 + 满 30 天 XIRR + 年费**"
           ]
         },
         {
           "cells": [
-            { "pill": "账户视角", "pillStyle": "solid", "bg": "#8C6219", "color": "#FFFFFF" },
+            {
+              "pill": "账户视角",
+              "pillStyle": "solid",
+              "bg": "#8C6219",
+              "color": "#FFFFFF"
+            },
             "各平台割裂，只看单只红绿",
             "跨平台全景总账，看整体分散度"
           ]
         },
         {
           "cells": [
-            { "pill": "决策依据", "pillStyle": "solid", "bg": "#C95B5B", "color": "#FFFFFF" },
+            {
+              "pill": "决策依据",
+              "pillStyle": "solid",
+              "bg": "#C95B5B",
+              "color": "#FFFFFF"
+            },
             "刷热搜、看榜单、凭情绪追割",
             "核对**买入初心**与预设再平衡纪律"
           ]
@@ -292,14 +337,14 @@
       ],
       "nextEpisode": "🚌 Season 2 预告：接下来带你深挖 **债基细拆、红利低波、基金季报 3 分钟速读与四笔钱实操**！",
       "wechatTicket": {
-        "kicker": "🎫 本站直达上车",
-        "headline": "长按右侧太阳码\n打开「八十分记账」",
+        "kicker": "本站直达上车",
+        "headline": "扫码或浏览器打开\n「八十分记账」网页版",
         "bullets": [
           "完全免费 · 无需注册即可开始记账",
           "跨平台统一汇总 + XIRR + 买入初心记录",
-          "内置「八十分书架」，随时回顾 6 期手账"
+          "浏览器直达：eightypoints.ai.studio"
         ],
-        "qrCaption": "八十分记账 · 小程序"
+        "qrCaption": "eightypoints.ai.studio"
       },
       "xhsTicket": {
         "kicker": "🎫 80号慢巴士 · 检票口",

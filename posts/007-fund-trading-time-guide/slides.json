@@ -353,14 +353,14 @@
       ],
       "nextEpisode": "🚌 下期预告：**Vol.08《基金季报怎么看：3 分钟抓重点，只看这 4 页就够》**",
       "wechatTicket": {
-        "kicker": "🎫 本站直达上车",
-        "headline": "长按右侧太阳码\n打开「八十分记账」",
+        "kicker": "本站直达上车",
+        "headline": "扫码或浏览器打开\n「八十分记账」网页版",
         "bullets": [
           "完全免费 · 无需注册即可开始记账",
           "自动记录每笔交易的确切确认日与到账日",
-          "内置「八十分书架」，随时重温好文章"
+          "浏览器直达：eightypoints.ai.studio"
         ],
-        "qrCaption": "八十分记账 · 小程序"
+        "qrCaption": "eightypoints.ai.studio"
       },
       "xhsTicket": {
         "kicker": "🎫 80号慢巴士 · 检票口",

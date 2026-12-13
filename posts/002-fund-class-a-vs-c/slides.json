@@ -16,10 +16,22 @@
         "原价渠道竟然反超"
       ],
       "categoryPills": [
-        { "label": "A类 · 降费买票", "color": "#2C5545" },
-        { "label": "C类 · 满1年封顶", "color": "#4A657A" },
-        { "label": "赎回统一三档", "color": "#B04E3E" },
-        { "label": "2027 直销免双费", "color": "#8B6220" }
+        {
+          "label": "A类 · 降费买票",
+          "color": "#2C5545"
+        },
+        {
+          "label": "C类 · 满1年封顶",
+          "color": "#4A657A"
+        },
+        {
+          "label": "赎回统一三档",
+          "color": "#B04E3E"
+        },
+        {
+          "label": "2027 直销免双费",
+          "color": "#8B6220"
+        }
       ],
       "footerLeft": "做 80 分投资者，过满分生活",
       "footerRight": "右滑：阿慢车长按 2026 新规重算这笔账 →"
@@ -128,46 +140,89 @@
       "title": "[[一图速查]]：4 类新规场景的 A/C 临界点",
       "subtitle": "渠道折扣与基金品类不同，选 A 还是选 C 的结论也会跟着翻转",
       "headers": [
-        { "label": "基金与渠道场景", "width": "22%" },
-        { "label": "A类申购(折后)", "width": "17%" },
-        { "label": "C类年服务费", "width": "18%" },
-        { "label": "2026 临界点", "width": "16%" },
-        { "label": "车长一句话结论", "width": "27%" }
+        {
+          "label": "基金与渠道场景",
+          "width": "22%"
+        },
+        {
+          "label": "A类申购(折后)",
+          "width": "17%"
+        },
+        {
+          "label": "C类年服务费",
+          "width": "18%"
+        },
+        {
+          "label": "2026 临界点",
+          "width": "16%"
+        },
+        {
+          "label": "车长一句话结论",
+          "width": "27%"
+        }
       ],
       "rows": [
         {
           "cells": [
-            { "pill": "指数 / 债基 (1折)", "pillStyle": "solid", "color": "#2C5545" },
+            {
+              "pill": "指数 / 债基 (1折)",
+              "pillStyle": "solid",
+              "color": "#2C5545"
+            },
             "≤ 0.03%",
             "≤ 0.20%/年",
-            { "pill": "约 55 天", "color": "#2C5545" },
+            {
+              "pill": "约 55 天",
+              "color": "#2C5545"
+            },
             "满 7 天常免赎回，放超 2 个月选 **A 类**"
           ]
         },
         {
           "cells": [
-            { "pill": "主动偏股 / 混合 (1折)", "pillStyle": "solid", "color": "#B04E3E" },
+            {
+              "pill": "主动偏股 / 混合 (1折)",
+              "pillStyle": "solid",
+              "color": "#B04E3E"
+            },
             "0.05%~0.08%",
             "≤ 0.40%/年",
-            { "pill": "约 46~73 天", "color": "#B04E3E" },
+            {
+              "pill": "约 46~73 天",
+              "color": "#B04E3E"
+            },
             "既打算熬过 6 个月免赎回，长拿选 **A 类**"
           ]
         },
         {
           "cells": [
-            { "pill": "未打折原价渠道", "pillStyle": "solid", "color": "#8B6220" },
+            {
+              "pill": "未打折原价渠道",
+              "pillStyle": "solid",
+              "color": "#8B6220"
+            },
             "0.30%~0.80%",
             "1年封顶0.2~0.4%",
-            { "pill": "C 永远更省", "color": "#8B6220" },
+            {
+              "pill": "C 永远更省",
+              "color": "#8B6220"
+            },
             "反常识！原价买 A 贵于 C 一年封顶"
           ]
         },
         {
           "cells": [
-            { "pill": "官方直销 (2027起)", "pillStyle": "solid", "color": "#4A657A" },
+            {
+              "pill": "官方直销 (2027起)",
+              "pillStyle": "solid",
+              "color": "#4A657A"
+            },
             "0%（免申购）",
             "0%（免服务费）",
-            { "pill": "A / C 打平", "color": "#4A657A" },
+            {
+              "pill": "A / C 打平",
+              "color": "#4A657A"
+            },
             "基金公司直销免双费，差异消失"
           ]
         }
@@ -282,13 +337,13 @@
       "nextEpisode": "下期预告：**Vol.03《基金费用全景账单：除了 7 天 1.5%，每天从净值里暗扣哪些钱？》**",
       "wechatTicket": {
         "kicker": "本站直达上车",
-        "headline": "长按右侧太阳码\n打开「八十分记账」",
+        "headline": "扫码或浏览器打开\n「八十分记账」网页版",
         "bullets": [
           "完全免费 · 无需注册即可开始记账",
           "自动汇总每只基金的显性与隐性费率",
-          "内置「八十分书架」，随时重温好文章"
+          "浏览器直达：eightypoints.ai.studio"
         ],
-        "qrCaption": "八十分记账 · 小程序"
+        "qrCaption": "eightypoints.ai.studio"
       },
       "xhsTicket": {
         "kicker": "80号慢巴士 · 检票口",

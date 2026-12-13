@@ -16,10 +16,26 @@
         "核心+卫星方案"
       ],
       "categoryPills": [
-        { "label": "指数 · 低费透明", "color": "#315C4B", "bg": "#EEF5F1" },
-        { "label": "主动 · 靠人选股", "color": "#5A7B9C", "bg": "#EFF4F8" },
-        { "label": "R = A + B − C", "color": "#8C6219", "bg": "#FFF9EB" },
-        { "label": "普通人抄作业", "color": "#C95B5B", "bg": "#FDF2F2" }
+        {
+          "label": "指数 · 低费透明",
+          "color": "#315C4B",
+          "bg": "#EEF5F1"
+        },
+        {
+          "label": "主动 · 靠人选股",
+          "color": "#5A7B9C",
+          "bg": "#EFF4F8"
+        },
+        {
+          "label": "R = A + B − C",
+          "color": "#8C6219",
+          "bg": "#FFF9EB"
+        },
+        {
+          "label": "普通人抄作业",
+          "color": "#C95B5B",
+          "bg": "#FDF2F2"
+        }
       ],
       "footerLeft": "做 80 分投资者，过满分生活",
       "footerRight": "右滑：阿慢车长拆解收益公式 →"
@@ -177,42 +193,76 @@
       "title": "[[一图速查]]：指数基金 vs 主动基金 5 维对比",
       "subtitle": "没有绝对的好坏，关键看哪种工具更匹配你的时间精力与风险承受力",
       "headers": [
-        { "label": "对比维度", "width": "18%" },
-        { "label": "指数基金（被动）", "width": "38%" },
-        { "label": "主动基金（主动）", "width": "44%" }
+        {
+          "label": "对比维度",
+          "width": "18%"
+        },
+        {
+          "label": "指数基金（被动）",
+          "width": "38%"
+        },
+        {
+          "label": "主动基金（主动）",
+          "width": "44%"
+        }
       ],
       "rows": [
         {
           "cells": [
-            { "pill": "选股方式", "pillStyle": "solid", "bg": "#315C4B", "color": "#FFFFFF" },
+            {
+              "pill": "选股方式",
+              "pillStyle": "solid",
+              "bg": "#315C4B",
+              "color": "#FFFFFF"
+            },
             "按公开指数规则自动买入一篮子",
             "靠基金经理与团队主观选股择时"
           ]
         },
         {
           "cells": [
-            { "pill": "年度费率", "pillStyle": "solid", "bg": "#5A7B9C", "color": "#FFFFFF" },
+            {
+              "pill": "年度费率",
+              "pillStyle": "solid",
+              "bg": "#5A7B9C",
+              "color": "#FFFFFF"
+            },
             "低至 **0.20%/年**（0.15%+0.05%）",
             "普遍约 **1.40%/年**（1.20%+0.20%）"
           ]
         },
         {
           "cells": [
-            { "pill": "风格透明", "pillStyle": "solid", "bg": "#8C6219", "color": "#FFFFFF" },
+            {
+              "pill": "风格透明",
+              "pillStyle": "solid",
+              "bg": "#8C6219",
+              "color": "#FFFFFF"
+            },
             "极高，持仓透明、绝不漂移",
             "依赖季报滞后披露，存在漂移可能"
           ]
         },
         {
           "cells": [
-            { "pill": "维护精力", "pillStyle": "solid", "bg": "#7C5E99", "color": "#FFFFFF" },
+            {
+              "pill": "维护精力",
+              "pillStyle": "solid",
+              "bg": "#7C5E99",
+              "color": "#FFFFFF"
+            },
             "极省心，基本不用操心“换人”",
             "需持续跟踪经理、规模与持仓变化"
           ]
         },
         {
           "cells": [
-            { "pill": "组合定位", "pillStyle": "solid", "bg": "#C95B5B", "color": "#FFFFFF" },
+            {
+              "pill": "组合定位",
+              "pillStyle": "solid",
+              "bg": "#C95B5B",
+              "color": "#FFFFFF"
+            },
             "**核心底仓**（拿稳市场 Beta）",
             "**小仓位卫星**（有研究余力再配）"
           ]
@@ -299,14 +349,14 @@
       ],
       "nextEpisode": "🚌 下期预告：**Vol.05《宽基指数编制规则拆解：沪深 300 / 中证 500 / 中证 A500》**",
       "wechatTicket": {
-        "kicker": "🎫 本站直达上车",
-        "headline": "长按右侧太阳码\n打开「八十分记账」",
+        "kicker": "本站直达上车",
+        "headline": "扫码或浏览器打开\n「八十分记账」网页版",
         "bullets": [
           "完全免费 · 无需注册即可开始记账",
           "自动解析主动/指数与大小盘风格标签",
-          "内置「八十分书架」，随时查通识卡片"
+          "浏览器直达：eightypoints.ai.studio"
         ],
-        "qrCaption": "八十分记账 · 小程序"
+        "qrCaption": "eightypoints.ai.studio"
       },
       "xhsTicket": {
         "kicker": "🎫 80号慢巴士 · 检票口",

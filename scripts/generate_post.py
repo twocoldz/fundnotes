@@ -30,7 +30,18 @@ README_PATH = REPO_ROOT / "README.md"
 
 VALID_SLIDE_TYPES = {"cover", "spectrum", "cards", "grid_notes", "table", "formula_calc", "cta"}
 VALID_MASCOTS = {"bus_hero", "sloth_pointing", "sloth_tea_calm", "sloth_ticket_guide"}
-XHS_FORBIDDEN_TERMS = ["微信", "扫码", "二维码", "太阳码", "加微", "wx", "vx"]
+XHS_FORBIDDEN_TERMS = [
+    "微信",
+    "扫码",
+    "二维码",
+    "太阳码",
+    "加微",
+    "wx",
+    "vx",
+    "http://",
+    "https://",
+    "eightypoints.ai.studio",
+]
 
 
 def get_existing_posts() -> list[tuple[int, str, str]]:
@@ -255,7 +266,7 @@ def build_generation_prompts(
 
     existing_summary = "\n".join(f"- Vol.{v:02d} ({slug}): {title}" for v, slug, title in existing_posts)
 
-    system_prompt = f"""你是「80号慢巴士（fundnotes）」的主编与视觉排版策划，专门为「八十分记账（FundTrack）」微信小程序创作基金通识科普手账内容，同步发布到微信公众号贴图和小红书图文笔记。
+    system_prompt = f"""你是「80号慢巴士（fundnotes）」的主编与视觉排版策划，专门为「八十分记账」网页版工具（https://eightypoints.ai.studio/）创作基金通识科普手账内容，同步发布到微信公众号贴图和小红书图文笔记。
 
 请严格遵守以下规范：
 1. 风格与合规红线：
@@ -268,7 +279,7 @@ def build_generation_prompts(
    - 共 7 页卡片，第 1 页必须是 `cover`，第 7 页必须是 `cta`，中间 5 页合理搭配 `cards` / `grid_notes` / `formula_calc` / `table` / `spectrum`。
    - `mascot` 只能从以下 4 个值中选择：`bus_hero`（封面）、`sloth_pointing`、`sloth_tea_calm`、`sloth_ticket_guide`。
    - 为避免 1080×1440px 溢出，每页文案必须精炼克制：卡片 bullets 每条 ≤ 34 字，`grid_notes` 便签 body ≤ 45 字，`spectrum` 建议 4 项、`table` 建议 4~5 行。
-   - 严禁在 `slides.json`（除 `wechatTicket` 外）和 `copy-xhs.md` 中出现任何小红书违禁词：`微信`、`扫码`、`二维码`、`太阳码`、`加微`、`wx`、`vx`。
+   - 严禁在 `slides.json`（除 `wechatTicket` 外）和 `copy-xhs.md` 中出现任何小红书违禁词或站外网址：`微信`、`扫码`、`二维码`、`太阳码`、`加微`、`wx`、`vx`、`http://`、`https://`、`eightypoints.ai.studio`。
    - 严禁推荐具体基金代码、预测涨跌或承诺收益率。
 
 4. `copy-xhs.md` 必须包含以下 4 个二级标题（方便 showcase 自动拆块纯文本复制）：
@@ -363,7 +374,7 @@ def repair_slides_with_llm(
 ) -> dict:
     sys_prompt = (
         "你是「80号慢巴士」的卡片排版修复助手。请根据渲染校验报错信息，精简溢出页面的文字字数、"
-        "修正非法字段或移除小红书违禁词（微信/扫码/二维码/太阳码/加微/wx/vx），保持 JSON 结构与其余正常页面不变。"
+        "修正非法字段或移除小红书违禁词与站外网址（微信/扫码/二维码/太阳码/加微/wx/vx/http/https/eightypoints.ai.studio），保持 JSON 结构与其余正常页面不变。"
         "仅返回修复后的完整 slides.json JSON 对象。"
     )
     user_prompt = f"""渲染校验未通过，报错如下：

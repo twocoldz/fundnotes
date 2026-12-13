@@ -31,11 +31,23 @@ DEFAULT_ASSETS = {
     "sloth_pointing": REPO_ROOT / "assets" / "mascot" / "sloth_pointing.png",
     "sloth_tea_calm": REPO_ROOT / "assets" / "mascot" / "sloth_tea_calm.png",
     "sloth_ticket_guide": REPO_ROOT / "assets" / "mascot" / "sloth_ticket_guide.png",
-    "miniprogram_qr": REPO_ROOT / "assets" / "brand" / "miniprogram-qrcode.jpg",
+    "webapp_qr": REPO_ROOT / "assets" / "brand" / "webapp-qrcode.png",
+    "miniprogram_qr": REPO_ROOT / "assets" / "brand" / "webapp-qrcode.png",
     "fundtrack_logo": REPO_ROOT / "assets" / "brand" / "fundtrack-logo.png",
 }
 
-XHS_FORBIDDEN_TERMS = ["微信", "扫码", "二维码", "太阳码", "加微", "wx", "vx"]
+XHS_FORBIDDEN_TERMS = [
+    "微信",
+    "扫码",
+    "二维码",
+    "太阳码",
+    "加微",
+    "wx",
+    "vx",
+    "http://",
+    "https://",
+    "eightypoints.ai.studio",
+]
 
 
 def to_data_uri(path: Path) -> str:
@@ -124,7 +136,7 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
         return 1
 
     assets = load_assets(data.get("assets"))
-    qr_data_uri = assets.get("miniprogram_qr", "")
+    qr_data_uri = assets.get("webapp_qr") or assets.get("miniprogram_qr", "")
     fonts_css, font_files = build_local_fonts_css()
     if font_files:
         print(
@@ -215,7 +227,7 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
 
                 if platform == "xhs":
                     if qr_data_uri and any(src == qr_data_uri for src in check["imgSrcs"]):
-                        errors.append(f"[xhs/{slide_num}] Compliance FAIL: mini-program QR image appeared in XHS slide!")
+                        errors.append(f"[xhs/{slide_num}] Compliance FAIL: web QR image appeared in XHS slide!")
                     lower_text = check["text"].lower()
                     hit_terms = [t for t in XHS_FORBIDDEN_TERMS if t in lower_text]
                     if hit_terms:
