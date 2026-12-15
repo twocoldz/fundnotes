@@ -9,6 +9,7 @@ Usage:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -16,6 +17,11 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 POSTS_DIR = REPO_ROOT / "posts"
 OUTPUT_HTML = REPO_ROOT / "showcase.html"
+
+
+def file_version_hash(path: Path) -> str:
+    """Return short 8-char MD5 hash for cache-busting image URLs."""
+    return hashlib.md5(path.read_bytes()).hexdigest()[:8]
 
 
 def clean_rich_text(text: str) -> str:
@@ -183,8 +189,8 @@ def collect_posts() -> list[dict]:
                     "num": num,
                     "type": s.get("type", ""),
                     "caption": caption,
-                    "wechatImg": f"posts/{slug}/dist/wechat/{num}.png" if has_w else "",
-                    "xhsImg": f"posts/{slug}/dist/xhs/{num}.png" if has_x else "",
+                    "wechatImg": f"posts/{slug}/dist/wechat/{num}.png?v={file_version_hash(w_path)}" if has_w else "",
+                    "xhsImg": f"posts/{slug}/dist/xhs/{num}.png?v={file_version_hash(x_path)}" if has_x else "",
                 }
             )
 
@@ -667,8 +673,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
     <div class="control-group">
       <div class="segmented" id="platformSwitch">
-        <button data-platform="wechat" class="active">微信贴图版</button>
-        <button data-platform="xhs">小红书合规版</button>
+        <button data-platform="xhs" class="active">小红书合规版（无码）</button>
+        <button data-platform="wechat">微信贴图版（网页二维码）</button>
       </div>
       <div class="segmented" id="viewSwitch">
         <button data-view="carousel" class="active">轮播预览</button>
@@ -696,7 +702,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     const state = {
       postIdx: Math.max(0, POSTS.findLastIndex ? POSTS.findLastIndex(p => p.rendered) : 0),
-      platform: "wechat",
+      platform: "xhs",
       view: "carousel",
       slideIdx: 0,
       copyTab: "xhs"
@@ -968,7 +974,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       b.onclick = () => { state.view = b.dataset.view; syncSegmentButtons(); renderViewer(); };
     });
     document.querySelectorAll("#copySwitch button").forEach(b => {
-      b.onclick = () => { state.copyTab = b.dataset.copy; syncSegmentButtons(); renderCopy(); };
+      b.onclick = () => {
+        state.copyTab = b.dataset.copy;
+        state.platform = state.copyTab;
+        syncSegmentButtons();
+        renderViewer();
+        renderCopy();
+      };
     });
 
     window.addEventListener("keydown", (e) => {
