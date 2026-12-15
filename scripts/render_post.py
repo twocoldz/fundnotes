@@ -47,6 +47,17 @@ XHS_FORBIDDEN_TERMS = [
     "http://",
     "https://",
     "eightypoints.ai.studio",
+    "小程序",
+    "八十分记账",
+    "fundtrack",
+    "全平台同名",
+    "全平台搜",
+    "搜同名",
+    "小工具",
+    "网页版",
+    "主页入口",
+    "直达入口",
+    "关注不迷路",
 ]
 
 
@@ -137,6 +148,7 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
 
     assets = load_assets(data.get("assets"))
     qr_data_uri = assets.get("webapp_qr") or assets.get("miniprogram_qr", "")
+    logo_data_uri = assets.get("fundtrack_logo", "")
     fonts_css, font_files = build_local_fonts_css()
     if font_files:
         print(
@@ -228,6 +240,8 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
                 if platform == "xhs":
                     if qr_data_uri and any(src == qr_data_uri for src in check["imgSrcs"]):
                         errors.append(f"[xhs/{slide_num}] Compliance FAIL: web QR image appeared in XHS slide!")
+                    if logo_data_uri and any(src == logo_data_uri for src in check["imgSrcs"]):
+                        errors.append(f"[xhs/{slide_num}] Compliance FAIL: fundtrack logo (contains product text) appeared in XHS slide!")
                     lower_text = check["text"].lower()
                     hit_terms = [t for t in XHS_FORBIDDEN_TERMS if t in lower_text]
                     if hit_terms:
@@ -239,6 +253,14 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
                 print(
                     f"  - {slide_num}.png ({slide.get('type')}) | imgs={check['imgCount']} | bodyBottom={check['bodyBottom']}px | fonts=[{fonts_summary}]"
                 )
+
+            if platform == "xhs":
+                copy_xhs_path = post_dir / "copy-xhs.md"
+                if copy_xhs_path.exists():
+                    copy_xhs_lower = copy_xhs_path.read_text(encoding="utf-8").lower()
+                    hit_copy_terms = [t for t in XHS_FORBIDDEN_TERMS if t in copy_xhs_lower]
+                    if hit_copy_terms:
+                        errors.append(f"[xhs/copy-xhs.md] Compliance FAIL: forbidden XHS terms found: {hit_copy_terms}")
 
         browser.close()
 

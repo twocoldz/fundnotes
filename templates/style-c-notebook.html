@@ -1206,6 +1206,7 @@
         .replace(/[\u{1F300}-\u{1FAFF}\uFE0E\uFE0F\u200D]/gu, "")
         .replace(/[\u2600-\u2604\u2607-\u26FF]/gu, "")
         .replace(/[\u2700-\u2712\u2714-\u2725\u2727-\u27BF]/gu, "")
+        .replace(/\u2B50/gu, "")
         .replace(/^[ \t]+/, "")
         .replace(/  +/g, " ");
     }
@@ -1241,6 +1242,20 @@
           <path d="M 30 30 A 14 14 0 0 0 33.4 16" fill="none" stroke="#A97A32" stroke-width="5" stroke-linecap="butt"/>
           <circle cx="29.5" cy="9.5" r="2.6" fill="#A97A32"/>
           <text x="20" y="23.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#262B28" font-family="'LXGW WenKai', sans-serif">80</text>
+        </svg>
+      `;
+    }
+
+    function xhsBadgeSvg() {
+      return `
+        <svg class="cta-app-logo" viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg" style="background:#FAF6EC;object-fit:contain;" aria-label="80号慢巴士徽标">
+          <rect x="0" y="0" width="90" height="90" rx="18" fill="#FAF6EC"/>
+          <path d="M 45 19 A 26 26 0 0 0 19 45" fill="none" stroke="#262B28" stroke-width="7.5" stroke-linecap="butt"/>
+          <path d="M 19 45 A 26 26 0 0 0 45 71" fill="none" stroke="#5C7E6D" stroke-width="7.5" stroke-linecap="butt"/>
+          <path d="M 45 71 A 26 26 0 0 0 64.5 62.2" fill="none" stroke="#4A657A" stroke-width="7.5" stroke-linecap="butt"/>
+          <path d="M 64.5 62.2 A 26 26 0 0 0 70.2 37.5" fill="none" stroke="#A97A32" stroke-width="7.5" stroke-linecap="butt"/>
+          <circle cx="62" cy="24.5" r="4.8" fill="#A97A32"/>
+          <text x="45" y="53" text-anchor="middle" font-size="24" font-weight="700" fill="#2C5545" font-family="'LXGW WenKai', sans-serif">80</text>
         </svg>
       `;
     }
@@ -1603,15 +1618,33 @@
     }
 
     function renderCta(slide, meta, assets, platform) {
-      const features = (slide.appFeatures || []).map(f => `
+      const isWechat = platform === "wechat";
+      const pageTitle = isWechat ? slide.title : (slide.xhsTitle || slide.title);
+      const pageSubtitle = isWechat
+        ? slide.subtitle
+        : (slide.xhsSubtitle || "把本期 3 个核心动作收进手账，下次操作前先对照一遍");
+      const featureList = isWechat
+        ? (slide.appFeatures || [])
+        : (slide.xhsChecklist || slide.appFeatures || []);
+      const features = featureList.map(f => `
         <div class="cta-feat-col">
           <div class="cta-feat-title">${renderText(f.title)}</div>
           <div class="cta-feat-desc">${renderText(f.desc)}</div>
         </div>
       `).join("");
 
+      const cardIconHtml = isWechat
+        ? `<img class="cta-app-logo" src="${assets.fundtrack_logo || ""}" alt="八十分记账 Logo" />`
+        : xhsBadgeSvg();
+      const cardTitle = isWechat
+        ? (slide.appTitle || "八十分记账 · 你的理性持仓小本本")
+        : (slide.xhsCardTitle || "80号慢巴士 · 本期行动清单");
+      const cardSubtitle = isWechat
+        ? (slide.appSubtitle || "做 80 分投资者，过满分生活")
+        : (slide.xhsCardSubtitle || "做 80 分投资者，过满分生活｜理性养基 · 不推代码不焦虑");
+
       let ticketInner = "";
-      if (platform === "wechat") {
+      if (isWechat) {
         const wc = slide.wechatTicket || {};
         const bullets = (wc.bullets || []).map(b => `<li>✓ ${renderText(b)}</li>`).join("");
         ticketInner = `
@@ -1633,7 +1666,7 @@
           <img class="ticket-sloth-img" src="${assets.sloth_ticket_guide || ""}" alt="阿慢车长" />
           <div class="ticket-info">
             <div class="ticket-kicker">${renderText(xhs.kicker || "80号慢巴士 · 检票口")}</div>
-            <div class="ticket-headline">${formatRich(xhs.headline || "先点个收藏 下次选基先对照").replace(/\n/g, "<br/>")}</div>
+            <div class="ticket-headline">${formatRich(xhs.headline || "存下这页手账 下次选基先对照").replace(/\n/g, "<br/>")}</div>
             <ul class="ticket-list">${bullets}</ul>
             ${xhs.question ? `<div class="xhs-question-box">${formatRich(xhs.question)}</div>` : ""}
           </div>
@@ -1641,15 +1674,15 @@
       }
 
       return `
-        <h2 class="page-title">${formatRich(slide.title)}</h2>
-        ${slide.subtitle ? `<p class="page-subtitle">${formatRich(slide.subtitle)}</p>` : ""}
+        <h2 class="page-title">${formatRich(pageTitle)}</h2>
+        ${pageSubtitle ? `<p class="page-subtitle">${formatRich(pageSubtitle)}</p>` : ""}
         <div class="cta-bridge-card">
           <div class="corner-tape tl"></div>
           <div class="cta-bridge-head">
-            <img class="cta-app-logo" src="${assets.fundtrack_logo || ""}" alt="八十分记账 Logo" />
+            ${cardIconHtml}
             <div>
-              <div class="cta-bridge-title">${renderText(slide.appTitle || "八十分记账 · 你的理性持仓小本本")}</div>
-              <div class="cta-bridge-sub">${renderText(slide.appSubtitle || "做 80 分投资者，过满分生活")}</div>
+              <div class="cta-bridge-title">${renderText(cardTitle)}</div>
+              <div class="cta-bridge-sub">${renderText(cardSubtitle)}</div>
             </div>
           </div>
           <div class="cta-features-cols">${features}</div>

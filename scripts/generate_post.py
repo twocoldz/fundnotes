@@ -41,6 +41,17 @@ XHS_FORBIDDEN_TERMS = [
     "http://",
     "https://",
     "eightypoints.ai.studio",
+    "小程序",
+    "八十分记账",
+    "fundtrack",
+    "全平台同名",
+    "全平台搜",
+    "搜同名",
+    "小工具",
+    "网页版",
+    "主页入口",
+    "直达入口",
+    "关注不迷路",
 ]
 
 
@@ -266,7 +277,7 @@ def build_generation_prompts(
 
     existing_summary = "\n".join(f"- Vol.{v:02d} ({slug}): {title}" for v, slug, title in existing_posts)
 
-    system_prompt = f"""你是「80号慢巴士（fundnotes）」的主编与视觉排版策划，专门为「八十分记账」网页版工具（https://eightypoints.ai.studio/）创作基金通识科普手账内容，同步发布到微信公众号贴图和小红书图文笔记。
+    system_prompt = f"""你是「80号慢巴士（fundnotes）」的主编与视觉排版策划，负责创作面向普通人的基金通识科普手账内容，同步发布到微信公众号贴图与小红书图文笔记（其中仅微信公众号贴图版配套展示「八十分记账」网页版工具 https://eightypoints.ai.studio/）。
 
 请严格遵守以下规范：
 1. 风格与合规红线：
@@ -279,14 +290,16 @@ def build_generation_prompts(
    - 共 7 页卡片，第 1 页必须是 `cover`，第 7 页必须是 `cta`，中间 5 页合理搭配 `cards` / `grid_notes` / `formula_calc` / `table` / `spectrum`。
    - `mascot` 只能从以下 4 个值中选择：`bus_hero`（封面）、`sloth_pointing`、`sloth_tea_calm`、`sloth_ticket_guide`。
    - 为避免 1080×1440px 溢出，每页文案必须精炼克制：卡片 bullets 每条 ≤ 34 字，`grid_notes` 便签 body ≤ 45 字，`spectrum` 建议 4 项、`table` 建议 4~5 行。
-   - 严禁在 `slides.json`（除 `wechatTicket` 外）和 `copy-xhs.md` 中出现任何小红书违禁词或站外网址：`微信`、`扫码`、`二维码`、`太阳码`、`加微`、`wx`、`vx`、`http://`、`https://`、`eightypoints.ai.studio`。
+   - **小红书防限流双平台隔离红线**：
+     - 非 `cta` 内页、第 7 页 `cta` 的小红书专属字段（`xhsTitle`、`xhsSubtitle`、`xhsCardTitle`、`xhsCardSubtitle`、`xhsChecklist`、`xhsTicket`、`nextEpisode`）以及 `copy-xhs.md` 全文（标题 + 正文 + 标签 + 评论区回复模板）**严禁出现任何产品/工具名（`八十分记账`、`FundTrack`、`小工具`、`网页版`）、跨平台导流词（`全平台同名`、`全平台搜`、`搜同名`、`主页入口`、`直达入口`）、诱导词（`关注不迷路`）及站外链接/二维码词（`微信`、`扫码`、`二维码`、`太阳码`、`加微`、`wx`、`vx`、`http://`、`https://`、`eightypoints.ai.studio`、`小程序`）**。
+     - 第 7 页 `cta` 必须同时提供微信字段（`title`、`subtitle`、`appTitle`、`appSubtitle`、`appFeatures`、`wechatTicket`）和小红书纯干货字段（`xhsTitle`、`xhsSubtitle`、`xhsCardTitle`、`xhsCardSubtitle`、`xhsChecklist`、`xhsTicket`），其中 `xhsChecklist` 为 3 条操作清单（每条含 `title` 与 ≤ 28 字的 `desc`）。
    - 严禁推荐具体基金代码、预测涨跌或承诺收益率。
 
 4. `copy-xhs.md` 必须包含以下 4 个二级标题（方便 showcase 自动拆块纯文本复制）：
    - `## 标题备选（均控制在 20 字以内）`（3 条，第 1 条带 `（推荐）`）
-   - `## 正文文案`
+   - `## 正文文案`（纯个人方法论与手工表格经验分享，绝不提任何工具/软件名）
    - `## 推荐标签（Hashtags）`
-   - `## 评论区高频提问合规回复模板（若读者问工具名称）`（2 条安全回复）
+   - `## 评论区高频提问合规回复模板（防限流纯分享版）`（2 条纯方法论/合集更新回复）
 
 5. `copy-wechat.md` 必须包含以下 2 个二级标题：
    - `## 标题备选（图片消息标题）`（3 条）
@@ -352,15 +365,38 @@ def precheck_slides_and_xhs(slides_data: dict, copy_xhs_md: str) -> list[str]:
         cn = s.get("conductorNote")
         if isinstance(cn, dict) and cn.get("mascot") not in VALID_MASCOTS:
             issues.append(f"第 {idx} 页 conductorNote.mascot 非法: {cn.get('mascot')}")
-        xhs_slice = {k: v for k, v in s.items() if k != "wechatTicket"}
+
+        if s.get("type") == "cta":
+            if not s.get("xhsSubtitle"):
+                issues.append(f"第 {idx} 页 cta 缺少小红书隔离字段 xhsSubtitle")
+            if not s.get("xhsCardTitle"):
+                issues.append(f"第 {idx} 页 cta 缺少小红书隔离字段 xhsCardTitle")
+            if not s.get("xhsChecklist"):
+                issues.append(f"第 {idx} 页 cta 缺少小红书隔离字段 xhsChecklist")
+            title_lower = str(s.get("title", "")).lower()
+            if any(t in title_lower for t in XHS_FORBIDDEN_TERMS) and not s.get("xhsTitle"):
+                issues.append(f"第 {idx} 页 cta.title 含小红书禁词，必须设置 xhsTitle")
+            xhs_slice = {
+                "title": s.get("xhsTitle") or s.get("title", ""),
+                "subtitle": s.get("xhsSubtitle", ""),
+                "xhsCardTitle": s.get("xhsCardTitle", ""),
+                "xhsCardSubtitle": s.get("xhsCardSubtitle", ""),
+                "xhsChecklist": s.get("xhsChecklist", []),
+                "nextEpisode": s.get("nextEpisode", ""),
+                "xhsTicket": s.get("xhsTicket", {}),
+                "disclaimer": s.get("disclaimer", ""),
+            }
+        else:
+            xhs_slice = s
+
         txt = json.dumps(xhs_slice, ensure_ascii=False).lower()
         hits = [t for t in XHS_FORBIDDEN_TERMS if t in txt]
         if hits:
-            issues.append(f"第 {idx} 页包含小红书违禁词: {hits}")
+            issues.append(f"第 {idx} 页包含小红书违禁/限流词: {hits}")
     xhs_lower = copy_xhs_md.lower()
     hits = [t for t in XHS_FORBIDDEN_TERMS if t in xhs_lower]
     if hits:
-        issues.append(f"copy-xhs.md 包含小红书违禁词: {hits}")
+        issues.append(f"copy-xhs.md 包含小红书违禁/限流词: {hits}")
     return issues
 
 
@@ -374,7 +410,9 @@ def repair_slides_with_llm(
 ) -> dict:
     sys_prompt = (
         "你是「80号慢巴士」的卡片排版修复助手。请根据渲染校验报错信息，精简溢出页面的文字字数、"
-        "修正非法字段或移除小红书违禁词与站外网址（微信/扫码/二维码/太阳码/加微/wx/vx/http/https/eightypoints.ai.studio），保持 JSON 结构与其余正常页面不变。"
+        "修正非法字段或移除小红书限流/违禁词（含产品名 八十分记账/FundTrack/小工具/网页版、跨平台导流词 全平台同名/全平台搜/搜同名/主页入口/直达入口、"
+        "关注不迷路 以及 微信/扫码/二维码/太阳码/加微/wx/vx/http:// /https:// /eightypoints.ai.studio/小程序），"
+        "并在 cta 页补齐 xhsTitle/xhsSubtitle/xhsCardTitle/xhsCardSubtitle/xhsChecklist 隔离字段，保持 JSON 结构与其余正常页面不变。"
         "仅返回修复后的完整 slides.json JSON 对象。"
     )
     user_prompt = f"""渲染校验未通过，报错如下：
