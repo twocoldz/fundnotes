@@ -96,4 +96,4 @@ python3 scripts/build_showcase.py
 
 | 期号 | 标题 | 分类角标 | 状态 |
 | :--- | :--- | :--- | :--- |
-| *暂无特别篇* | *在 GitHub Actions 运行 `Mobile Generate Special Post` 即可自动追加到此表* | — | — |
+| [SP.01](posts/sp01-dividend-index-rule-update/notes.md) | 红利指数改规则了！一图看懂 编制调整改了啥 | 热点加更 | **已完成样稿** |
