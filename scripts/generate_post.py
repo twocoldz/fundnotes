@@ -14,11 +14,14 @@ XHS compliance failures) and updates `README.md` & `showcase.html`.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -54,6 +57,8 @@ XHS_FORBIDDEN_TERMS = [
     "关注不迷路",
 ]
 
+TRANSIENT_HTTP_CODES = {408, 429, 500, 502, 503, 504}
+
 
 def get_existing_posts() -> list[tuple[int, str, str]]:
     """Return sorted list of (vol_num, dir_name, title) for existing posts."""
@@ -80,6 +85,31 @@ def get_existing_posts() -> list[tuple[int, str, str]]:
     return sorted(posts, key=lambda x: x[0])
 
 
+def get_existing_special_posts() -> list[tuple[int, str, str]]:
+    """Return sorted list of (sp_num, dir_name, title) for existing special posts (`spXX-*`)."""
+    posts: list[tuple[int, str, str]] = []
+    if not POSTS_DIR.exists():
+        return posts
+    for d in sorted(POSTS_DIR.iterdir()):
+        if not d.is_dir():
+            continue
+        m = re.match(r"^sp(\d+)-(.+)$", d.name, flags=re.IGNORECASE)
+        if not m:
+            continue
+        sp_num = int(m.group(1))
+        title = d.name
+        slides_file = d / "slides.json"
+        if slides_file.exists():
+            try:
+                data = json.loads(slides_file.read_text(encoding="utf-8"))
+                if data.get("slides"):
+                    title = str(data["slides"][0].get("title", d.name)).replace("\n", " ")
+            except Exception:
+                pass
+        posts.append((sp_num, d.name, title))
+    return sorted(posts, key=lambda x: x[0])
+
+
 def extract_json_object(raw_text: str) -> dict:
     """Robustly parse a JSON object from LLM output (handles <think> tags & code fences)."""
     text = raw_text.strip()
@@ -98,6 +128,111 @@ def extract_json_object(raw_text: str) -> dict:
         if start != -1 and end != -1 and end > start:
             return json.loads(text[start : end + 1])
         raise
+
+
+def _read_openai_response(resp, tok_limit: int | None) -> str:
+    """Read either SSE stream (`text/event-stream`) or single JSON body from OpenAI-compatible API."""
+    content_type = (resp.headers.get("Content-Type") or "").lower()
+    raw_lines: list[str] = []
+    content_parts: list[str] = []
+    reasoning_chars = 0
+    finish_reason = ""
+    is_sse = "text/event-stream" in content_type
+    start_ts = time.monotonic()
+    last_log_ts = start_ts
+
+    while True:
+        raw_line = resp.readline()
+        if not raw_line:
+            break
+        line = raw_line.decode("utf-8", errors="replace").strip()
+        if not is_sse and line.startswith("data:"):
+            is_sse = True
+        if not is_sse:
+            raw_lines.append(line)
+            continue
+
+        if not line or line.startswith(":"):
+            now = time.monotonic()
+            if now - last_log_ts >= 15:
+                print(
+                    f"  ... streaming: elapsed={int(now - start_ts)}s, "
+                    f"reasoning_chars={reasoning_chars}, content_chars={sum(len(p) for p in content_parts)}",
+                    flush=True,
+                )
+                last_log_ts = now
+            continue
+
+        if not line.startswith("data:"):
+            continue
+        payload_str = line[5:].strip()
+        if payload_str == "[DONE]":
+            break
+        try:
+            chunk = json.loads(payload_str)
+        except json.JSONDecodeError:
+            continue
+
+        choices = chunk.get("choices") or []
+        if not choices:
+            continue
+        choice = choices[0]
+        if choice.get("finish_reason"):
+            finish_reason = str(choice["finish_reason"])
+        delta = choice.get("delta") or {}
+        if not delta and choice.get("message"):
+            delta = choice.get("message") or {}
+        r_piece = delta.get("reasoning_content") or delta.get("reasoning") or ""
+        if r_piece:
+            reasoning_chars += len(r_piece)
+        c_piece = delta.get("content") or ""
+        if c_piece:
+            content_parts.append(c_piece)
+
+        now = time.monotonic()
+        if now - last_log_ts >= 15:
+            print(
+                f"  ... streaming: elapsed={int(now - start_ts)}s, "
+                f"reasoning_chars={reasoning_chars}, content_chars={sum(len(p) for p in content_parts)}",
+                flush=True,
+            )
+            last_log_ts = now
+
+    if is_sse:
+        content = "".join(content_parts).strip()
+        print(
+            f"  ... stream finished in {int(time.monotonic() - start_ts)}s "
+            f"(reasoning_chars={reasoning_chars}, content_chars={len(content)})",
+            flush=True,
+        )
+        if not content:
+            if finish_reason == "length":
+                raise RuntimeError(
+                    f"模型思考过程耗尽了 max_tokens={tok_limit} 导致正文为空（finish_reason=length）。"
+                    "建议改用非深度思考模型，或在 Secrets 中调大 LLM_MAX_TOKENS。"
+                )
+            raise RuntimeError(
+                f"OpenAI-compatible SSE stream returned empty content "
+                f"(finish_reason={finish_reason or 'none'}, reasoning_chars={reasoning_chars})."
+            )
+        return content
+
+    body_text = "\n".join(raw_lines).strip()
+    body = json.loads(body_text)
+    choices = body.get("choices") or []
+    if not choices:
+        raise RuntimeError(f"OpenAI-compatible API returned no choices: {body}")
+    choice = choices[0]
+    content = (choice.get("message") or {}).get("content") or ""
+    if not content:
+        finish_reason = choice.get("finish_reason", "")
+        if finish_reason == "length":
+            raise RuntimeError(
+                f"模型思考过程耗尽了 max_tokens={tok_limit} 导致正文为空（finish_reason=length）。"
+                "建议改用非深度思考模型，或在 Secrets 中调大 LLM_MAX_TOKENS。"
+            )
+        raise RuntimeError(f"OpenAI-compatible API returned empty content: {body}")
+    return content
 
 
 def call_openai_compatible_json(
@@ -122,14 +257,18 @@ def call_openai_compatible_json(
         "max_tokens": max_tokens,
     }
 
-    # Try with response_format=json_object first; fall back if a provider/model rejects it or max_tokens is too large
+    # Prefer SSE streaming to prevent read timeouts during long reasoning; fall back if rejected
     attempts = [
-        (True, max_tokens),
-        (False, max_tokens),
-        (False, None),
+        (True, True, max_tokens),
+        (True, False, max_tokens),
+        (True, False, None),
+        (False, False, max_tokens),
     ]
-    for use_json_mode, tok_limit in attempts:
+    last_exc: Exception | None = None
+    for use_stream, use_json_mode, tok_limit in attempts:
         payload = dict(base_payload)
+        if use_stream:
+            payload["stream"] = True
         if tok_limit is None:
             payload.pop("max_tokens", None)
         else:
@@ -137,43 +276,55 @@ def call_openai_compatible_json(
         if use_json_mode:
             payload["response_format"] = {"type": "json_object"}
 
-        req = urllib.request.Request(
-            endpoint,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {api_key}",
-            },
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=300) as resp:
-                body = json.loads(resp.read().decode("utf-8"))
-            choices = body.get("choices") or []
-            if not choices:
-                raise RuntimeError(f"OpenAI-compatible API returned no choices: {body}")
-            choice = choices[0]
-            content = (choice.get("message") or {}).get("content") or ""
-            if not content:
-                finish_reason = choice.get("finish_reason", "")
-                if finish_reason == "length":
-                    raise RuntimeError(
-                        f"模型思考过程耗尽了 max_tokens={tok_limit} 导致正文为空（finish_reason=length）。"
-                        "建议改用非深度思考模型，或在 Secrets 中调大 LLM_MAX_TOKENS。"
-                    )
-                raise RuntimeError(f"OpenAI-compatible API returned empty content: {body}")
-            return extract_json_object(content)
-        except urllib.error.HTTPError as e:
-            err_body = e.read().decode("utf-8", errors="replace")
-            lower_err = err_body.lower()
-            if use_json_mode and e.code in (400, 422) and "response_format" in lower_err:
-                print("Provider rejected response_format=json_object, retrying without it...")
-                continue
-            if tok_limit is not None and e.code in (400, 422) and "max_tokens" in lower_err:
-                print(f"Provider rejected max_tokens={tok_limit}, retrying without max_tokens...")
-                continue
-            raise RuntimeError(f"OpenAI-compatible API HTTP {e.code} ({endpoint}): {err_body}") from e
+        req_timeout = 180 if use_stream else 600
+        for retry in range(3):
+            req = urllib.request.Request(
+                endpoint,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {api_key}",
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=req_timeout) as resp:
+                    raw_content = _read_openai_response(resp, tok_limit)
+                return extract_json_object(raw_content)
+            except urllib.error.HTTPError as e:
+                err_body = e.read().decode("utf-8", errors="replace")
+                lower_err = err_body.lower()
+                if use_json_mode and e.code in (400, 422) and "response_format" in lower_err:
+                    print("Provider rejected response_format=json_object, retrying without it...", flush=True)
+                    break
+                if tok_limit is not None and e.code in (400, 422) and "max_tokens" in lower_err:
+                    print(f"Provider rejected max_tokens={tok_limit}, retrying without max_tokens...", flush=True)
+                    break
+                if use_stream and e.code in (400, 422) and "stream" in lower_err:
+                    print("Provider rejected stream=true, falling back to non-streaming mode...", flush=True)
+                    break
+                last_exc = RuntimeError(f"OpenAI-compatible API HTTP {e.code} ({endpoint}): {err_body}")
+                if e.code in TRANSIENT_HTTP_CODES and retry < 2:
+                    print(f"Transient HTTP {e.code} from OpenAI-compatible API, retrying ({retry + 1}/2)...", flush=True)
+                    time.sleep(5)
+                    continue
+                raise last_exc from e
+            except (
+                TimeoutError,
+                socket.timeout,
+                urllib.error.URLError,
+                http.client.IncompleteRead,
+                http.client.RemoteDisconnected,
+            ) as e:
+                last_exc = e
+                if retry < 2:
+                    print(f"OpenAI-compatible transient failure ({type(e).__name__}: {e}), retrying ({retry + 1}/2)...", flush=True)
+                    time.sleep(5)
+                    continue
+                raise RuntimeError(f"OpenAI-compatible API request failed after retries: {e}") from e
 
+    if last_exc:
+        raise last_exc
     raise RuntimeError("Failed to call OpenAI-compatible API.")
 
 
@@ -187,25 +338,43 @@ def call_gemini_json(api_key: str, model: str, system_prompt: str, user_prompt: 
             "responseMimeType": "application/json",
         },
     }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=180) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        err_body = e.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"Gemini API HTTP {e.code}: {err_body}") from e
+    for retry in range(3):
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=300) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            candidates = body.get("candidates") or []
+            if not candidates:
+                raise RuntimeError(f"Gemini API returned no candidates: {body}")
+            parts = candidates[0].get("content", {}).get("parts") or []
+            raw_text = "".join(p.get("text", "") for p in parts).strip()
+            return extract_json_object(raw_text)
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="replace")
+            if e.code in TRANSIENT_HTTP_CODES and retry < 2:
+                print(f"Gemini HTTP {e.code}, retrying ({retry + 1}/2)...", flush=True)
+                time.sleep(5)
+                continue
+            raise RuntimeError(f"Gemini API HTTP {e.code}: {err_body}") from e
+        except (
+            TimeoutError,
+            socket.timeout,
+            urllib.error.URLError,
+            http.client.IncompleteRead,
+            http.client.RemoteDisconnected,
+        ) as e:
+            if retry < 2:
+                print(f"Gemini transient failure ({type(e).__name__}: {e}), retrying ({retry + 1}/2)...", flush=True)
+                time.sleep(5)
+                continue
+            raise RuntimeError(f"Gemini API failed after retries: {e}") from e
 
-    candidates = body.get("candidates") or []
-    if not candidates:
-        raise RuntimeError(f"Gemini API returned no candidates: {body}")
-    parts = candidates[0].get("content", {}).get("parts") or []
-    raw_text = "".join(p.get("text", "") for p in parts).strip()
-    return extract_json_object(raw_text)
+    raise RuntimeError("Failed to call Gemini API.")
 
 
 def resolve_llm_config(cli_provider: str, cli_model: str, cli_base_url: str) -> tuple[str, str, str, str]:
@@ -250,6 +419,23 @@ def resolve_llm_config(cli_provider: str, cli_model: str, cli_base_url: str) -> 
     raise RuntimeError(f"Unsupported provider: {provider}")
 
 
+def resolve_fallback_config(
+    primary_provider: str,
+    cli_provider: str,
+    cli_model: str,
+    cli_base_url: str,
+) -> tuple[str, str, str, str] | None:
+    """When cli_provider=='auto', return the other provider's config if its API key exists."""
+    if cli_provider.lower().strip() != "auto":
+        return None
+    alt_cli = "gemini" if primary_provider == "openai" else "openai"
+    # Do not pass primary provider's explicit cli_model into alternate provider
+    try:
+        return resolve_llm_config(alt_cli, "", cli_base_url if alt_cli == "openai" else "")
+    except RuntimeError:
+        return None
+
+
 def call_llm_json(
     provider: str,
     api_key: str,
@@ -268,14 +454,38 @@ def build_generation_prompts(
     existing_posts: list[tuple[int, str, str]],
     topic: str,
     notes: str,
+    *,
+    is_special: bool = False,
+    badge: str = "热点加更",
+    source_material: str = "",
+    next_main_vol: int | None = None,
+    existing_specials: list[tuple[int, str, str]] | None = None,
 ) -> tuple[str, str]:
     style_guide = (DOCS_DIR / "style-guide.md").read_text(encoding="utf-8")
-    content_plan = (DOCS_DIR / "content-plan.md").read_text(encoding="utf-8")
     sample_slides = (POSTS_DIR / "002-fund-class-a-vs-c" / "slides.json").read_text(encoding="utf-8")
     sample_xhs = (POSTS_DIR / "002-fund-class-a-vs-c" / "copy-xhs.md").read_text(encoding="utf-8")
     sample_wechat = (POSTS_DIR / "002-fund-class-a-vs-c" / "copy-wechat.md").read_text(encoding="utf-8")
 
     existing_summary = "\n".join(f"- Vol.{v:02d} ({slug}): {title}" for v, slug, title in existing_posts)
+    if existing_specials:
+        sp_summary = "\n".join(f"- SP.{n:02d} ({slug}): {title}" for n, slug, title in existing_specials)
+        existing_summary = f"{existing_summary}\n\n已发布特别篇：\n{sp_summary}"
+
+    if is_special:
+        main_next = next_main_vol or ((existing_posts[-1][0] + 1) if existing_posts else 1)
+        plan_section = f"""2. 特别篇（SP）定位与防碰撞约束：
+- 本篇属于 **「80号慢巴士 · 特别篇 SP.{next_vol:02d}（{badge}）」**，用于快速拆解市场规则变化、热点事件或读者点菜。
+- **严禁占用主线期号**：主线 `Vol.01`–`Vol.30` 依然按 `docs/content-plan.md` 顺延，主线下一期为 **Vol.{main_next:02d}**。
+- `slides.json` 字段规范：
+  - `meta.seriesTag` 必须为 `"特别篇 SP.{next_vol:02d} · {badge}"`；
+  - 封面 `eyebrow` 必须包含 `"特别篇 SP.{next_vol:02d}（{badge}）"`（例如 `"🚌 80号慢巴士 · 特别篇 SP.{next_vol:02d}（{badge}）"`）；
+  - 第 7 页 `cta.nextEpisode` 写作 `"🚌 特别加更完毕 · 主线系列下一站：**Vol.{main_next:02d}** 持续按期发车"`（切勿把本篇写成 Vol 期号）；
+  - `copy-xhs.md` 一级标题必须为 `# SP.{next_vol:02d} 小红书图文笔记文案（合规版）`，`copy-wechat.md` 一级标题必须为 `# SP.{next_vol:02d} 微信公众号贴图文案`；
+  - **事实严谨性**：如提供了权威参考事实，优先严格围绕该事实展开；如未提供完整细节，重点讲清机制原理与规则影响维度，切勿自行编造未经核实的生效日期、精确阈值或特定产品费率，涉及最新细则处须客观注明“以指数公司或基金公司最新正式公告为准”。"""
+    else:
+        content_plan = (DOCS_DIR / "content-plan.md").read_text(encoding="utf-8")
+        plan_section = f"""2. 专栏体系与排期参考：
+{content_plan}"""
 
     system_prompt = f"""你是「80号慢巴士（fundnotes）」的主编与视觉排版策划，负责创作面向普通人的基金通识科普手账内容，同步发布到微信公众号贴图与小红书图文笔记（其中仅微信公众号贴图版配套展示「八十分记账」网页版工具 https://eightypoints.ai.studio/）。
 
@@ -283,8 +493,7 @@ def build_generation_prompts(
 1. 风格与合规红线：
 {style_guide}
 
-2. 专栏体系与排期参考：
-{content_plan}
+{plan_section}
 
 3. `slides.json` 必须严格兼容模板 `templates/style-c-notebook.html`：
    - 共 7 页卡片，第 1 页必须是 `cover`，第 7 页必须是 `cta`，中间 5 页合理搭配 `cards` / `grid_notes` / `formula_calc` / `table` / `spectrum`。
@@ -307,9 +516,9 @@ def build_generation_prompts(
 
 请仅返回一个合法的 JSON 对象（不要输出任何额外解释文字），结构必须为：
 {{
-  "slug": "简短英文短横线目录名，如 bond-funds-guide（不含期号前缀）",
+  "slug": "简短英文短横线目录名，如 dividend-index-rule-update（不含期号与 sp 前缀）",
   "title": "本期完整中文标题（用于 README 索引）",
-  "column": "对应专栏名称（如 基金品类地图 / 费用与份额避坑 / 指数与主动基金 / 读懂指标与体检 / 养基实操与复盘）",
+  "column": "对应专栏或角标名称（如 热点加更 / 规则速递 / 基金品类地图 / 费用与份额避坑 / 指数与主动基金）",
   "notes_md": "完整的 notes.md Markdown 字符串",
   "slides_json": {{ ... 完整的 slides.json 对象 ... }},
   "copy_xhs_md": "完整的 copy-xhs.md Markdown 字符串",
@@ -322,14 +531,20 @@ def build_generation_prompts(
         if topic and topic.lower() != "auto"
         else "请从《内容规划》五大专栏中尚未写过的选题里，自动挑选最适合承接上一期的一篇作为本期主题。"
     )
-    extra_notes = f"\n用户补充要求：\n{notes}\n" if notes.strip() else ""
+    extra_notes = f"\n用户补充要求：\n{notes.strip()}\n" if notes.strip() else ""
+    source_block = (
+        f"\n=== 用户提供的权威参考事实/公告要点（以此为首要事实依据）===\n{source_material.strip()}\n"
+        if source_material.strip()
+        else ""
+    )
+    issue_tag = f"特别篇 SP.{next_vol:02d}（{badge}）" if is_special else f"Vol.{next_vol:02d}"
 
-    user_prompt = f"""现在需要创作 **Vol.{next_vol:02d}** 的完整内容包。
+    user_prompt = f"""现在需要创作 **{issue_tag}** 的完整内容包。
 
 已完成的历史期数（请勿重复）：
 {existing_summary}
 
-{topic_instruction}{extra_notes}
+{topic_instruction}{extra_notes}{source_block}
 
 以下是 Vol.02 的标准结构样例，请保持完全一致的字段名、信息密度与温暖克制的「阿慢车长」口吻：
 
@@ -345,10 +560,10 @@ def build_generation_prompts(
     return system_prompt, user_prompt
 
 
-def sanitize_slug(raw_slug: str, next_vol: int) -> str:
+def sanitize_slug(raw_slug: str, next_vol: int, prefix: str = "") -> str:
     s = re.sub(r"[^a-z0-9-]+", "-", raw_slug.lower()).strip("-")
-    s = re.sub(r"^\d+-", "", s)
-    return s or f"post-{next_vol:03d}"
+    s = re.sub(r"^(?:sp0*\d+|\d+)-", "", s)
+    return s or f"{prefix}post-{next_vol:03d}".strip("-")
 
 
 def precheck_slides_and_xhs(slides_data: dict, copy_xhs_md: str) -> list[str]:
@@ -432,23 +647,85 @@ def append_to_readme(vol: int, dir_name: str, title: str, column: str, rendered:
     vol_tag = f"Vol.{vol:02d}"
     if f"posts/{dir_name}/notes.md" in content or f"[{vol_tag}]" in content:
         return
-    status = "已完成样稿" if rendered else "已完成文稿（待渲染）"
+    status = "**已完成样稿**" if rendered else "已完成文稿（待渲染）"
     new_row = f"| [{vol_tag}](posts/{dir_name}/notes.md) | {title} | {column} | {status} |\n"
-    if not content.endswith("\n"):
-        content += "\n"
-    README_PATH.write_text(content + new_row, encoding="utf-8")
+
+    # Prefer inserting right before planned range rows in Section 4 (e.g. | `Vol.09`–`Vol.14` ...)
+    sec5_match = re.search(r"(?m)^##\s+五、", content)
+    sec4_end = sec5_match.start() if sec5_match else len(content)
+    sec4_slice = content[:sec4_end]
+
+    summary_row = re.search(r"(?m)^\| `Vol\.\d+`", sec4_slice)
+    if summary_row:
+        insert_pos = summary_row.start()
+        updated = content[:insert_pos] + new_row + content[insert_pos:]
+    elif sec5_match:
+        hr_match = re.search(r"\n---\s*\n\s*$", sec4_slice)
+        insert_pos = hr_match.start() + 1 if hr_match else sec4_end
+        prefix = content[:insert_pos]
+        if not prefix.endswith("\n"):
+            prefix += "\n"
+        updated = prefix + new_row + content[insert_pos:]
+    else:
+        prefix = content if content.endswith("\n") else (content + "\n")
+        updated = prefix + new_row
+    README_PATH.write_text(updated, encoding="utf-8")
+
+
+def append_special_to_readme(sp_num: int, dir_name: str, title: str, badge: str, rendered: bool) -> None:
+    if not README_PATH.exists():
+        return
+    content = README_PATH.read_text(encoding="utf-8")
+    sp_tag = f"SP.{sp_num:02d}"
+    if f"posts/{dir_name}/notes.md" in content or f"[{sp_tag}]" in content:
+        return
+    status = "**已完成样稿**" if rendered else "已完成文稿（待渲染）"
+    new_row = f"| [{sp_tag}](posts/{dir_name}/notes.md) | {title} | {badge} | {status} |\n"
+
+    sec5_match = re.search(r"(?m)^##\s+五、", content)
+    if not sec5_match:
+        prefix = content if content.endswith("\n") else (content + "\n")
+        extra = (
+            "\n---\n\n## 五、特别篇 / 热点加更索引（`SP` 系列，不占用 `Vol.01–30` 主线排期）\n\n"
+            "| 期号 | 标题 | 分类角标 | 状态 |\n| :--- | :--- | :--- | :--- |\n"
+            + new_row
+        )
+        README_PATH.write_text(prefix + extra, encoding="utf-8")
+        return
+
+    sec5_tail = content[sec5_match.start() :]
+    placeholder_match = re.search(r"(?m)^\|[^\n]*\*暂无特别篇\*[^\n]*\n?", sec5_tail)
+    if placeholder_match:
+        start = sec5_match.start() + placeholder_match.start()
+        end = sec5_match.start() + placeholder_match.end()
+        updated = content[:start] + new_row + content[end:]
+    else:
+        next_sec = re.search(r"(?m)^##\s+", sec5_tail[1:])
+        insert_pos = (sec5_match.start() + 1 + next_sec.start()) if next_sec else len(content)
+        prefix = content[:insert_pos]
+        if not prefix.endswith("\n"):
+            prefix += "\n"
+        updated = prefix + new_row + content[insert_pos:]
+    README_PATH.write_text(updated, encoding="utf-8")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate a new fundnotes post via OpenAI-compatible (Tencent Token Plan) or Gemini API.")
     parser.add_argument("--topic", default="auto", help="Post topic or 'auto' to pick next planned topic")
     parser.add_argument("--notes", default="", help="Optional extra requirements or key points")
+    parser.add_argument("--special", action="store_true", help="Generate an out-of-band special post (`posts/spXX-<slug>/`) without consuming Vol numbers")
+    parser.add_argument("--badge", default="热点加更", help="Category badge for special posts (e.g. 热点加更 / 规则速递 / 读者点菜)")
+    parser.add_argument("--source", default="", help="Authoritative facts / announcement excerpts for special posts")
     parser.add_argument("--provider", default="auto", choices=["auto", "openai", "gemini"], help="LLM provider")
     parser.add_argument("--base-url", default="", help="OpenAI-compatible Base URL (e.g. Tencent Cloud Token Plan URL)")
     parser.add_argument("--model", default="", help="Model ID (overrides LLM_MODEL / GEMINI_MODEL)")
     parser.add_argument("--max-retries", type=int, default=2, help="Max auto-repair retries on render failure")
     parser.add_argument("--skip-render", action="store_true", help="Only write files without running render_post.py")
     args = parser.parse_args()
+
+    if args.special and (not args.topic.strip() or args.topic.strip().lower() == "auto"):
+        print("Error: 特别篇模式 (--special) 必须指定具体选题 --topic，不能为 auto。", file=sys.stderr)
+        return 1
 
     try:
         provider, api_key, base_url, model = resolve_llm_config(args.provider, args.model, args.base_url)
@@ -457,19 +734,54 @@ def main() -> int:
         return 1
 
     existing = get_existing_posts()
-    next_vol = (existing[-1][0] + 1) if existing else 1
-    print(f"Preparing Vol.{next_vol:02d} (provider={provider}, model={model}, topic={args.topic!r})...")
+    existing_specials = get_existing_special_posts()
+    next_main_vol = (existing[-1][0] + 1) if existing else 1
 
-    sys_prompt, user_prompt = build_generation_prompts(next_vol, existing, args.topic, args.notes)
-    result = call_llm_json(provider, api_key, base_url, model, sys_prompt, user_prompt)
+    if args.special:
+        next_num = (existing_specials[-1][0] + 1) if existing_specials else 1
+        issue_label = f"SP.{next_num:02d}"
+        dir_prefix = f"sp{next_num:02d}"
+    else:
+        next_num = next_main_vol
+        issue_label = f"Vol.{next_num:02d}"
+        dir_prefix = f"{next_num:03d}"
 
-    slug = sanitize_slug(str(result.get("slug", "")), next_vol)
-    dir_name = f"{next_vol:03d}-{slug}"
+    print(f"Preparing {issue_label} (provider={provider}, model={model}, topic={args.topic!r}, special={args.special})...", flush=True)
+
+    sys_prompt, user_prompt = build_generation_prompts(
+        next_num,
+        existing,
+        args.topic,
+        args.notes,
+        is_special=args.special,
+        badge=args.badge,
+        source_material=args.source,
+        next_main_vol=next_main_vol,
+        existing_specials=existing_specials,
+    )
+
+    try:
+        result = call_llm_json(provider, api_key, base_url, model, sys_prompt, user_prompt)
+    except Exception as primary_exc:
+        fallback = resolve_fallback_config(provider, args.provider, args.model, args.base_url)
+        if not fallback:
+            raise
+        fb_provider, fb_key, fb_url, fb_model = fallback
+        print(
+            f"Primary provider ({provider}) failed: {primary_exc}\n"
+            f"Auto-falling back to alternate provider ({fb_provider}, model={fb_model})...",
+            flush=True,
+        )
+        provider, api_key, base_url, model = fb_provider, fb_key, fb_url, fb_model
+        result = call_llm_json(provider, api_key, base_url, model, sys_prompt, user_prompt)
+
+    slug = sanitize_slug(str(result.get("slug", "")), next_num, prefix=("sp-" if args.special else ""))
+    dir_name = f"{dir_prefix}-{slug}"
     post_dir = POSTS_DIR / dir_name
     post_dir.mkdir(parents=True, exist_ok=True)
 
     title = str(result.get("title", dir_name)).strip()
-    column = str(result.get("column", "基金通识")).strip()
+    column = str(result.get("column", args.badge if args.special else "基金通识")).strip()
     notes_md = str(result.get("notes_md", "")).strip() + "\n"
     slides_data = result.get("slides_json", {})
     copy_xhs_md = str(result.get("copy_xhs_md", "")).strip() + "\n"
@@ -477,7 +789,7 @@ def main() -> int:
 
     issues = precheck_slides_and_xhs(slides_data, copy_xhs_md)
     if issues:
-        print(f"Pre-check found issues, requesting auto-repair: {issues}")
+        print(f"Pre-check found issues, requesting auto-repair: {issues}", flush=True)
         slides_data = repair_slides_with_llm(provider, api_key, base_url, model, slides_data, "\n".join(issues))
         for bad in XHS_FORBIDDEN_TERMS:
             copy_xhs_md = re.sub(re.escape(bad), "", copy_xhs_md, flags=re.IGNORECASE)
@@ -486,12 +798,12 @@ def main() -> int:
     (post_dir / "slides.json").write_text(json.dumps(slides_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (post_dir / "copy-xhs.md").write_text(copy_xhs_md, encoding="utf-8")
     (post_dir / "copy-wechat.md").write_text(copy_wechat_md, encoding="utf-8")
-    print(f"Written content files -> posts/{dir_name}/")
+    print(f"Written content files -> posts/{dir_name}/", flush=True)
 
     rendered_ok = False
     if not args.skip_render:
         for attempt in range(args.max_retries + 1):
-            print(f"Running render_post.py (attempt {attempt + 1}/{args.max_retries + 1})...")
+            print(f"Running render_post.py (attempt {attempt + 1}/{args.max_retries + 1})...", flush=True)
             proc = subprocess.run(
                 [sys.executable, str(REPO_ROOT / "scripts" / "render_post.py"), str(post_dir), "--platform", "both"],
                 capture_output=True,
@@ -503,7 +815,7 @@ def main() -> int:
                 break
             print(proc.stderr, file=sys.stderr)
             if attempt < args.max_retries:
-                print("Attempting automatic slide repair via LLM...")
+                print("Attempting automatic slide repair via LLM...", flush=True)
                 slides_data = repair_slides_with_llm(
                     provider, api_key, base_url, model, slides_data, proc.stderr or proc.stdout
                 )
@@ -514,16 +826,20 @@ def main() -> int:
             print("Error: Rendering failed after auto-repair retries.", file=sys.stderr)
             return 1
 
-    append_to_readme(next_vol, dir_name, title, column, rendered_ok)
+    if args.special:
+        append_special_to_readme(next_num, dir_name, title, args.badge, rendered_ok)
+    else:
+        append_to_readme(next_num, dir_name, title, column, rendered_ok)
 
     gh_out = os.environ.get("GITHUB_OUTPUT")
     if gh_out:
         with open(gh_out, "a", encoding="utf-8") as f:
-            f.write(f"vol=Vol.{next_vol:02d}\n")
+            f.write(f"vol={issue_label}\n")
             f.write(f"post_dir=posts/{dir_name}\n")
             f.write(f"title={title}\n")
+            f.write(f"kind={'special' if args.special else 'regular'}\n")
 
-    print(f"\nDONE: Vol.{next_vol:02d} ({title}) -> posts/{dir_name}/")
+    print(f"\nDONE: {issue_label} ({title}) -> posts/{dir_name}/", flush=True)
     return 0
 
 

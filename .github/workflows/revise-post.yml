@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "要修改的期数（填 latest 改最新一期，或填期号如 7 / Vol.07 / 目录名）"
+        description: "要修改的期数（填 latest 改最新一期，或填期号如 7 / Vol.07 / SP.01 / 目录名）"
         required: true
         default: "latest"
       instruction:
@@ -44,6 +44,7 @@ concurrency:
 jobs:
   revise:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Verify inputs and selected provider API key
@@ -95,9 +96,11 @@ jobs:
       - name: Revise post, re-render cards, and refresh showcase
         id: rev
         env:
+          PYTHONUNBUFFERED: "1"
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ secrets.LLM_BASE_URL || vars.LLM_BASE_URL }}
           LLM_MODEL: ${{ secrets.LLM_MODEL || vars.LLM_MODEL }}
+          LLM_MAX_TOKENS: ${{ secrets.LLM_MAX_TOKENS || vars.LLM_MAX_TOKENS }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           INPUT_TARGET: ${{ github.event.inputs.target }}
           INPUT_INSTRUCTION: ${{ github.event.inputs.instruction }}

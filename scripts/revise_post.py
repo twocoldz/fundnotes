@@ -26,48 +26,70 @@ from generate_post import (
     XHS_FORBIDDEN_TERMS,
     call_llm_json,
     get_existing_posts,
+    get_existing_special_posts,
     precheck_slides_and_xhs,
     repair_slides_with_llm,
     resolve_llm_config,
 )
 
 
-def resolve_target_post(target: str) -> tuple[int, Path]:
-    """Resolve 'latest', '7', '07', 'Vol.07', or a directory name to (vol_num, Path)."""
-    existing = get_existing_posts()
-    if not existing:
+def _all_post_entries() -> list[tuple[str, str, str]]:
+    """Return list of (vol_label, dir_name, title) covering both regular Vol.XX and special SP.XX."""
+    entries: list[tuple[str, str, str]] = []
+    for vol, dir_name, title in get_existing_posts():
+        entries.append((f"Vol.{vol:02d}", dir_name, title))
+    for sp_num, dir_name, title in get_existing_special_posts():
+        entries.append((f"SP.{sp_num:02d}", dir_name, title))
+    return entries
+
+
+def resolve_target_post(target: str) -> tuple[str, Path]:
+    """Resolve 'latest', '7', 'Vol.07', 'SP.01', 'sp1', or dir name to (vol_label, Path)."""
+    entries = _all_post_entries()
+    if not entries:
         raise RuntimeError("posts/ 目录下没有任何可修改的期数。")
 
     raw = (target or "latest").strip()
     if not raw or raw.lower() == "latest":
-        vol, dir_name, _ = existing[-1]
-        return vol, POSTS_DIR / dir_name
+        def _mtime(entry: tuple[str, str, str]) -> float:
+            sf = POSTS_DIR / entry[1] / "slides.json"
+            return sf.stat().st_mtime if sf.exists() else 0.0
 
-    # Strip optional leading "posts/"
+        label, dir_name, _ = max(entries, key=_mtime)
+        return label, POSTS_DIR / dir_name
+
     cleaned = re.sub(r"^posts/", "", raw).strip("/")
 
-    # Match volume number formats: "7", "07", "007", "Vol.07", "vol 7", "Vol07"
-    m = re.match(r"^(?:vol\.?\s*)?(\d+)$", cleaned, flags=re.IGNORECASE)
-    if m:
-        wanted_vol = int(m.group(1))
-        for vol, dir_name, _ in existing:
-            if vol == wanted_vol:
-                return vol, POSTS_DIR / dir_name
+    # Match special post formats: "sp1", "sp01", "SP.01", "sp 1"
+    m_sp = re.match(r"^sp\.?\s*0*(\d+)$", cleaned, flags=re.IGNORECASE)
+    if m_sp:
+        wanted = f"SP.{int(m_sp.group(1)):02d}"
+        for label, dir_name, _ in entries:
+            if label == wanted:
+                return label, POSTS_DIR / dir_name
+
+    # Match regular volume number formats: "7", "07", "007", "Vol.07", "vol 7", "Vol07"
+    m_vol = re.match(r"^(?:vol\.?\s*)?0*(\d+)$", cleaned, flags=re.IGNORECASE)
+    if m_vol:
+        wanted = f"Vol.{int(m_vol.group(1)):02d}"
+        for label, dir_name, _ in entries:
+            if label == wanted:
+                return label, POSTS_DIR / dir_name
 
     # Exact or substring directory name match
-    for vol, dir_name, _ in existing:
+    for label, dir_name, _ in entries:
         if cleaned == dir_name or cleaned.lower() == dir_name.lower():
-            return vol, POSTS_DIR / dir_name
-    for vol, dir_name, _ in existing:
+            return label, POSTS_DIR / dir_name
+    for label, dir_name, _ in entries:
         if cleaned.lower() in dir_name.lower():
-            return vol, POSTS_DIR / dir_name
+            return label, POSTS_DIR / dir_name
 
-    available = ", ".join(f"Vol.{v:02d} ({d})" for v, d, _ in existing)
+    available = ", ".join(f"{label} ({d})" for label, d, _ in entries)
     raise RuntimeError(f"未找到目标期数 {target!r}。当前可用期数：{available}")
 
 
 def build_revision_prompts(
-    vol: int,
+    vol_label: str,
     post_dir: Path,
     scope: str,
     instruction: str,
@@ -123,7 +145,7 @@ def build_revision_prompts(
 """
 
     sections = [
-        f"当前待修改期数：**Vol.{vol:02d}**（目录：`posts/{post_dir.name}`）",
+        f"当前待修改期数：**{vol_label}**（目录：`posts/{post_dir.name}`）",
         f"用户的修改要求：\n{instruction.strip()}",
         f"=== 当前 slides.json ===\n{slides_text}",
     ]
@@ -137,13 +159,12 @@ def build_revision_prompts(
     return system_prompt, user_prompt
 
 
-def update_readme_title(vol: int, dir_name: str, new_title: str) -> None:
+def update_readme_title(vol_label: str, dir_name: str, new_title: str) -> None:
     if not README_PATH.exists() or not new_title:
         return
     content = README_PATH.read_text(encoding="utf-8")
-    vol_tag = f"Vol.{vol:02d}"
     pattern = re.compile(
-        rf"^(\|\s*\[{re.escape(vol_tag)}\]\(posts/{re.escape(dir_name)}/notes\.md\)\s*\|\s*)([^|]+?)(\s*\|.*)$",
+        rf"^(\|\s*\[{re.escape(vol_label)}\]\(posts/{re.escape(dir_name)}/notes\.md\)\s*\|\s*)([^|]+?)(\s*\|.*)$",
         flags=re.MULTILINE,
     )
     updated, count = pattern.subn(rf"\g<1>{new_title}\g<3>", content, count=1)
@@ -153,7 +174,7 @@ def update_readme_title(vol: int, dir_name: str, new_title: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Revise an existing fundnotes post via LLM and re-render.")
-    parser.add_argument("--target", default="latest", help="Target post ('latest', volume number like '7', or dir name)")
+    parser.add_argument("--target", default="latest", help="Target post ('latest', '7', 'Vol.07', 'SP.01', or dir name)")
     parser.add_argument("--instruction", required=True, help="Revision instructions describing what to change")
     parser.add_argument("--scope", default="all", choices=["all", "slides", "copy"], help="Revision scope")
     parser.add_argument("--provider", default="auto", choices=["auto", "openai", "gemini"], help="LLM provider")
@@ -169,13 +190,13 @@ def main() -> int:
 
     try:
         provider, api_key, base_url, model = resolve_llm_config(args.provider, args.model, args.base_url)
-        vol, post_dir = resolve_target_post(args.target)
+        vol_label, post_dir = resolve_target_post(args.target)
     except RuntimeError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 
-    print(f"Revising Vol.{vol:02d} ({post_dir.name}, scope={args.scope}, provider={provider}, model={model})...")
-    sys_prompt, user_prompt = build_revision_prompts(vol, post_dir, args.scope, args.instruction)
+    print(f"Revising {vol_label} ({post_dir.name}, scope={args.scope}, provider={provider}, model={model})...", flush=True)
+    sys_prompt, user_prompt = build_revision_prompts(vol_label, post_dir, args.scope, args.instruction)
     result = call_llm_json(provider, api_key, base_url, model, sys_prompt, user_prompt)
 
     current_slides = json.loads((post_dir / "slides.json").read_text(encoding="utf-8"))
@@ -193,7 +214,7 @@ def main() -> int:
     # Compliance & structure precheck
     issues = precheck_slides_and_xhs(slides_data, copy_xhs_md)
     if issues:
-        print(f"Pre-check found issues, requesting auto-repair: {issues}")
+        print(f"Pre-check found issues, requesting auto-repair: {issues}", flush=True)
         if args.scope in ("all", "slides"):
             slides_data = repair_slides_with_llm(provider, api_key, base_url, model, slides_data, "\n".join(issues))
         if args.scope in ("all", "copy"):
@@ -211,14 +232,14 @@ def main() -> int:
         if copy_wechat_md.strip():
             (post_dir / "copy-wechat.md").write_text(copy_wechat_md, encoding="utf-8")
 
-    print(f"Updated files in posts/{post_dir.name}/ (scope={args.scope})")
+    print(f"Updated files in posts/{post_dir.name}/ (scope={args.scope})", flush=True)
 
     # Re-render cards or refresh showcase
     if not args.skip_render:
         if args.scope in ("all", "slides"):
             rendered_ok = False
             for attempt in range(args.max_retries + 1):
-                print(f"Running render_post.py (attempt {attempt + 1}/{args.max_retries + 1})...")
+                print(f"Running render_post.py (attempt {attempt + 1}/{args.max_retries + 1})...", flush=True)
                 proc = subprocess.run(
                     [sys.executable, str(REPO_ROOT / "scripts" / "render_post.py"), str(post_dir), "--platform", "both"],
                     capture_output=True,
@@ -230,7 +251,7 @@ def main() -> int:
                     break
                 print(proc.stderr, file=sys.stderr)
                 if attempt < args.max_retries:
-                    print("Attempting automatic slide repair via LLM...")
+                    print("Attempting automatic slide repair via LLM...", flush=True)
                     slides_data = repair_slides_with_llm(
                         provider, api_key, base_url, model, slides_data, proc.stderr or proc.stdout
                     )
@@ -241,7 +262,7 @@ def main() -> int:
                 print("Error: Rendering failed after auto-repair retries.", file=sys.stderr)
                 return 1
         else:
-            print("Copy-only revision: refreshing showcase.html without re-rendering PNGs...")
+            print("Copy-only revision: refreshing showcase.html without re-rendering PNGs...", flush=True)
             proc = subprocess.run(
                 [sys.executable, str(REPO_ROOT / "scripts" / "build_showcase.py")],
                 capture_output=True,
@@ -256,17 +277,17 @@ def main() -> int:
     if not new_title and slides_data.get("slides"):
         new_title = str(slides_data["slides"][0].get("title", post_dir.name)).replace("\n", " ").strip()
     if args.scope in ("all", "slides") and new_title:
-        update_readme_title(vol, post_dir.name, new_title)
+        update_readme_title(vol_label, post_dir.name, new_title)
 
     gh_out = os.environ.get("GITHUB_OUTPUT")
     if gh_out:
         with open(gh_out, "a", encoding="utf-8") as f:
-            f.write(f"vol=Vol.{vol:02d}\n")
+            f.write(f"vol={vol_label}\n")
             f.write(f"post_dir=posts/{post_dir.name}\n")
             f.write(f"title={new_title}\n")
             f.write(f"scope={args.scope}\n")
 
-    print(f"\nDONE: Revised Vol.{vol:02d} ({new_title}) -> posts/{post_dir.name}/")
+    print(f"\nDONE: Revised {vol_label} ({new_title}) -> posts/{post_dir.name}/", flush=True)
     return 0
 
 

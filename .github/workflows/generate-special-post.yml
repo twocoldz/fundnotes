@@ -1,0 +1,150 @@
+name: Mobile Generate Special Post (特别篇)
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "特别篇选题（必填，例如：近期中证红利指数编制规则修改解读）"
+        required: true
+        type: string
+      badge:
+        description: "分类角标"
+        type: choice
+        required: true
+        default: "热点加更"
+        options:
+          - 热点加更
+          - 规则速递
+          - 读者点菜
+          - 特别番外
+      source_material:
+        description: "参考事实/公告要点/数据摘录（强烈建议填写，防止近期新规细节偏差）"
+        required: false
+        default: ""
+        type: string
+      notes:
+        description: "补充角度或重点要求（选填）"
+        required: false
+        default: ""
+        type: string
+      provider:
+        description: "大模型通道（auto=主备自动回退 / tencent=腾讯云Token Plan / gemini=Gemini API）"
+        type: choice
+        required: true
+        default: "auto"
+        options:
+          - auto
+          - tencent
+          - gemini
+      model:
+        description: "覆盖模型 ID（留空则使用默认模型，如腾讯云 LLM_MODEL 或 gemini-2.5-flash）"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-fundnotes-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate-special:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Verify inputs and selected provider API key
+        env:
+          INPUT_TOPIC: ${{ github.event.inputs.topic }}
+          INPUT_PROVIDER: ${{ github.event.inputs.provider }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          TOPIC_TRIM="${INPUT_TOPIC// /}"
+          if [ -z "$TOPIC_TRIM" ] || [ "${INPUT_TOPIC,,}" = "auto" ]; then
+            echo "::error::特别篇选题（topic）不能为空，且不能填 auto。"
+            exit 1
+          fi
+          PROVIDER="${INPUT_PROVIDER:-auto}"
+          if [ "$PROVIDER" = "tencent" ] && [ -z "$LLM_API_KEY" ]; then
+            echo "::error::已选择腾讯云通道，但未配置 LLM_API_KEY Secret。"
+            exit 1
+          elif [ "$PROVIDER" = "gemini" ] && [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::已选择 Gemini 通道，但未配置 GEMINI_API_KEY Secret。"
+            exit 1
+          elif [ "$PROVIDER" = "auto" ] && [ -z "$LLM_API_KEY" ] && [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::未配置 LLM_API_KEY 或 GEMINI_API_KEY。请前往仓库 Settings -> Secrets and variables -> Actions 添加。"
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install fallback CJK fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji
+
+      - name: Install Playwright & Chromium
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install playwright
+          playwright install chromium --with-deps
+
+      - name: Generate special post, render cards, and refresh showcase
+        id: gen
+        env:
+          PYTHONUNBUFFERED: "1"
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL || vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL || vars.LLM_MODEL }}
+          LLM_MAX_TOKENS: ${{ secrets.LLM_MAX_TOKENS || vars.LLM_MAX_TOKENS }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          INPUT_TOPIC: ${{ github.event.inputs.topic }}
+          INPUT_BADGE: ${{ github.event.inputs.badge }}
+          INPUT_SOURCE: ${{ github.event.inputs.source_material }}
+          INPUT_NOTES: ${{ github.event.inputs.notes }}
+          INPUT_PROVIDER: ${{ github.event.inputs.provider }}
+          INPUT_MODEL: ${{ github.event.inputs.model }}
+        run: |
+          set -euo pipefail
+          case "${INPUT_PROVIDER:-auto}" in
+            tencent) CLI_PROVIDER="openai" ;;
+            gemini)  CLI_PROVIDER="gemini" ;;
+            *)       CLI_PROVIDER="auto" ;;
+          esac
+
+          EXTRA_ARGS=(
+            --special
+            --topic "$INPUT_TOPIC"
+            --badge "${INPUT_BADGE:-热点加更}"
+            --source "${INPUT_SOURCE:-}"
+            --notes "${INPUT_NOTES:-}"
+            --provider "$CLI_PROVIDER"
+          )
+          if [ -n "${INPUT_MODEL:-}" ]; then
+            EXTRA_ARGS+=(--model "$INPUT_MODEL")
+          fi
+
+          python3 scripts/generate_post.py "${EXTRA_ARGS[@]}"
+
+      - name: Commit and push generated special post
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add posts/ showcase.html README.md
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "feat(special): auto-generate ${{ steps.gen.outputs.vol }} ${{ steps.gen.outputs.title }} [skip ci]"
+            git push origin HEAD:main
+          fi

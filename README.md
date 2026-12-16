@@ -21,7 +21,7 @@
 fundnotes/
 ├── README.md                              # 项目概览、Vol.01–30 总索引与出图说明
 ├── .gitignore                             # 忽略临时与构建缓存文件
-├── .github/workflows/                     # 自动渲染、画廊刷新及移动端生成/修订工作流
+├── .github/workflows/                     # 自动渲染、画廊刷新及移动端主线/特别篇生成与修订工作流
 ├── showcase.html                          # 全期交互式双平台手账图库与文案一键复制画廊
 ├── assets/
 │   ├── brand/                             # 「八十分记账」Logo 与网页版二维码（webapp-qrcode.png）
@@ -87,3 +87,13 @@ python3 scripts/build_showcase.py
 | `Vol.15`–`Vol.20` | 回撤与夏普 / 基金规模甜点区 / 3 分钟读季报 / PE·PB 估值 / 识破伪分散 / 半年体检 | 看懂指标与持仓体检 | 规划中 |
 | `Vol.21`–`Vol.25` | 四笔钱实操 / 股债低相关性 / 黄金定位 / 养老金 Y 类与 FOF / 跨平台对账模板 | 组合配置与四笔钱 | 规划中 |
 | `Vol.26`–`Vol.30` | 微笑曲线与钝化 / 止盈与再平衡 / 亏 20% 体检法 / 正负 Gamma 行为税 / 年度复盘总索引 | 穿越牛熊与正 Gamma | 规划中 |
+
+---
+
+## 五、特别篇 / 热点加更索引（`SP` 系列，不占用 `Vol.01–30` 主线排期）
+
+> 通过独立工作流 `Mobile Generate Special Post (特别篇)` 生成到 `posts/spXX-<slug>/`，专门响应近期市场规则调整、突发热点或读者点菜，完全不打乱主线 30 期编号。
+
+| 期号 | 标题 | 分类角标 | 状态 |
+| :--- | :--- | :--- | :--- |
+| *暂无特别篇* | *在 GitHub Actions 运行 `Mobile Generate Special Post` 即可自动追加到此表* | — | — |

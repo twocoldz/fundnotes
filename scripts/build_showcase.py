@@ -159,8 +159,21 @@ def collect_posts() -> list[dict]:
         meta = data.get("meta", {})
         slides = data.get("slides", [])
         slug = post_dir.name
-        vol_match = re.match(r"^(\d+)", slug)
-        vol_label = f"Vol.{vol_match.group(1)[-2:]}" if vol_match else slug
+        vol_match = re.match(r"^(\d+)-", slug)
+        sp_match = re.match(r"^sp(\d+)-", slug, flags=re.IGNORECASE)
+        is_special = False
+        if vol_match:
+            vol_num = int(vol_match.group(1))
+            vol_label = f"Vol.{vol_num:02d}"
+            sort_key = (0, vol_num, slug)
+        elif sp_match:
+            is_special = True
+            sp_num = int(sp_match.group(1))
+            vol_label = f"SP.{sp_num:02d}"
+            sort_key = (1, sp_num, slug)
+        else:
+            vol_label = slug
+            sort_key = (2, 0, slug)
 
         cover_title = clean_rich_text(slides[0].get("title", slug)) if slides else slug
         series_tag = meta.get("seriesTag", vol_label)
@@ -203,18 +216,24 @@ def collect_posts() -> list[dict]:
             {
                 "slug": slug,
                 "volLabel": vol_label,
+                "isSpecial": is_special,
                 "seriesTag": series_tag,
                 "title": cover_title,
                 "totalSlides": len(slides),
                 "wechatCount": wechat_count,
                 "xhsCount": xhs_count,
                 "rendered": wechat_count > 0 or xhs_count > 0,
+                "updatedAt": int(slides_file.stat().st_mtime),
                 "slides": slide_entries,
                 "copyXhs": copy_xhs_parsed,
                 "copyWechat": copy_wechat_parsed,
+                "_sortKey": sort_key,
             }
         )
 
+    items.sort(key=lambda x: x["_sortKey"])
+    for item in items:
+        item.pop("_sortKey", None)
     return items
 
 
@@ -303,6 +322,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       background: var(--green-deep);
       color: #FFFFFF;
       border-color: var(--green);
+    }
+    .issue-tab.special {
+      border-color: rgba(200, 160, 88, 0.45);
+      color: #E5C88B;
+    }
+    .issue-tab.special.active {
+      background: #6B4D18;
+      color: #FFFFFF;
+      border-color: var(--amber);
     }
     .status-dot {
       width: 7px;
@@ -700,8 +728,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <script>
     const POSTS = __POSTS_JSON__;
 
+    function pickDefaultPostIdx() {
+      let bestIdx = 0;
+      let bestTs = -1;
+      POSTS.forEach((p, idx) => {
+        if (!p.rendered) return;
+        const ts = Number(p.updatedAt || 0);
+        if (ts >= bestTs) {
+          bestTs = ts;
+          bestIdx = idx;
+        }
+      });
+      return bestIdx;
+    }
+
     const state = {
-      postIdx: Math.max(0, POSTS.findLastIndex ? POSTS.findLastIndex(p => p.rendered) : 0),
+      postIdx: pickDefaultPostIdx(),
       platform: "xhs",
       view: "carousel",
       slideIdx: 0,
@@ -739,12 +781,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     function renderTabs() {
       const el = document.getElementById("issueTabs");
-      el.innerHTML = POSTS.map((p, idx) => `
-        <button class="issue-tab ${idx === state.postIdx ? "active" : ""}" data-idx="${idx}">
+      el.innerHTML = POSTS.map((p, idx) => {
+        const label = p.isSpecial ? `${p.volLabel} 特别篇` : `${p.volLabel} Showcase`;
+        return `
+        <button class="issue-tab ${p.isSpecial ? "special" : ""} ${idx === state.postIdx ? "active" : ""}" data-idx="${idx}">
           <span class="status-dot ${p.rendered ? "" : "pending"}"></span>
-          <span>${escapeHtml(p.volLabel)} Showcase</span>
+          <span>${escapeHtml(label)}</span>
         </button>
-      `).join("");
+      `;
+      }).join("");
       el.querySelectorAll("button").forEach(btn => {
         btn.onclick = () => {
           state.postIdx = Number(btn.dataset.idx);
