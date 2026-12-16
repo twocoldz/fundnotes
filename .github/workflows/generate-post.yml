@@ -21,7 +21,7 @@ on:
         required: false
         default: ""
       model:
-        description: "覆盖模型 ID（留空则使用默认模型，如腾讯云 LLM_MODEL 或 gemini-2.5-flash）"
+        description: "覆盖模型 ID（留空则使用默认模型，如腾讯云 LLM_MODEL 或 gemini-4-neon）"
         required: false
         default: ""
 
@@ -90,6 +90,7 @@ jobs:
           LLM_MODEL: ${{ secrets.LLM_MODEL || vars.LLM_MODEL }}
           LLM_MAX_TOKENS: ${{ secrets.LLM_MAX_TOKENS || vars.LLM_MAX_TOKENS }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL || vars.GEMINI_MODEL }}
           EVENT_NAME: ${{ github.event_name }}
           INPUT_PROVIDER: ${{ github.event.inputs.provider }}
           INPUT_TOPIC: ${{ github.event.inputs.topic }}

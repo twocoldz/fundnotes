@@ -246,7 +246,8 @@ def call_openai_compatible_json(
     if not endpoint.endswith("/chat/completions"):
         endpoint = f"{endpoint}/chat/completions"
 
-    max_tokens = int(os.environ.get("LLM_MAX_TOKENS", "32768"))
+    raw_max_tokens = (os.environ.get("LLM_MAX_TOKENS") or "").strip()
+    max_tokens = int(raw_max_tokens) if raw_max_tokens else 32768
     base_payload = {
         "model": model,
         "messages": [
@@ -413,7 +414,7 @@ def resolve_llm_config(cli_provider: str, cli_model: str, cli_base_url: str) -> 
     if provider == "gemini":
         if not gemini_key:
             raise RuntimeError("未配置 GEMINI_API_KEY。")
-        model = (cli_model or os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash").strip()
+        model = (cli_model or os.environ.get("GEMINI_MODEL") or "gemini-4-neon").strip()
         return ("gemini", gemini_key, "", model)
 
     raise RuntimeError(f"Unsupported provider: {provider}")
