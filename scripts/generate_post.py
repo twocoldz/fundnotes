@@ -484,15 +484,21 @@ def build_generation_prompts(
 
     if is_special:
         main_next = next_main_vol or ((existing_posts[-1][0] + 1) if existing_posts else 1)
+        weekend_rule = (
+            "\n  - **周末闲聊风格要求**：整体采用轻松、有共鸣的「周末茶话会」口吻，突出正反两派观点碰撞，"
+            "多用阿慢车长喝茶淡定视角（`sloth_tea_calm`），结尾抛出清晰的评论区站队/投票问题，但仍严守事实严谨、不荐基、不限流及双平台 20/1000 字数红线。"
+            if badge == "周末闲聊"
+            else ""
+        )
         plan_section = f"""2. 特别篇（SP）定位与防碰撞约束：
-- 本篇属于 **「80号慢巴士 · 特别篇 SP.{next_vol:02d}（{badge}）」**，用于快速拆解市场规则变化、热点事件或读者点菜。
+- 本篇属于 **「80号慢巴士 · 特别篇 SP.{next_vol:02d}（{badge}）」**，用于快速拆解市场规则变化、热点事件、周末闲聊或读者点菜。
 - **严禁占用主线期号**：主线 `Vol.01`–`Vol.30` 依然按 `docs/content-plan.md` 顺延，主线下一期为 **Vol.{main_next:02d}**。
 - `slides.json` 字段规范：
   - `meta.seriesTag` 必须为 `"特别篇 SP.{next_vol:02d} · {badge}"`；
   - 封面 `eyebrow` 必须包含 `"特别篇 SP.{next_vol:02d}（{badge}）"`（例如 `"🚌 80号慢巴士 · 特别篇 SP.{next_vol:02d}（{badge}）"`）；
   - 第 7 页 `cta.nextEpisode` 写作 `"🚌 特别加更完毕 · 主线系列下一站：**Vol.{main_next:02d}** 持续按期发车"`（切勿把本篇写成 Vol 期号）；
   - `copy-xhs.md` 一级标题必须为 `# SP.{next_vol:02d} 小红书图文笔记文案（合规版）`，`copy-wechat.md` 一级标题必须为 `# SP.{next_vol:02d} 微信公众号贴图文案`；
-  - **事实严谨性**：如提供了权威参考事实，优先严格围绕该事实展开；如未提供完整细节，重点讲清机制原理与规则影响维度，切勿自行编造未经核实的生效日期、精确阈值或特定产品费率，涉及最新细则处须客观注明“以指数公司或基金公司最新正式公告为准”。"""
+  - **事实严谨性**：如提供了权威参考事实，优先严格围绕该事实展开；如未提供完整细节，重点讲清机制原理与规则影响维度，切勿自行编造未经核实的生效日期、精确阈值或特定产品费率，涉及最新细则处须客观注明“以指数公司或基金公司最新正式公告为准”。{weekend_rule}"""
     else:
         content_plan = (DOCS_DIR / "content-plan.md").read_text(encoding="utf-8")
         plan_section = f"""2. 专栏体系与排期参考：
@@ -529,7 +535,7 @@ def build_generation_prompts(
 {{
   "slug": "简短英文短横线目录名，如 dividend-index-rule-update（不含期号与 sp 前缀）",
   "title": "本期完整中文标题（用于 README 索引）",
-  "column": "对应专栏或角标名称（如 热点加更 / 规则速递 / 基金品类地图 / 费用与份额避坑 / 指数与主动基金）",
+  "column": "对应专栏或角标名称（如 热点加更 / 周末闲聊 / 规则速递 / 基金品类地图 / 费用与份额避坑 / 指数与主动基金）",
   "notes_md": "完整的 notes.md Markdown 字符串",
   "slides_json": {{ ... 完整的 slides.json 对象 ... }},
   "copy_xhs_md": "完整的 copy-xhs.md Markdown 字符串",
@@ -779,7 +785,7 @@ def main() -> int:
     parser.add_argument("--topic", default="auto", help="Post topic or 'auto' to pick next planned topic")
     parser.add_argument("--notes", default="", help="Optional extra requirements or key points")
     parser.add_argument("--special", action="store_true", help="Generate an out-of-band special post (`posts/spXX-<slug>/`) without consuming Vol numbers")
-    parser.add_argument("--badge", default="热点加更", help="Category badge for special posts (e.g. 热点加更 / 规则速递 / 读者点菜)")
+    parser.add_argument("--badge", default="热点加更", help="Category badge for special posts (e.g. 热点加更 / 周末闲聊 / 规则速递 / 读者点菜)")
     parser.add_argument("--source", default="", help="Authoritative facts / announcement excerpts for special posts")
     parser.add_argument("--provider", default="auto", choices=["auto", "openai", "gemini"], help="LLM provider")
     parser.add_argument("--base-url", default="", help="OpenAI-compatible Base URL (e.g. Tencent Cloud Token Plan URL)")

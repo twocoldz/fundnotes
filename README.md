@@ -92,8 +92,9 @@ python3 scripts/build_showcase.py
 
 ## 五、特别篇 / 热点加更索引（`SP` 系列，不占用 `Vol.01–30` 主线排期）
 
-> 通过独立工作流 `Mobile Generate Special Post (特别篇)` 生成到 `posts/spXX-<slug>/`，专门响应近期市场规则调整、突发热点或读者点菜，完全不打乱主线 30 期编号。
+> 通过独立工作流 `Mobile Generate Special Post (特别篇)` 生成到 `posts/spXX-<slug>/`，专门响应近期市场规则调整、突发热点、周末闲聊或读者点菜，完全不打乱主线 30 期编号。
 
 | 期号 | 标题 | 分类角标 | 状态 |
 | :--- | :--- | :--- | :--- |
 | [SP.01](posts/sp01-dividend-index-rule-update/notes.md) | 上证红利改规则了！一图看懂 2026.12.14 编制修订改了啥 | 热点加更 | **已完成样稿** |
+| [SP.02](posts/sp02-personal-pension-year-end/notes.md) | 最后两周！1.2 万个人养老金，今年到底交不交？ | 周末闲聊 | **已完成样稿** |
