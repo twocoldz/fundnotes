@@ -17,6 +17,13 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 POSTS_DIR = REPO_ROOT / "posts"
 OUTPUT_HTML = REPO_ROOT / "showcase.html"
+COPY_TITLE_MAX_LEN = 20
+COPY_BODY_MAX_LEN = 1000
+
+
+def copy_char_len(text: str) -> int:
+    """Return UTF-16 code-unit length (matches JS str.length / XHS & WeChat editors)."""
+    return len(text.encode("utf-16-le")) // 2
 
 
 def file_version_hash(path: Path) -> str:
@@ -141,6 +148,42 @@ def parse_copy_markdown(md_text: str) -> dict:
                 result["extras"].append({"label": heading, "text": plain})
 
     return result
+
+
+def combine_copy_body_and_tags(parsed: dict) -> str:
+    """Return exact plain text copied to platform body (body + blank line + tags if present)."""
+    body = parsed.get("body", "")
+    tags = parsed.get("tags", "")
+    return f"{body}\n\n{tags}" if tags else body
+
+
+def validate_copy_markdown(md_text: str, label: str) -> list[str]:
+    """Validate parsed plain-text copy against platform limits (title <= 20, body+tags <= 1000)."""
+    issues: list[str] = []
+    parsed = parse_copy_markdown(md_text)
+    titles = parsed.get("titles") or []
+    if not titles:
+        issues.append(f"[{label}] 缺少有效的「标题备选」条目")
+    for idx, item in enumerate(titles, 1):
+        title_text = item["text"]
+        t_len = copy_char_len(title_text)
+        if t_len > COPY_TITLE_MAX_LEN:
+            issues.append(
+                f"[{label}] 标题 {idx} 超出 {COPY_TITLE_MAX_LEN} 字上限（当前 {t_len} 字）：{title_text!r}"
+            )
+    body = parsed.get("body", "")
+    if not body:
+        issues.append(f"[{label}] 缺少有效的正文内容")
+    combined = combine_copy_body_and_tags(parsed)
+    c_len = copy_char_len(combined)
+    if c_len > COPY_BODY_MAX_LEN:
+        tags_len = copy_char_len(parsed.get("tags", ""))
+        body_len = copy_char_len(body)
+        extra = f"（正文 {body_len} + 换行 2 + 标签 {tags_len}）" if tags_len else ""
+        issues.append(
+            f"[{label}] 正文（含标签）超出 {COPY_BODY_MAX_LEN} 字上限（当前 {c_len} 字{extra}）"
+        )
+    return issues
 
 
 def collect_posts() -> list[dict]:
@@ -632,6 +675,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       color: var(--amber);
       vertical-align: middle;
     }
+    .char-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(92, 126, 109, 0.22);
+      color: #A7F3D0;
+      vertical-align: middle;
+      font-variant-numeric: tabular-nums;
+    }
+    .char-badge.over {
+      background: rgba(176, 78, 62, 0.28);
+      color: #FCA5A5;
+    }
 
     .plain-text-box {
       font-size: 13.5px;
@@ -905,9 +964,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         data.titles.forEach(item => {
           const row = document.createElement("div");
           row.className = "title-item";
+          const tLen = item.text.length;
           const badgeHtml = item.badge ? `<span class="rec-badge">${escapeHtml(item.badge)}</span>` : "";
+          const lenBadgeHtml = `<span class="char-badge ${tLen > 20 ? "over" : ""}">${tLen}/20字</span>`;
           row.innerHTML = `
-            <div class="title-text-wrap">${escapeHtml(item.text)}${badgeHtml}</div>
+            <div class="title-text-wrap">${escapeHtml(item.text)}${lenBadgeHtml}${badgeHtml}</div>
             <button class="copy-btn">复制</button>
           `;
           row.querySelector("button").onclick = (e) => copyToClipboard(item.text, e.target);
@@ -921,9 +982,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const card = document.createElement("div");
         card.className = "copy-card";
         const hasTags = Boolean(data.tags);
+        const combinedText = hasTags ? `${data.body}\n\n${data.tags}` : data.body;
+        const totalLen = combinedText.length;
+        const bodyLenBadge = `<span class="char-badge ${totalLen > 1000 ? "over" : ""}">${hasTags ? "含标签 " : ""}${totalLen}/1000字</span>`;
         card.innerHTML = `
           <div class="copy-card-head">
-            <div class="copy-card-title">📝 正文内容</div>
+            <div class="copy-card-title">📝 正文内容${bodyLenBadge}</div>
             <div class="copy-card-actions">
               <button class="copy-btn" id="copyBodyBtn">复制正文</button>
               ${hasTags ? '<button class="copy-btn secondary" id="copyBodyTagsBtn">正文+标签</button>' : ""}
@@ -934,7 +998,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         card.querySelector("#copyBodyBtn").onclick = (e) => copyToClipboard(data.body, e.target);
         if (hasTags) {
           card.querySelector("#copyBodyTagsBtn").onclick = (e) =>
-            copyToClipboard(`${data.body}\n\n${data.tags}`, e.target);
+            copyToClipboard(combinedText, e.target);
         }
         container.appendChild(card);
       }

@@ -18,6 +18,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
+from build_showcase import COPY_BODY_MAX_LEN, COPY_TITLE_MAX_LEN
 from generate_post import (
     DOCS_DIR,
     POSTS_DIR,
@@ -27,7 +32,9 @@ from generate_post import (
     call_llm_json,
     get_existing_posts,
     get_existing_special_posts,
+    precheck_copy,
     precheck_slides_and_xhs,
+    repair_copy_with_llm,
     repair_slides_with_llm,
     resolve_llm_config,
 )
@@ -138,7 +145,8 @@ def build_revision_prompts(
    - **小红书防限流双平台隔离红线**：非 `cta` 内页、`cta` 页的小红书专属字段（`xhsTitle`、`xhsSubtitle`、`xhsCardTitle`、`xhsCardSubtitle`、`xhsChecklist`、`xhsTicket`、`nextEpisode`）以及 `copy-xhs.md`（标题 + 正文 + 标签 + 评论区回复模板）中**严禁出现任何产品/工具名（`八十分记账`、`FundTrack`、`小工具`、`网页版`）、跨平台导流词（`全平台同名`、`全平台搜`、`搜同名`、`主页入口`、`直达入口`）、诱导词（`关注不迷路`）及站外链接/二维码词（`微信`/`扫码`/`二维码`/`太阳码`/`加微`/`wx`/`vx`/`http://`/`https://`/`eightypoints.ai.studio`/`小程序`）**；仅 `cta` 页微信字段（`title`、`subtitle`、`appTitle`、`appSubtitle`、`appFeatures`、`wechatTicket`）及 `copy-wechat.md` 可展示「八十分记账」与网页版二维码。
    - 严禁推荐具体基金代码、预测涨跌或承诺收益率。
 
-3. `copy-xhs.md` 必须保留 4 个二级标题（`## 标题备选...`、`## 正文文案`、`## 推荐标签（Hashtags）`、`## 评论区高频提问合规回复模板（防限流纯分享版）`）；`copy-wechat.md` 必须保留 2 个二级标题（`## 标题备选...`、`## 图片消息正文...`）。
+3. `copy-xhs.md` 必须保留 4 个二级标题（`## 标题备选（均控制在 20 字以内）`、`## 正文文案`、`## 推荐标签（Hashtags）`、`## 评论区高频提问合规回复模板（防限流纯分享版）`）；`copy-wechat.md` 必须保留 2 个二级标题（`## 标题备选（图片消息标题，均控制在 20 字以内）`、`## 图片消息正文（简练实用版）`）。
+4. **双平台标题与正文字数硬限制（小红书 & 公众号贴图号通用）**：两个文案文件的每条备选标题（去除格式与推荐角标后）必须 **严格 ≤ {COPY_TITLE_MAX_LEN} 字**（含标点/数字/英文，标题尽量不用 Emoji）；去除 Markdown 后的正文总字数（小红书含「正文文案 + 空行 + 推荐标签」，微信含官网链接/预告/免责声明及如有标签）必须 **严格 ≤ {COPY_BODY_MAX_LEN} 字**（建议 800–930 字）。
 
 请仅返回一个合法的 JSON 对象（不要输出任何额外解释文字），结构必须为：
 {schema_desc}
@@ -201,25 +209,54 @@ def main() -> int:
 
     current_slides = json.loads((post_dir / "slides.json").read_text(encoding="utf-8"))
     current_xhs = (post_dir / "copy-xhs.md").read_text(encoding="utf-8") if (post_dir / "copy-xhs.md").exists() else ""
+    current_wechat = (
+        (post_dir / "copy-wechat.md").read_text(encoding="utf-8") if (post_dir / "copy-wechat.md").exists() else ""
+    )
 
     slides_data = result.get("slides_json", current_slides) if args.scope in ("all", "slides") else current_slides
     copy_xhs_md = (
-        str(result.get("copy_xhs_md", current_xhs)).strip() + "\n" if args.scope in ("all", "copy") else current_xhs
+        (str(result.get("copy_xhs_md") or current_xhs).strip() + "\n")
+        if args.scope in ("all", "copy")
+        else current_xhs
     )
     copy_wechat_md = (
-        str(result.get("copy_wechat_md", "")).strip() + "\n" if args.scope in ("all", "copy") else ""
+        (str(result.get("copy_wechat_md") or current_wechat).strip() + "\n")
+        if args.scope in ("all", "copy")
+        else current_wechat
     )
     notes_md = str(result.get("notes_md", "")).strip() + "\n" if args.scope == "all" else ""
 
-    # Compliance & structure precheck
-    issues = precheck_slides_and_xhs(slides_data, copy_xhs_md)
-    if issues:
-        print(f"Pre-check found issues, requesting auto-repair: {issues}", flush=True)
-        if args.scope in ("all", "slides"):
-            slides_data = repair_slides_with_llm(provider, api_key, base_url, model, slides_data, "\n".join(issues))
-        if args.scope in ("all", "copy"):
+    # Compliance, length & structure precheck
+    if args.scope in ("all", "slides"):
+        slide_issues = precheck_slides_and_xhs(slides_data, "")
+        if slide_issues:
+            print(f"Pre-check found slide issues, requesting auto-repair: {slide_issues}", flush=True)
+            slides_data = repair_slides_with_llm(provider, api_key, base_url, model, slides_data, "\n".join(slide_issues))
+
+    if args.scope in ("all", "copy"):
+        copy_issues = precheck_copy(copy_xhs_md, copy_wechat_md)
+        copy_max_retries = max(args.max_retries, 2)
+        for copy_attempt in range(copy_max_retries):
+            if not copy_issues:
+                break
+            print(
+                f"Pre-check found copy issues (attempt {copy_attempt + 1}/{copy_max_retries}), "
+                f"requesting auto-repair: {copy_issues}",
+                flush=True,
+            )
+            copy_xhs_md, copy_wechat_md = repair_copy_with_llm(
+                provider, api_key, base_url, model, copy_xhs_md, copy_wechat_md, "\n".join(copy_issues)
+            )
+            copy_issues = precheck_copy(copy_xhs_md, copy_wechat_md)
+        if copy_issues:
             for bad in XHS_FORBIDDEN_TERMS:
                 copy_xhs_md = re.sub(re.escape(bad), "", copy_xhs_md, flags=re.IGNORECASE)
+            copy_issues = precheck_copy(copy_xhs_md, copy_wechat_md)
+        if copy_issues:
+            print("Error: Revised copy validation failed after auto-repair retries:", file=sys.stderr)
+            for ci in copy_issues:
+                print(f"  * {ci}", file=sys.stderr)
+            return 1
 
     # Write modified files
     if args.scope == "all" and notes_md.strip():
@@ -251,13 +288,22 @@ def main() -> int:
                     break
                 print(proc.stderr, file=sys.stderr)
                 if attempt < args.max_retries:
-                    print("Attempting automatic slide repair via LLM...", flush=True)
-                    slides_data = repair_slides_with_llm(
-                        provider, api_key, base_url, model, slides_data, proc.stderr or proc.stdout
-                    )
-                    (post_dir / "slides.json").write_text(
-                        json.dumps(slides_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-                    )
+                    err_text = proc.stderr or proc.stdout
+                    needs_copy = args.scope == "all" and ("copy-xhs.md" in err_text or "copy-wechat.md" in err_text)
+                    needs_slides = bool(re.search(r"\[(?:wechat|xhs)/\d+", err_text)) or not needs_copy
+                    if needs_slides:
+                        print("Attempting automatic slide repair via LLM...", flush=True)
+                        slides_data = repair_slides_with_llm(provider, api_key, base_url, model, slides_data, err_text)
+                        (post_dir / "slides.json").write_text(
+                            json.dumps(slides_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+                        )
+                    if needs_copy:
+                        print("Attempting automatic copy repair via LLM...", flush=True)
+                        copy_xhs_md, copy_wechat_md = repair_copy_with_llm(
+                            provider, api_key, base_url, model, copy_xhs_md, copy_wechat_md, err_text
+                        )
+                        (post_dir / "copy-xhs.md").write_text(copy_xhs_md, encoding="utf-8")
+                        (post_dir / "copy-wechat.md").write_text(copy_wechat_md, encoding="utf-8")
             if not rendered_ok:
                 print("Error: Rendering failed after auto-repair retries.", file=sys.stderr)
                 return 1

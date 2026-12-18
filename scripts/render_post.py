@@ -18,11 +18,16 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
 _LOCAL_BROWSERS = REPO_ROOT / ".playwright-browsers"
 if not os.environ.get("PLAYWRIGHT_BROWSERS_PATH") and _LOCAL_BROWSERS.exists():
     os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(_LOCAL_BROWSERS)
 
 from playwright.sync_api import sync_playwright
+
+from build_showcase import validate_copy_markdown
 
 TEMPLATE_PATH = REPO_ROOT / "templates" / "style-c-notebook.html"
 
@@ -257,10 +262,17 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
             if platform == "xhs":
                 copy_xhs_path = post_dir / "copy-xhs.md"
                 if copy_xhs_path.exists():
-                    copy_xhs_lower = copy_xhs_path.read_text(encoding="utf-8").lower()
+                    copy_xhs_text = copy_xhs_path.read_text(encoding="utf-8")
+                    copy_xhs_lower = copy_xhs_text.lower()
                     hit_copy_terms = [t for t in XHS_FORBIDDEN_TERMS if t in copy_xhs_lower]
                     if hit_copy_terms:
                         errors.append(f"[xhs/copy-xhs.md] Compliance FAIL: forbidden XHS terms found: {hit_copy_terms}")
+                    errors.extend(validate_copy_markdown(copy_xhs_text, "xhs/copy-xhs.md"))
+            elif platform == "wechat":
+                copy_wc_path = post_dir / "copy-wechat.md"
+                if copy_wc_path.exists():
+                    copy_wc_text = copy_wc_path.read_text(encoding="utf-8")
+                    errors.extend(validate_copy_markdown(copy_wc_text, "wechat/copy-wechat.md"))
 
         browser.close()
 
@@ -270,7 +282,7 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
             print(f"  * {err}", file=sys.stderr)
         return 1
 
-    print("\nAll slides rendered cleanly: zero overflow, all images loaded, XHS compliance PASS.")
+    print("\nAll slides rendered cleanly: zero overflow, all images loaded, XHS compliance & copy limits PASS.")
     try:
         from build_showcase import build_showcase
         build_showcase()
