@@ -98,3 +98,5 @@ python3 scripts/build_showcase.py
 | :--- | :--- | :--- | :--- |
 | [SP.01](posts/sp01-dividend-index-rule-update/notes.md) | 上证红利改规则了！一图看懂 2026.12.14 编制修订改了啥 | 热点加更 | **已完成样稿** |
 | [SP.02](posts/sp02-personal-pension-year-end/notes.md) | 最后两周！1.2 万个人养老金，今年到底交不交？ | 周末闲聊 | **已完成样稿** |
+| [SP.03](posts/sp03-morningstar-2026-investor-experience/notes.md) | 晨星 2026 报告精读（上）：买基金别只看大牌的 4 个反常识数据 | 热点加更 | **已完成样稿** |
+| [SP.04](posts/sp04-morningstar-2026-managers-and-etf/notes.md) | 晨星 2026 报告精读（下）：经理任期不足 4 年，ETF 时代怎么选？ | 热点加更 | **已完成样稿** |
