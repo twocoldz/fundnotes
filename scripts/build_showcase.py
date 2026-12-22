@@ -266,6 +266,7 @@ def collect_posts() -> list[dict]:
                 "wechatCount": wechat_count,
                 "xhsCount": xhs_count,
                 "rendered": wechat_count > 0 or xhs_count > 0,
+                "published": bool(meta.get("published", False)),
                 "updatedAt": int(slides_file.stat().st_mtime),
                 "slides": slide_entries,
                 "copyXhs": copy_xhs_parsed,
@@ -382,6 +383,40 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       background: #4ADE80;
     }
     .status-dot.pending { background: #64748B; }
+    .pub-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.16);
+      color: #86EFAC;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      line-height: 1.3;
+    }
+    .issue-tab.active .pub-tag {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+    .pub-status-badge {
+      display: inline-block;
+      margin-right: 8px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+    .pub-status-badge.is-published {
+      background: rgba(74, 222, 128, 0.16);
+      color: #86EFAC;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+    }
+    .pub-status-badge.is-draft {
+      background: rgba(200, 160, 88, 0.18);
+      color: #E5C88B;
+      border: 1px solid rgba(200, 160, 88, 0.4);
+    }
 
     .controls-bar {
       padding: 16px 24px 0;
@@ -788,6 +823,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     const POSTS = __POSTS_JSON__;
 
     function pickDefaultPostIdx() {
+      let bestUnpubIdx = -1;
+      let bestUnpubTs = -1;
       let bestIdx = 0;
       let bestTs = -1;
       POSTS.forEach((p, idx) => {
@@ -797,8 +834,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           bestTs = ts;
           bestIdx = idx;
         }
+        if (!p.published && ts >= bestUnpubTs) {
+          bestUnpubTs = ts;
+          bestUnpubIdx = idx;
+        }
       });
-      return bestIdx;
+      return bestUnpubIdx >= 0 ? bestUnpubIdx : bestIdx;
     }
 
     const state = {
@@ -842,10 +883,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const el = document.getElementById("issueTabs");
       el.innerHTML = POSTS.map((p, idx) => {
         const label = p.isSpecial ? `${p.volLabel} 特别篇` : `${p.volLabel} Showcase`;
+        const pubHtml = p.published ? '<span class="pub-tag">已发</span>' : "";
         return `
         <button class="issue-tab ${p.isSpecial ? "special" : ""} ${idx === state.postIdx ? "active" : ""}" data-idx="${idx}">
           <span class="status-dot ${p.rendered ? "" : "pending"}"></span>
-          <span>${escapeHtml(label)}</span>
+          <span>${escapeHtml(label)}</span>${pubHtml}
         </button>
       `;
       }).join("");
@@ -1061,9 +1103,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     function renderAll() {
       const post = getCurrentPost();
       document.getElementById("postTitle").textContent = post ? `${post.volLabel}｜${post.title}` : "80号慢巴士";
-      document.getElementById("postMeta").textContent = post
-        ? `${post.seriesTag} · 微信版 ${post.wechatCount}/${post.totalSlides} 张 · 小红书版 ${post.xhsCount}/${post.totalSlides} 张`
-        : "";
+      const metaEl = document.getElementById("postMeta");
+      if (post) {
+        const badgeClass = post.published ? "is-published" : "is-draft";
+        const badgeText = post.published ? "已发布" : "待发布";
+        metaEl.innerHTML = `<span class="pub-status-badge ${badgeClass}">${badgeText}</span>${escapeHtml(post.seriesTag)} · 微信版 ${post.wechatCount}/${post.totalSlides} 张 · 小红书版 ${post.xhsCount}/${post.totalSlides} 张`;
+      } else {
+        metaEl.textContent = "";
+      }
       renderTabs();
       syncSegmentButtons();
       renderViewer();

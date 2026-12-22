@@ -8,7 +8,7 @@
 
 **80号慢巴士** 是一套以 **霞鹜文楷（LXGW WenKai）轻手绘方格手账** 为视觉载体的基金通识与理性养基分享项目，与网页版记账工具 **八十分记账（[`https://eightypoints.ai.studio/`](https://eightypoints.ai.studio/)）** 深度咬合：
 
-1. **内容反哺工具**：规划全 **30 期** 系列科普，目前已上线 **`Vol.01`–`Vol.08`**，每期拆解一个真实的养基认知误区或最新监管规则（如基金 5 大类、2026 销售新规下的 A/C 类重算、显/隐性 5 大费用账单、指数编制规则与 15:00 确认时间），自然对应到「八十分记账」的**四笔钱分桶、7 大类资产视图、费率成本汇总（`R = A + B - C`）、XIRR 真实年化**与**买入初心记录**。
+1. **内容反哺工具**：规划全 **30 期** 系列科普，目前已上线/完成样稿 **`Vol.01`–`Vol.12`** 与特别篇 **`SP.01`–`SP.04`**（其中 **`Vol.01`–`Vol.05`** 及 **`SP.01`–`SP.02`** 已发布），每期拆解一个真实的养基认知误区或最新监管规则，自然对应到「八十分记账」的**四笔钱分桶、7 大类资产视图、费率成本汇总（`R = A + B - C`）、XIRR 真实年化**与**买入初心记录**。
 2. **双平台合规隔离**：
    - **微信贴图（`dist/wechat/`）**：尾页展示「八十分记账」网页版功能介绍、Logo 与高清二维码（直达 `https://eightypoints.ai.studio/`），读者扫码或浏览器打开即可使用（纯本地存储优先、无需下载安装）。
    - **小红书图文（`dist/xhs/`）**：彻底剥离产品名（「八十分记账」/ Logo 文字）、二维码、外部网址及跨平台导流词，P7 尾页自动切换为纯干货 **「80号慢巴士 · 本期行动清单」**，`copy-xhs.md` 仅分享纯方法论与手工复盘思路，规避平台软广与导流限流。
@@ -28,24 +28,32 @@ fundnotes/
 │   ├── mascot/                            # 原创手绘 IP「80号慢巴士」与「阿慢车长」透明素材
 │   └── fonts/                             # 内置霞鹜文楷（LXGWWenKai-Regular/Bold.ttf）
 ├── docs/
-│   ├── content-plan.md                    # 30 期完整课表与「八十分记账」功能映射
+│   ├── content-plan.md                    # 30 期完整课表、爆款复盘方法论与功能映射
 │   └── style-guide.md                     # Style C 霞鹜文楷手账视觉规范、配色与双平台合规红线
 ├── templates/
 │   └── style-c-notebook.html              # 3:4 霞鹜文楷轻手绘方格手账模板（1080×1440，100% 离线）
 ├── scripts/
 │   ├── process_mascot.py                  # 边缘洪水填充抠图脚本（生成透明 RGBA 吉祥物素材）
-│   ├── render_post.py                     # 双平台渲染器（字体检查、溢出校验、小红书合规门禁）
-│   ├── build_showcase.py                  # 生成与刷新交互式 showcase.html
+│   ├── render_post.py                     # 双平台渲染器（字体检查、溢出校验、小红书合规与字数门禁）
+│   ├── build_showcase.py                  # 生成与刷新交互式 showcase.html（含已发布徽章）
 │   ├── generate_post.py / revise_post.py  # 自动化内容生成与修订脚本
 └── posts/
-    ├── 001-fund-categories/               # Vol.01：基金 5 大类别（已审校重渲）
-    ├── 002-fund-class-a-vs-c/             # Vol.02：2026 销售新规选 A 还是 C（新规重写）
-    ├── 003-fund-fees-breakdown/           # Vol.03：基金费用全景账单与三阶段降费（新规更新）
-    ├── 004-index-vs-active-funds/         # Vol.04：指数基金 vs 主动基金
-    ├── 005-broad-index-rules/             # Vol.05：常见宽基指数编制规则拆解
+    ├── 001-fund-categories/               # Vol.01：基金 5 大类别（已发布）
+    ├── 002-fund-class-a-vs-c/             # Vol.02：2026 销售新规选 A 还是 C（已发布）
+    ├── 003-fund-fees-breakdown/           # Vol.03：基金费用全景账单与三阶段降费（已发布）
+    ├── 004-index-vs-active-funds/         # Vol.04：指数基金 vs 主动基金（已发布）
+    ├── 005-broad-index-rules/             # Vol.05：常见宽基指数编制规则拆解（已发布 · 高表现）
     ├── 006-xirr-and-monthly-review/       # Vol.06：真实年化 XIRR 与月度复盘
     ├── 007-fund-trading-time-guide/       # Vol.07：15:00 与 7 个自然日交易时间规则
-    └── 008-fund-dividend-cash-vs-reinvest/# Vol.08：现金分红 vs 红利再投资
+    ├── 008-fund-dividend-cash-vs-reinvest/# Vol.08：现金分红 vs 红利再投资
+    ├── 009-bond-fund-spectrum/            # Vol.09：债基 5 级光谱
+    ├── 010-hybrid-fund-suffix-guide/      # Vol.10：混合基金 4 种后缀避坑
+    ├── 011-growth-and-overseas-indexes/   # Vol.11：成长与海外 5 大宽基横评
+    ├── 012-dividend-low-vol-guide/        # Vol.12：红利与红利低波 4 大流派横评
+    ├── sp01-dividend-index-rule-update/   # SP.01：上证红利 2026.12.14 规则修订（已发布）
+    ├── sp02-personal-pension-year-end/    # SP.02：个人养老金年底闲聊（已发布 · 高表现）
+    ├── sp03-morningstar-2026-investor-experience/ # SP.03：晨星 2026 报告精读（上）
+    └── sp04-morningstar-2026-managers-and-etf/    # SP.04：晨星 2026 报告精读（下）
 ```
 
 ---
@@ -56,18 +64,19 @@ fundnotes/
 
 ```bash
 # 同时导出微信公众号贴图版（wechat/ 带网页版二维码）与小红书合规版（xhs/ 无码）
-python3 scripts/render_post.py posts/003-fund-fees-breakdown --platform both
+python3 scripts/render_post.py posts/009-bond-fund-spectrum --platform both
 
 # 仅导出单平台 / 单独刷新画廊
-python3 scripts/render_post.py posts/003-fund-fees-breakdown --platform xhs
+python3 scripts/render_post.py posts/009-bond-fund-spectrum --platform xhs
 python3 scripts/build_showcase.py
 ```
 
-渲染脚本会自动执行四项校验：
+渲染脚本会自动执行五项校验：
 1. **字体就位校验**：自动优先加载 `assets/fonts/` 下的 `LXGWWenKai` 字体，并在 `document.fonts` 中确认真实生效；
 2. **零溢出检查**：确保每张卡片严格控制在 `1080×1440px` 内不被裁切；
 3. **资源完整性检查**：确保所有插画、Logo、网页版二维码图片均成功加载（`naturalWidth > 0`）；
-4. **小红书合规门禁**：自动扫描 `xhs` 输出页的 DOM 文本与图片资产及 `copy-xhs.md` 全文，禁止出现二维码、含产品名的 Logo、外部网址、软广工具词及跨平台导流触发词。
+4. **小红书合规门禁**：自动扫描 `xhs` 输出页的 DOM 文本与图片资产及 `copy-xhs.md` 全文，禁止出现二维码、含产品名的 Logo、外部网址、软广工具词及跨平台导流触发词；
+5. **双平台字数校验**：自动校验 `copy-xhs.md` 与 `copy-wechat.md` 的所有标题均 **≤ 20 字**、正文（含标签）均 **≤ 1000 字**（UTF-16 口径）。
 
 ---
 
@@ -75,15 +84,19 @@ python3 scripts/build_showcase.py
 
 | 期号 | 标题 | 对应专栏 | 状态 |
 | :--- | :--- | :--- | :--- |
-| [Vol.01](posts/001-fund-categories/notes.md) | 一图看懂基金 5 大类别：货币 / 债券 / 混合 / 股票 / QDII | 基金品类地图 | **已审校重渲** |
-| [Vol.02](posts/002-fund-class-a-vs-c/notes.md) | 2026 销售新规后，买基金选 A 还是 C？新版临界天数全变了 | 费用与份额避坑 | **按 2026 新规重写** |
-| [Vol.03](posts/003-fund-fees-breakdown/notes.md) | 基金费用全景账单：除了 7 天 1.5%，每天从净值里暗扣哪些钱？ | 费用与份额避坑 | **按 2026 新规更新** |
-| [Vol.04](posts/004-index-vs-active-funds/notes.md) | 指数基金 vs 主动基金：普通人怎么拿稳市场 Beta？ | 指数与主动基金 | **已完成 · 新版重渲** |
-| [Vol.05](posts/005-broad-index-rules/notes.md) | 常见宽基指数编制规则拆解：沪深 300 / 中证 500 / 中证 A500 | 指数与主动基金 | **已完成 · 新版重渲** |
-| [Vol.06](posts/006-xirr-and-monthly-review/notes.md) | 为什么平台收益率常骗了你？用 XIRR 与初心记录做月度复盘 | 养基实操与复盘 | **已完成 · 新版重渲** |
-| [Vol.07](posts/007-fund-trading-time-guide/notes.md) | 基金买入时间：为什么周五 15:00 后买，收益晚整整 4 天？ | 费用与份额避坑 | **已完成 · 新版重渲** |
-| [Vol.08](posts/008-fund-dividend-cash-vs-reinvest/notes.md) | 现金分红 vs 红利再投资：基金分红真的是白赚的吗？ | 费用与份额避坑 | **已完成 · 新版重渲** |
-| `Vol.09`–`Vol.14` | 债基 5 级光谱 / 混合后缀 / 成长与海外宽基 / 红利低波 / ETF vs 联接 / 指增跟踪误差 | 品类深潜与指数进阶 | 规划中 |
+| [Vol.01](posts/001-fund-categories/notes.md) | 一图看懂基金 5 大类别：货币 / 债券 / 混合 / 股票 / QDII | 基金品类地图 | **已发布** |
+| [Vol.02](posts/002-fund-class-a-vs-c/notes.md) | 2026 销售新规后，买基金选 A 还是 C？新版临界天数全变了 | 费用与份额避坑 | **已发布** |
+| [Vol.03](posts/003-fund-fees-breakdown/notes.md) | 基金费用全景账单：除了 7 天 1.5%，每天从净值里暗扣哪些钱？ | 费用与份额避坑 | **已发布** |
+| [Vol.04](posts/004-index-vs-active-funds/notes.md) | 指数基金 vs 主动基金：普通人怎么拿稳市场 Beta？ | 指数与主动基金 | **已发布** |
+| [Vol.05](posts/005-broad-index-rules/notes.md) | 常见宽基指数编制规则拆解：沪深 300 / 中证 A500 / 中证 500 / 中证 1000 | 指数与主动基金 | **已发布 · 高表现** |
+| [Vol.06](posts/006-xirr-and-monthly-review/notes.md) | 为什么平台收益率常骗了你？用 XIRR 与初心记录做月度复盘 | 养基实操与复盘 | **已完成 · 待发布** |
+| [Vol.07](posts/007-fund-trading-time-guide/notes.md) | 基金买入时间：为什么周五 15:00 后买，收益晚整整 4 天？ | 费用与份额避坑 | **已完成 · 待发布** |
+| [Vol.08](posts/008-fund-dividend-cash-vs-reinvest/notes.md) | 现金分红 vs 红利再投资：基金分红真的是白赚的吗？ | 费用与份额避坑 | **已完成 · 待发布** |
+| [Vol.09](posts/009-bond-fund-spectrum/notes.md) | 债券基金内部拆解：短债 / 中长纯债 / 一级债 / 二级债 / 可转债基，波动差 10 倍 | 品类深潜与指数进阶 | **已完成 · 待发布** |
+| [Vol.10](posts/010-hybrid-fund-suffix-guide/notes.md) | 混合基金避坑指南：偏股 / 偏债 / 平衡 / 灵活配置，别被名字蒙蔽双眼 | 品类深潜与指数进阶 | **已完成 · 待发布** |
+| [Vol.11](posts/011-growth-and-overseas-indexes/notes.md) | 成长与海外宽基地图：创业板 / 科创 50 / 恒生科技 / 标普 500 / 纳指 100 | 品类深潜与指数进阶 | **已完成 · 待发布** |
+| [Vol.12](posts/012-dividend-low-vol-guide/notes.md) | 红利与红利低波指数：股息率加权的秘密与 4 大红利流派横评 | 品类深潜与指数进阶 | **已完成 · 待发布** |
+| `Vol.13`–`Vol.14` | ETF vs 联接 / 指增跟踪误差 | 品类深潜与指数进阶 | 规划中 |
 | `Vol.15`–`Vol.20` | 回撤与夏普 / 基金规模甜点区 / 3 分钟读季报 / PE·PB 估值 / 识破伪分散 / 半年体检 | 看懂指标与持仓体检 | 规划中 |
 | `Vol.21`–`Vol.25` | 四笔钱实操 / 股债低相关性 / 黄金定位 / 养老金 Y 类与 FOF / 跨平台对账模板 | 组合配置与四笔钱 | 规划中 |
 | `Vol.26`–`Vol.30` | 微笑曲线与钝化 / 止盈与再平衡 / 亏 20% 体检法 / 正负 Gamma 行为税 / 年度复盘总索引 | 穿越牛熊与正 Gamma | 规划中 |
@@ -96,7 +109,7 @@ python3 scripts/build_showcase.py
 
 | 期号 | 标题 | 分类角标 | 状态 |
 | :--- | :--- | :--- | :--- |
-| [SP.01](posts/sp01-dividend-index-rule-update/notes.md) | 上证红利改规则了！一图看懂 2026.12.14 编制修订改了啥 | 热点加更 | **已完成样稿** |
-| [SP.02](posts/sp02-personal-pension-year-end/notes.md) | 最后两周！1.2 万个人养老金，今年到底交不交？ | 周末闲聊 | **已完成样稿** |
-| [SP.03](posts/sp03-morningstar-2026-investor-experience/notes.md) | 晨星 2026 报告精读（上）：买基金别只看大牌的 4 个反常识数据 | 热点加更 | **已完成样稿** |
-| [SP.04](posts/sp04-morningstar-2026-managers-and-etf/notes.md) | 晨星 2026 报告精读（下）：经理任期不足 4 年，ETF 时代怎么选？ | 热点加更 | **已完成样稿** |
+| [SP.01](posts/sp01-dividend-index-rule-update/notes.md) | 上证红利改规则了！一图看懂 2026.12.14 编制修订改了啥 | 热点加更 | **已发布** |
+| [SP.02](posts/sp02-personal-pension-year-end/notes.md) | 最后两周！1.2 万个人养老金，今年到底交不交？ | 周末闲聊 | **已发布 · 高表现** |
+| [SP.03](posts/sp03-morningstar-2026-investor-experience/notes.md) | 晨星 2026 报告精读（上）：买基金别只看大牌的 4 个反常识数据 | 热点加更 | **已完成 · 待发布** |
+| [SP.04](posts/sp04-morningstar-2026-managers-and-etf/notes.md) | 晨星 2026 报告精读（下）：经理任期不足 4 年，ETF 时代怎么选？ | 热点加更 | **已完成 · 待发布** |
