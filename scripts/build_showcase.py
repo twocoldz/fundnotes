@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Build an interactive local HTML gallery (`showcase.html`) for all posts in `posts/`.
+Build an interactive local HTML gallery (`showcase.html`) for all posts in `posts/`
+and videos in `videos/`.
 Zero external dependencies (Python stdlib only).
 
 Usage:
@@ -16,6 +17,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 POSTS_DIR = REPO_ROOT / "posts"
+VIDEOS_DIR = REPO_ROOT / "videos"
 OUTPUT_HTML = REPO_ROOT / "showcase.html"
 COPY_TITLE_MAX_LEN = 20
 COPY_BODY_MAX_LEN = 1000
@@ -257,6 +259,8 @@ def collect_posts() -> list[dict]:
 
         items.append(
             {
+                "kind": "post",
+                "isVideo": False,
                 "slug": slug,
                 "volLabel": vol_label,
                 "isSpecial": is_special,
@@ -281,12 +285,201 @@ def collect_posts() -> list[dict]:
     return items
 
 
+def _move_trailing_hashtags(parsed: dict) -> dict:
+    """If tags section is empty and body ends with a standalone #tag line, split it into tags."""
+    if parsed.get("tags") or not parsed.get("body"):
+        return parsed
+    lines = parsed["body"].splitlines()
+    while lines and not lines[-1].strip():
+        lines.pop()
+    if lines and re.match(r"^(?:#[^\s#]+\s*)+$", lines[-1].strip()):
+        tags_line = re.sub(r"\s+", " ", lines.pop()).strip()
+        while lines and not lines[-1].strip():
+            lines.pop()
+        parsed["tags"] = tags_line
+        parsed["body"] = "\n".join(lines).strip()
+    return parsed
+
+
+def parse_video_script_copy(script_text: str) -> tuple[dict, dict]:
+    """Extract Xiaohongshu and WeChat Video copy blocks from a video script.md."""
+    empty_xhs = parse_copy_markdown("")
+    empty_wc = parse_copy_markdown("")
+    if not script_text.strip():
+        return empty_xhs, empty_wc
+
+    xhs_parsed = empty_xhs
+    wc_parsed = empty_wc
+    parts = re.split(r"(?m)^###\s+(.+)$", script_text)
+    for i in range(1, len(parts), 2):
+        heading = parts[i].strip()
+        body = parts[i + 1] if i + 1 < len(parts) else ""
+        # Guard against trailing level-2 headings belonging to a later section
+        body = re.split(r"(?m)^##\s+", body, maxsplit=1)[0]
+        promoted = re.sub(r"(?m)^####\s+", "## ", body)
+        if "小红书" in heading:
+            xhs_parsed = _move_trailing_hashtags(parse_copy_markdown(promoted))
+        elif "微信" in heading or "视频号" in heading:
+            wc_parsed = _move_trailing_hashtags(parse_copy_markdown(promoted))
+    return xhs_parsed, wc_parsed
+
+
+def _extract_video_title_from_script(script_text: str, fallback: str) -> str:
+    m = re.search(r"视频标题\*\*\s*[：:]\s*《([^》]+)》", script_text)
+    if m:
+        return m.group(1).strip()
+    m = re.search(r"(?m)^#\s+(.+)$", script_text)
+    if m:
+        return strip_markdown(m.group(1)).strip()
+    return fallback
+
+
+def collect_videos() -> list[dict]:
+    items: list[dict] = []
+    if not VIDEOS_DIR.exists():
+        return items
+
+    for video_dir in sorted(VIDEOS_DIR.iterdir()):
+        if not video_dir.is_dir():
+            continue
+        dist_dir = video_dir / "dist"
+        mp4_files = sorted(dist_dir.glob("*.mp4")) if dist_dir.exists() else []
+        meta_file = video_dir / "meta.json"
+        script_file = video_dir / "script.md"
+        timeline_file = video_dir / "data" / "timeline.json"
+
+        if not (mp4_files or script_file.exists() or meta_file.exists()):
+            continue
+
+        slug = video_dir.name
+        v_match = re.match(r"^v(\d+)-", slug, flags=re.IGNORECASE)
+        if v_match:
+            v_num = int(v_match.group(1))
+            default_label = f"V{v_num:02d}"
+            sort_key = (2, v_num, slug)
+        else:
+            default_label = slug
+            sort_key = (3, 0, slug)
+
+        meta: dict = {}
+        if meta_file.exists():
+            meta = json.loads(meta_file.read_text(encoding="utf-8"))
+
+        script_text = script_file.read_text(encoding="utf-8") if script_file.exists() else ""
+        vol_label = str(meta.get("id") or default_label).strip()
+        title = str(meta.get("title") or _extract_video_title_from_script(script_text, slug)).strip()
+        series_tag = str(meta.get("seriesTag") or f"80号慢巴士 · {vol_label} 竖屏视频").strip()
+        resolution = str(meta.get("resolution") or "1080×1920").strip()
+        fps = int(meta.get("fps") or 30)
+
+        tracks_raw: list[tuple[int, dict]] = []
+        for mp4 in mp4_files:
+            stem_lower = mp4.stem.lower()
+            if "bgm-only" in stem_lower:
+                key, label, order = "bgm", "纯 BGM 无旁白版", 1
+            else:
+                # Primary voice+BGM track
+                key, label, order = ("voice", "AI 旁白完整版", 0) if not any(t[1]["key"] == "voice" for t in tracks_raw) else (mp4.stem, mp4.stem, 2)
+            tracks_raw.append(
+                (
+                    order,
+                    {
+                        "key": key,
+                        "label": label,
+                        "filename": mp4.name,
+                        "src": f"videos/{slug}/dist/{mp4.name}?v={file_version_hash(mp4)}",
+                        "sizeMb": round(mp4.stat().st_size / (1024 * 1024), 2),
+                    },
+                )
+            )
+        tracks_raw.sort(key=lambda t: (t[0], t[1]["filename"]))
+        tracks = [t[1] for t in tracks_raw]
+
+        poster = ""
+        for p_name in ("poster.jpg", "poster.png"):
+            p_path = dist_dir / p_name
+            if p_path.exists():
+                poster = f"videos/{slug}/dist/{p_name}?v={file_version_hash(p_path)}"
+                break
+
+        srt_path = dist_dir / "subtitles.srt"
+        srt_url = f"videos/{slug}/dist/subtitles.srt?v={file_version_hash(srt_path)}" if srt_path.exists() else ""
+
+        duration_sec = 0.0
+        voice = ""
+        rate = ""
+        chapters: list[dict] = []
+        if timeline_file.exists():
+            tl = json.loads(timeline_file.read_text(encoding="utf-8"))
+            duration_sec = float(tl.get("total_duration") or 0.0)
+            voice = str(tl.get("voice") or "")
+            rate = str(tl.get("rate") or "")
+            for scene in tl.get("scenes") or []:
+                chapters.append(
+                    {
+                        "id": str(scene.get("id") or ""),
+                        "title": str(scene.get("title") or ""),
+                        "start": float(scene.get("start") or 0.0),
+                        "end": float(scene.get("end") or 0.0),
+                        "duration": float(scene.get("duration") or 0.0),
+                    }
+                )
+
+        xhs_md = video_dir / "copy-xhs.md"
+        wc_md = video_dir / "copy-wechat.md"
+        script_xhs, script_wc = parse_video_script_copy(script_text)
+        copy_xhs_parsed = parse_copy_markdown(xhs_md.read_text(encoding="utf-8")) if xhs_md.exists() else script_xhs
+        copy_wechat_parsed = parse_copy_markdown(wc_md.read_text(encoding="utf-8")) if wc_md.exists() else script_wc
+
+        mtimes = [p.stat().st_mtime for p in mp4_files]
+        for extra_file in (meta_file, script_file):
+            if extra_file.exists():
+                mtimes.append(extra_file.stat().st_mtime)
+        updated_at = int(max(mtimes)) if mtimes else 0
+
+        items.append(
+            {
+                "kind": "video",
+                "isVideo": True,
+                "isSpecial": False,
+                "slug": slug,
+                "volLabel": vol_label,
+                "seriesTag": series_tag,
+                "title": title,
+                "totalSlides": 0,
+                "wechatCount": 0,
+                "xhsCount": 0,
+                "rendered": len(tracks) > 0,
+                "published": bool(meta.get("published", False)),
+                "updatedAt": updated_at,
+                "slides": [],
+                "resolution": resolution,
+                "fps": fps,
+                "durationSec": round(duration_sec, 3),
+                "voice": voice,
+                "rate": rate,
+                "poster": poster,
+                "srtUrl": srt_url,
+                "tracks": tracks,
+                "chapters": chapters,
+                "copyXhs": copy_xhs_parsed,
+                "copyWechat": copy_wechat_parsed,
+                "_sortKey": sort_key,
+            }
+        )
+
+    items.sort(key=lambda x: x["_sortKey"])
+    for item in items:
+        item.pop("_sortKey", None)
+    return items
+
+
 HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>80号慢巴士 · 全期成图 Showcase</title>
+  <title>80号慢巴士 · 图文与视频 Showcase</title>
   <style>
     :root {
       --bg: #121514;
@@ -298,9 +491,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       --green: #5E8773;
       --green-deep: #315C4B;
       --amber: #C8A058;
+      --teal: #5FB3D4;
+      --teal-deep: #1E4E63;
       --radius: 16px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
     body {
       background: var(--bg);
       color: var(--text);
@@ -376,6 +572,72 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       color: #FFFFFF;
       border-color: var(--amber);
     }
+    .issue-tab.video {
+      border-color: rgba(95, 179, 212, 0.5);
+      color: #9DD5EC;
+    }
+    .issue-tab.video.active {
+      background: var(--teal-deep);
+      color: #FFFFFF;
+      border-color: var(--teal);
+    }
+    .archive-toggle {
+      appearance: none;
+      border: 1px dashed rgba(255, 255, 255, 0.28);
+      background: rgba(26, 31, 29, 0.72);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .archive-toggle:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.48);
+    }
+    .archive-toggle.expanded {
+      border-style: solid;
+      border-color: rgba(255, 255, 255, 0.34);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .archive-toggle.has-active {
+      border-style: solid;
+      border-color: rgba(74, 222, 128, 0.55);
+      background: rgba(49, 92, 75, 0.55);
+      color: #DCFCE7;
+    }
+    .published-drawer {
+      background: #151918;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+    }
+    .published-drawer-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .published-drawer-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .published-drawer .issue-tab:not(.active) {
+      opacity: 0.8;
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+    .published-drawer .issue-tab:not(.active):hover { opacity: 1; }
     .status-dot {
       width: 7px;
       height: 7px;
@@ -416,6 +678,151 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       background: rgba(200, 160, 88, 0.18);
       color: #E5C88B;
       border: 1px solid rgba(200, 160, 88, 0.4);
+    }
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .dl-btn:hover {
+      border-color: var(--teal);
+      background: #1B333E;
+      color: #FFFFFF;
+    }
+    .dl-btn.primary {
+      border-color: var(--teal);
+      background: var(--teal-deep);
+      color: #FFFFFF;
+    }
+    .dl-btn.primary:hover { background: #266079; }
+
+    /* Video Player */
+    .video-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .video-frame {
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 9 / 16;
+      max-height: 74vh;
+      background: #0D0F0E;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #0D0F0E;
+    }
+    .video-toolbar {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #121614;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 12px;
+    }
+    .speed-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .speed-switch button {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .speed-switch button:hover { color: var(--text); }
+    .speed-switch button.active {
+      background: var(--surface-2);
+      border-color: var(--teal);
+      color: #CBEAF7;
+    }
+    .video-stats {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .chapter-section {
+      width: 100%;
+      max-width: 560px;
+      background: #121614;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .chapter-head {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--teal);
+      margin-bottom: 10px;
+    }
+    .chapter-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chapter-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .chapter-pill:hover {
+      color: var(--text);
+      border-color: rgba(95, 179, 212, 0.55);
+    }
+    .chapter-pill.active {
+      background: var(--teal-deep);
+      border-color: var(--teal);
+      color: #FFFFFF;
+    }
+    .ch-time {
+      font-variant-numeric: tabular-nums;
+      opacity: 0.85;
     }
 
     .controls-bar {
@@ -783,17 +1190,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <header class="topbar">
     <div class="brand">
       <span>🚌 80号慢巴士 · Showcase</span>
-      <span class="brand-badge">1080×1440 手账画廊</span>
+      <span class="brand-badge">图文 · 视频画廊</span>
     </div>
     <nav class="issue-tabs" id="issueTabs"></nav>
   </header>
+
+  <section class="published-drawer" id="publishedDrawer" hidden>
+    <div class="published-drawer-inner" id="publishedDrawerInner"></div>
+  </section>
 
   <section class="controls-bar">
     <div class="post-heading">
       <h1 id="postTitle">加载中...</h1>
       <p id="postMeta"></p>
     </div>
-    <div class="control-group">
+    <div class="control-group" id="postControls">
       <div class="segmented" id="platformSwitch">
         <button data-platform="xhs" class="active">小红书合规版（无码）</button>
         <button data-platform="wechat">微信贴图版（网页二维码）</button>
@@ -802,6 +1213,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <button data-view="carousel" class="active">轮播预览</button>
         <button data-view="grid">全图平铺</button>
       </div>
+    </div>
+    <div class="control-group" id="videoControls" hidden>
+      <div class="segmented" id="videoTrackSwitch"></div>
+      <a class="dl-btn primary" id="downloadMp4Btn" href="#" download>⬇ 下载 MP4</a>
+      <a class="dl-btn" id="downloadSrtBtn" href="#" download hidden>⬇ 字幕 SRT</a>
     </div>
   </section>
 
@@ -842,14 +1258,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       return bestUnpubIdx >= 0 ? bestUnpubIdx : bestIdx;
     }
 
+    const allPublished = POSTS.length > 0 && POSTS.every(p => p.published);
+    const defaultIdx = Math.max(0, pickDefaultPostIdx());
+    const defaultItem = POSTS[defaultIdx];
+
     const state = {
-      postIdx: pickDefaultPostIdx(),
+      postIdx: defaultIdx,
       platform: "xhs",
       view: "carousel",
       slideIdx: 0,
-      copyTab: "xhs"
+      copyTab: "xhs",
+      showPublished: allPublished,
+      videoTrackKey: (defaultItem && defaultItem.kind === "video" && defaultItem.tracks && defaultItem.tracks[0]) ? defaultItem.tracks[0].key : "",
+      playbackRate: 1
     };
-    if (state.postIdx < 0) state.postIdx = 0;
 
     function getCurrentPost() { return POSTS[state.postIdx]; }
 
@@ -859,6 +1281,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const mm = String(Math.floor(s / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function getActiveVideoTrack(item) {
+      if (!item || !item.tracks || !item.tracks.length) return null;
+      return item.tracks.find(t => t.key === state.videoTrackKey) || item.tracks[0];
     }
 
     async function copyToClipboard(text, btn) {
@@ -879,23 +1313,262 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
     }
 
-    function renderTabs() {
-      const el = document.getElementById("issueTabs");
-      el.innerHTML = POSTS.map((p, idx) => {
-        const label = p.isSpecial ? `${p.volLabel} 特别篇` : `${p.volLabel} Showcase`;
-        const pubHtml = p.published ? '<span class="pub-tag">已发</span>' : "";
-        return `
-        <button class="issue-tab ${p.isSpecial ? "special" : ""} ${idx === state.postIdx ? "active" : ""}" data-idx="${idx}">
+    function buildTabHtml(p, idx) {
+      let label = p.volLabel;
+      let typeClass = "";
+      if (p.kind === "video") {
+        label = `🎬 ${p.volLabel} 视频`;
+        typeClass = "video";
+      } else if (p.isSpecial) {
+        label = `${p.volLabel} 特别篇`;
+        typeClass = "special";
+      }
+      const pubHtml = p.published ? '<span class="pub-tag">已发</span>' : "";
+      return `
+        <button class="issue-tab ${typeClass} ${idx === state.postIdx ? "active" : ""}" data-idx="${idx}">
           <span class="status-dot ${p.rendered ? "" : "pending"}"></span>
           <span>${escapeHtml(label)}</span>${pubHtml}
         </button>
       `;
-      }).join("");
-      el.querySelectorAll("button").forEach(btn => {
+    }
+
+    function bindTabClicks(container) {
+      container.querySelectorAll("button.issue-tab[data-idx]").forEach(btn => {
         btn.onclick = () => {
-          state.postIdx = Number(btn.dataset.idx);
+          const nextIdx = Number(btn.dataset.idx);
+          const prevEl = document.getElementById("showcaseVideo");
+          if (prevEl) prevEl.pause();
+          state.postIdx = nextIdx;
           state.slideIdx = 0;
+          const nextItem = getCurrentPost();
+          if (nextItem && nextItem.kind === "video") {
+            state.videoTrackKey = (nextItem.tracks && nextItem.tracks[0]) ? nextItem.tracks[0].key : "";
+          }
           renderAll();
+        };
+      });
+    }
+
+    function renderTabs() {
+      const topEl = document.getElementById("issueTabs");
+      const drawer = document.getElementById("publishedDrawer");
+      const drawerInner = document.getElementById("publishedDrawerInner");
+
+      const unpublished = [];
+      const published = [];
+      POSTS.forEach((p, idx) => {
+        if (p.published) published.push({ p, idx });
+        else unpublished.push({ p, idx });
+      });
+
+      const cur = getCurrentPost();
+      const curIsPublished = Boolean(cur && cur.published);
+
+      let topHtml = unpublished.map(entry => buildTabHtml(entry.p, entry.idx)).join("");
+      if (published.length > 0) {
+        const cls = ["archive-toggle"];
+        if (state.showPublished) cls.push("expanded");
+        if (curIsPublished) cls.push("has-active");
+        let toggleLabel = state.showPublished
+          ? `📦 收起已发布 (${published.length}) ▾`
+          : `📦 已发布 (${published.length}) ▸`;
+        if (!state.showPublished && curIsPublished && cur) {
+          toggleLabel = `📦 已发布 (${published.length}) · 当前 ${cur.volLabel} ▸`;
+        }
+        topHtml += `<button class="${cls.join(" ")}" id="archiveToggle" type="button" aria-expanded="${state.showPublished ? "true" : "false"}">${escapeHtml(toggleLabel)}</button>`;
+      }
+      topEl.innerHTML = topHtml;
+      bindTabClicks(topEl);
+
+      const toggleBtn = document.getElementById("archiveToggle");
+      if (toggleBtn) {
+        toggleBtn.onclick = () => {
+          state.showPublished = !state.showPublished;
+          renderTabs();
+        };
+      }
+
+      if (published.length > 0 && state.showPublished) {
+        drawer.hidden = false;
+        drawerInner.innerHTML = `<span class="published-drawer-label">已发布归档（${published.length} 期）</span>` +
+          published.map(entry => buildTabHtml(entry.p, entry.idx)).join("");
+        bindTabClicks(drawerInner);
+      } else {
+        drawer.hidden = true;
+        drawerInner.innerHTML = "";
+      }
+    }
+
+    function syncVideoDownloadLinks(item, track) {
+      const mp4Btn = document.getElementById("downloadMp4Btn");
+      const srtBtn = document.getElementById("downloadSrtBtn");
+      if (track) {
+        mp4Btn.hidden = false;
+        mp4Btn.href = track.src;
+        mp4Btn.download = track.filename;
+      } else {
+        mp4Btn.hidden = true;
+      }
+      if (item && item.srtUrl) {
+        srtBtn.hidden = false;
+        srtBtn.href = item.srtUrl;
+        srtBtn.download = `${item.slug}-subtitles.srt`;
+      } else {
+        srtBtn.hidden = true;
+      }
+    }
+
+    function syncVideoTrackButtons(item, activeTrack) {
+      const sw = document.getElementById("videoTrackSwitch");
+      if (!item || !item.tracks || !item.tracks.length) {
+        sw.innerHTML = "";
+        return;
+      }
+      sw.innerHTML = item.tracks.map(t => `
+        <button type="button" data-track="${escapeHtml(t.key)}" class="${activeTrack && t.key === activeTrack.key ? "active" : ""}">${escapeHtml(t.label)}</button>
+      `).join("");
+      sw.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => switchVideoTrack(btn.dataset.track);
+      });
+    }
+
+    function updateChapterHighlight(item, currentTime) {
+      const chapters = (item && item.chapters) || [];
+      let activeIdx = -1;
+      for (let i = 0; i < chapters.length; i++) {
+        const ch = chapters[i];
+        const isLast = i === chapters.length - 1;
+        if (currentTime >= ch.start && (isLast || currentTime < ch.end)) {
+          activeIdx = i;
+          break;
+        }
+      }
+      document.querySelectorAll(".chapter-pill[data-ch-idx]").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.chIdx) === activeIdx);
+      });
+    }
+
+    function switchVideoTrack(trackKey) {
+      const item = getCurrentPost();
+      if (!item || item.kind !== "video") return;
+      const track = (item.tracks || []).find(t => t.key === trackKey);
+      if (!track || track.key === state.videoTrackKey) return;
+
+      state.videoTrackKey = track.key;
+      const video = document.getElementById("showcaseVideo");
+      if (!video) {
+        renderViewer();
+        return;
+      }
+
+      const prevTime = video.currentTime || 0;
+      const prevRate = video.playbackRate || state.playbackRate || 1;
+      const wasPlaying = !video.paused && !video.ended;
+
+      video.addEventListener("loadedmetadata", () => {
+        const target = Number.isFinite(video.duration) ? Math.min(prevTime, video.duration) : prevTime;
+        if (target > 0) video.currentTime = target;
+        video.playbackRate = prevRate;
+        if (wasPlaying) video.play().catch(() => {});
+      }, { once: true });
+
+      video.src = track.src;
+      video.load();
+
+      document.querySelectorAll("#videoTrackSwitch button").forEach(b => {
+        b.classList.toggle("active", b.dataset.track === track.key);
+      });
+      const sizeEl = document.getElementById("videoFileSize");
+      if (sizeEl) sizeEl.textContent = `${track.sizeMb.toFixed(2)} MB`;
+      syncVideoDownloadLinks(item, track);
+    }
+
+    function renderVideoViewer(item, panel) {
+      const track = getActiveVideoTrack(item);
+      syncVideoTrackButtons(item, track);
+      syncVideoDownloadLinks(item, track);
+
+      if (!track) {
+        panel.innerHTML = `
+          <div class="empty-state">
+            <div>该视频目录暂未检测到已导出的 MP4 文件</div>
+            <code>videos/${escapeHtml(item.slug)}/dist/</code>
+          </div>
+        `;
+        return;
+      }
+
+      const chapters = item.chapters || [];
+      const chapterHtml = chapters.length ? `
+        <div class="chapter-section">
+          <div class="chapter-head">🎬 章节跳转（${chapters.length} 幕）</div>
+          <div class="chapter-list">
+            ${chapters.map((ch, idx) => `
+              <button type="button" class="chapter-pill" data-ch-idx="${idx}" data-start="${ch.start}">
+                <span class="ch-time">${formatTime(ch.start)}</span>
+                <span>${escapeHtml(ch.title)}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      const speeds = [0.75, 1, 1.25, 1.5];
+      panel.innerHTML = `
+        <div class="video-stage">
+          <div class="video-frame">
+            <video id="showcaseVideo" controls playsinline preload="metadata"${item.poster ? ` poster="${item.poster}"` : ""} src="${track.src}"></video>
+          </div>
+          <div class="video-toolbar">
+            <div class="speed-switch" id="speedSwitch">
+              ${speeds.map(sp => `<button type="button" data-rate="${sp}" class="${sp === state.playbackRate ? "active" : ""}">${sp.toFixed(sp === 1 ? 1 : 2).replace(/\.00$/, ".0").replace(/(\.\d)0$/, "$1")}x</button>`).join("")}
+            </div>
+            <div class="video-stats">
+              <span id="videoTimecode">00:00 / ${formatTime(item.durationSec)}</span>
+              <span>·</span>
+              <span id="videoFileSize">${track.sizeMb.toFixed(2)} MB</span>
+            </div>
+          </div>
+          ${chapterHtml}
+        </div>
+      `;
+
+      const video = document.getElementById("showcaseVideo");
+      const timecodeEl = document.getElementById("videoTimecode");
+      video.playbackRate = state.playbackRate || 1;
+
+      const syncTimecode = () => {
+        const total = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : item.durationSec;
+        timecodeEl.textContent = `${formatTime(video.currentTime)} / ${formatTime(total)}`;
+        updateChapterHighlight(item, video.currentTime || 0);
+      };
+
+      video.addEventListener("loadedmetadata", syncTimecode);
+      video.addEventListener("timeupdate", syncTimecode);
+      video.addEventListener("ratechange", () => {
+        state.playbackRate = video.playbackRate;
+        panel.querySelectorAll("#speedSwitch button").forEach(b => {
+          b.classList.toggle("active", Math.abs(Number(b.dataset.rate) - state.playbackRate) < 0.01);
+        });
+      });
+
+      panel.querySelectorAll("#speedSwitch button").forEach(b => {
+        b.onclick = () => {
+          const rate = Number(b.dataset.rate);
+          state.playbackRate = rate;
+          video.playbackRate = rate;
+          panel.querySelectorAll("#speedSwitch button").forEach(btn => {
+            btn.classList.toggle("active", btn === b);
+          });
+        };
+      });
+
+      panel.querySelectorAll(".chapter-pill[data-start]").forEach(btn => {
+        btn.onclick = () => {
+          const start = Number(btn.dataset.start) || 0;
+          video.currentTime = start;
+          video.play().catch(() => {});
+          updateChapterHighlight(item, start);
         };
       });
     }
@@ -905,6 +1578,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const panel = document.getElementById("viewerPanel");
       if (!post) {
         panel.innerHTML = '<div class="empty-state">未找到任何期数</div>';
+        return;
+      }
+
+      if (post.kind === "video") {
+        renderVideoViewer(post, panel);
         return;
       }
 
@@ -975,7 +1653,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     function stepSlide(delta) {
       const post = getCurrentPost();
-      if (!post) return;
+      if (!post || post.kind !== "post") return;
       const next = state.slideIdx + delta;
       if (next >= 0 && next < post.slides.length) {
         state.slideIdx = next;
@@ -1088,6 +1766,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
     }
 
+    function syncCopySwitchLabels(item) {
+      const isVideo = Boolean(item && item.kind === "video");
+      const xhsBtn = document.querySelector('#copySwitch button[data-copy="xhs"]');
+      const wcBtn = document.querySelector('#copySwitch button[data-copy="wechat"]');
+      if (xhsBtn) xhsBtn.textContent = isVideo ? "小红书视频文案" : "小红书文案";
+      if (wcBtn) wcBtn.textContent = isVideo ? "微信视频号文案" : "公众号文案";
+    }
+
     function syncSegmentButtons() {
       document.querySelectorAll("#platformSwitch button").forEach(b =>
         b.classList.toggle("active", b.dataset.platform === state.platform)
@@ -1102,16 +1788,26 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     function renderAll() {
       const post = getCurrentPost();
+      const isVideo = Boolean(post && post.kind === "video");
+      document.getElementById("postControls").hidden = isVideo;
+      document.getElementById("videoControls").hidden = !isVideo;
+
       document.getElementById("postTitle").textContent = post ? `${post.volLabel}｜${post.title}` : "80号慢巴士";
       const metaEl = document.getElementById("postMeta");
       if (post) {
         const badgeClass = post.published ? "is-published" : "is-draft";
         const badgeText = post.published ? "已发布" : "待发布";
-        metaEl.innerHTML = `<span class="pub-status-badge ${badgeClass}">${badgeText}</span>${escapeHtml(post.seriesTag)} · 微信版 ${post.wechatCount}/${post.totalSlides} 张 · 小红书版 ${post.xhsCount}/${post.totalSlides} 张`;
+        if (isVideo) {
+          const trackCount = (post.tracks || []).length;
+          metaEl.innerHTML = `<span class="pub-status-badge ${badgeClass}">${badgeText}</span>${escapeHtml(post.seriesTag)} · ${escapeHtml(post.resolution)} · ${post.fps}fps · ${formatTime(post.durationSec)} · ${trackCount} 个音轨版本`;
+        } else {
+          metaEl.innerHTML = `<span class="pub-status-badge ${badgeClass}">${badgeText}</span>${escapeHtml(post.seriesTag)} · 微信版 ${post.wechatCount}/${post.totalSlides} 张 · 小红书版 ${post.xhsCount}/${post.totalSlides} 张`;
+        }
       } else {
         metaEl.textContent = "";
       }
       renderTabs();
+      syncCopySwitchLabels(post);
       syncSegmentButtons();
       renderViewer();
       renderCopy();
@@ -1132,6 +1828,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     document.querySelectorAll("#copySwitch button").forEach(b => {
       b.onclick = () => {
         state.copyTab = b.dataset.copy;
+        const cur = getCurrentPost();
+        if (cur && cur.kind === "video") {
+          syncSegmentButtons();
+          renderCopy();
+          return;
+        }
         state.platform = state.copyTab;
         syncSegmentButtons();
         renderViewer();
@@ -1140,7 +1842,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     });
 
     window.addEventListener("keydown", (e) => {
-      if (state.view !== "carousel") return;
+      const cur = getCurrentPost();
+      if (!cur || cur.kind !== "post" || state.view !== "carousel") return;
       if (e.key === "ArrowLeft") stepSlide(-1);
       if (e.key === "ArrowRight") stepSlide(1);
     });
@@ -1154,10 +1857,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
 def build_showcase() -> Path:
     posts = collect_posts()
-    posts_json = json.dumps(posts, ensure_ascii=False).replace("</script>", "<\\/script>")
+    videos = collect_videos()
+    items = posts + videos
+    posts_json = json.dumps(items, ensure_ascii=False).replace("</script>", "<\\/script>")
     html = HTML_TEMPLATE.replace("__POSTS_JSON__", posts_json)
     OUTPUT_HTML.write_text(html, encoding="utf-8")
-    print(f"Showcase built -> {OUTPUT_HTML} ({len(posts)} posts indexed)")
+    print(f"Showcase built -> {OUTPUT_HTML} ({len(posts)} posts, {len(videos)} videos indexed)")
     return OUTPUT_HTML
 
 

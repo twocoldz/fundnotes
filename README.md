@@ -22,7 +22,7 @@ fundnotes/
 ├── README.md                              # 项目概览、Vol.01–30 总索引与出图说明
 ├── .gitignore                             # 忽略临时与构建缓存文件
 ├── .github/workflows/                     # 自动渲染、画廊刷新及移动端主线/特别篇生成与修订工作流
-├── showcase.html                          # 全期交互式双平台手账图库与文案一键复制画廊
+├── showcase.html                          # 全期图文与视频交互式画廊（已发布默认收折 + 一键复制文案）
 ├── assets/
 │   ├── brand/                             # 「八十分记账」Logo 与网页版二维码（webapp-qrcode.png）
 │   ├── mascot/                            # 原创手绘 IP「80号慢巴士」与「阿慢车长」透明素材
@@ -35,7 +35,7 @@ fundnotes/
 ├── scripts/
 │   ├── process_mascot.py                  # 边缘洪水填充抠图脚本（生成透明 RGBA 吉祥物素材）
 │   ├── render_post.py                     # 双平台渲染器（字体检查、溢出校验、小红书合规与字数门禁）
-│   ├── build_showcase.py                  # 生成与刷新交互式 showcase.html（含已发布徽章）
+│   ├── build_showcase.py                  # 生成与刷新交互式 showcase.html（图文/视频双支持、已发布收折）
 │   ├── generate_post.py / revise_post.py  # 自动化内容生成与修订脚本
 └── posts/
     ├── 001-fund-categories/               # Vol.01：基金 5 大类别（已发布）
