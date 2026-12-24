@@ -22,6 +22,7 @@ fundnotes/
 ├── README.md                              # 项目概览、Vol.01–30 总索引与出图说明
 ├── .gitignore                             # 忽略临时与构建缓存文件
 ├── .github/workflows/                     # 自动渲染、画廊刷新及移动端主线/特别篇生成与修订工作流
+├── .agents/skills/fundnotes-flow-video/   # 项目级 Google Flow（方案 A）视频工作流 Skill 与提示词模板
 ├── showcase.html                          # 全期图文与视频交互式画廊（已发布默认收折 + 一键复制文案）
 ├── assets/
 │   ├── brand/                             # 「八十分记账」Logo 与网页版二维码（webapp-qrcode.png）
@@ -29,13 +30,15 @@ fundnotes/
 │   └── fonts/                             # 内置霞鹜文楷（LXGWWenKai-Regular/Bold.ttf）
 ├── docs/
 │   ├── content-plan.md                    # 30 期完整课表、爆款复盘方法论与功能映射
-│   └── style-guide.md                     # Style C 霞鹜文楷手账视觉规范、配色与双平台合规红线
+│   ├── style-guide.md                     # Style C 霞鹜文楷手账视觉规范、配色与双平台合规红线
+│   └── google-flow-guide.md               # 本地电脑 Google Flow（antigravity-flow）初始化与混合合成手册
 ├── templates/
 │   └── style-c-notebook.html              # 3:4 霞鹜文楷轻手绘方格手账模板（1080×1440，100% 离线）
 ├── scripts/
 │   ├── process_mascot.py                  # 边缘洪水填充抠图脚本（生成透明 RGBA 吉祥物素材）
 │   ├── render_post.py                     # 双平台渲染器（字体检查、溢出校验、小红书合规与字数门禁）
 │   ├── build_showcase.py                  # 生成与刷新交互式 showcase.html（图文/视频双支持、已发布收折）
+│   ├── compose_flow_video.py              # Google Flow 片段 Style C 混合/独立 FFmpeg 合成器（零 numpy）
 │   ├── generate_post.py / revise_post.py  # 自动化内容生成与修订脚本
 └── posts/
     ├── 001-fund-categories/               # Vol.01：基金 5 大类别（已发布）
@@ -124,3 +127,11 @@ python3 scripts/build_showcase.py
 | :--- | :--- | :--- | :--- |
 | **V01** | 2026 资产配置实测：跌宕一年里，如何把波动降掉 75%？（含相关性拆解与两年再平衡彩蛋） | `148.99s` · `1080×1920` · 30fps | [脚本与双平台文案](videos/v01-asset-allocation-2026/script.md) · [主成片（旁白+配乐）](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-vertical.mp4) · [纯音乐版](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-bgm-only.mp4) · [字幕 SRT](videos/v01-asset-allocation-2026/dist/subtitles.srt) |
 | **V02** | 2026 美股资产配置实测：避开伪分散，把波动降掉 75%！（含标普/纳指高相关、长短美债对比与两年再平衡） | `174.56s` · `1080×1920` · 30fps | [脚本与双平台文案](videos/v02-us-asset-allocation-2026/script.md) · [主成片（旁白+配乐）](videos/v02-us-asset-allocation-2026/dist/us-asset-allocation-2026-vertical.mp4) · [纯音乐版](videos/v02-us-asset-allocation-2026/dist/us-asset-allocation-2026-bgm-only.mp4) · [字幕 SRT](videos/v02-us-asset-allocation-2026/dist/subtitles.srt) |
+
+> **Google Flow 混合 B-roll 扩展（本地电脑 · 方案 A）**：支持在本地 Antigravity IDE/App 中配合 `WeZZard/antigravity-flow` 插件与项目 Skill [`.agents/skills/fundnotes-flow-video/`](.agents/skills/fundnotes-flow-video/SKILL.md) 生成「80号慢巴士 / 阿慢车长」动效短片，再由 [`scripts/compose_flow_video.py`](scripts/compose_flow_video.py) 无损合入现有 Style C 数据视频（详见 [本地初始化与操作手册](docs/google-flow-guide.md)）：
+>
+> ```bash
+> python3 scripts/compose_flow_video.py videos/<slug> --init-template --mode hybrid
+> python3 scripts/compose_flow_video.py videos/<slug> --validate
+> python3 scripts/compose_flow_video.py videos/<slug> --update-showcase
+> ```

@@ -9,3 +9,7 @@ node_modules/
 .playwright-browsers/
 videos/**/audio/
 videos/**/preview/
+videos/**/flow/tmp*/
+videos/**/flow/clips/*.mp4
+videos/**/flow/clips/*.mov
+videos/**/flow/clips/*.gif
