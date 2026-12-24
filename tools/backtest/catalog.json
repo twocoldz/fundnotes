@@ -1,0 +1,449 @@
+{
+  "version": 1,
+  "brand": "80号慢巴士",
+  "disclaimer": "历史回测仅供资产配置科普参考，不构成任何投资建议，过往业绩不代表未来表现。",
+  "default_start_fetch": "2021-12-20",
+  "default_trim_anchor": "2021-12-31",
+  "markets": {
+    "cn": {
+      "label": "人民币资产池（A股 / 港股 / QDII）",
+      "short_label": "CN/HK/QDII",
+      "currency": "CNY",
+      "currency_symbol": "¥",
+      "cagr_days": 242,
+      "vol_days": 252,
+      "risk_free_pct": 1.5,
+      "anchor": "csi300_etf",
+      "default_preset": "v01_balanced",
+      "default_benchmark_asset": "csi300_etf",
+      "assets": [
+        {
+          "key": "csi300_etf",
+          "source": "yahoo",
+          "code": "510300.SS",
+          "label": "沪深300(含息)",
+          "short_label": "沪深300",
+          "group": "A股宽基",
+          "color": "#C25D48",
+          "note": "含分红再投资宽基ETF复权代理"
+        },
+        {
+          "key": "csi500_etf",
+          "source": "yahoo",
+          "code": "510500.SS",
+          "label": "中证500",
+          "short_label": "中证500",
+          "group": "A股宽基",
+          "color": "#9E5A63",
+          "note": "中盘成长宽基ETF复权代理"
+        },
+        {
+          "key": "csi1000_etf",
+          "source": "yahoo",
+          "code": "512100.SS",
+          "label": "中证1000",
+          "short_label": "中证1000",
+          "group": "A股宽基",
+          "color": "#8D5B78",
+          "note": "小盘弹性宽基ETF复权代理"
+        },
+        {
+          "key": "chinext_etf",
+          "source": "yahoo",
+          "code": "159915.SZ",
+          "label": "创业板指",
+          "short_label": "创业板",
+          "group": "成长风格",
+          "color": "#7D5BA6",
+          "note": "创业板成长ETF复权代理"
+        },
+        {
+          "key": "star50_etf",
+          "source": "yahoo",
+          "code": "588000.SS",
+          "label": "科创50",
+          "short_label": "科创50",
+          "group": "成长风格",
+          "color": "#6B5876",
+          "note": "科创板硬科技ETF复权代理"
+        },
+        {
+          "key": "div_tr",
+          "source": "yahoo",
+          "code": "515080.SS",
+          "label": "中证红利(含息)",
+          "short_label": "中证红利",
+          "group": "红利价值",
+          "color": "#5A8268",
+          "note": "中证红利ETF复权代理，含分红再投资"
+        },
+        {
+          "key": "div_lowvol",
+          "source": "yahoo",
+          "code": "512890.SS",
+          "label": "红利低波(含息)",
+          "short_label": "红利低波",
+          "group": "红利价值",
+          "color": "#3E6E58",
+          "note": "红利低波ETF复权代理，含分红再投资"
+        },
+        {
+          "key": "hsi",
+          "source": "yahoo",
+          "code": "^HSI",
+          "label": "恒生指数",
+          "short_label": "恒生指数",
+          "group": "港股宽基",
+          "color": "#4A657A",
+          "note": "香港恒生价格指数（节假日按前值填充）"
+        },
+        {
+          "key": "hstech",
+          "source": "yahoo",
+          "code": "3033.HK",
+          "label": "恒生科技",
+          "short_label": "恒生科技",
+          "group": "港股宽基",
+          "color": "#665678",
+          "note": "港股恒生科技ETF复权代理（港币口径，节假日按前值填充）"
+        },
+        {
+          "key": "cn_gov_bond",
+          "source": "yahoo",
+          "code": "511010.SS",
+          "label": "国债(5年)",
+          "short_label": "五年国债",
+          "group": "固收压舱",
+          "color": "#5E6B64",
+          "note": "5年期国债ETF复权代理（低波压舱）"
+        },
+        {
+          "key": "cn_short_bond",
+          "source": "yahoo",
+          "code": "511360.SS",
+          "label": "短融/短债",
+          "short_label": "短融短债",
+          "group": "固收压舱",
+          "color": "#7B8C82",
+          "note": "短融ETF净值内置收益累加，作现金/短债压舱代理"
+        },
+        {
+          "key": "cn_10y_bond",
+          "source": "yahoo",
+          "code": "511260.SS",
+          "label": "十年国债",
+          "short_label": "十年国债",
+          "group": "固收压舱",
+          "color": "#4A7368",
+          "note": "十年期国债ETF复权代理"
+        },
+        {
+          "key": "cn_gold",
+          "source": "yahoo",
+          "code": "518880.SS",
+          "label": "国内黄金",
+          "short_label": "国内黄金",
+          "group": "大宗商品",
+          "color": "#C28B2C",
+          "note": "跟踪上海金Au99.99的人民币黄金ETF代理"
+        },
+        {
+          "key": "qdii_sp500",
+          "source": "yahoo",
+          "code": "513500.SS",
+          "label": "标普500(QDII)",
+          "short_label": "标普QDII",
+          "group": "海外QDII",
+          "color": "#3D6A8A",
+          "note": "场内人民币计价标普500 QDII代理（含汇率与溢价波动）"
+        },
+        {
+          "key": "qdii_ndx",
+          "source": "yahoo",
+          "code": "513100.SS",
+          "label": "纳指100(QDII)",
+          "short_label": "纳指QDII",
+          "group": "海外QDII",
+          "color": "#524B7A",
+          "note": "场内人民币计价纳指100 QDII代理（含汇率与溢价波动）"
+        }
+      ]
+    },
+    "us": {
+      "label": "美元资产池（美股 / 美债 / 黄金）",
+      "short_label": "US USD",
+      "currency": "USD",
+      "currency_symbol": "$",
+      "cagr_days": 252,
+      "vol_days": 252,
+      "risk_free_pct": 3.5,
+      "anchor": "intersection",
+      "default_preset": "v02_balanced",
+      "default_benchmark_asset": "us_sp500",
+      "assets": [
+        {
+          "key": "us_sp500",
+          "source": "yahoo",
+          "code": "SPY",
+          "label": "标普500",
+          "short_label": "标普500",
+          "group": "美股宽基",
+          "color": "#C25D48",
+          "note": "美元含分红再投资全收益复权口径"
+        },
+        {
+          "key": "us_ndx100",
+          "source": "yahoo",
+          "code": "QQQ",
+          "label": "纳指100",
+          "short_label": "纳指100",
+          "group": "美股科技",
+          "color": "#6B5876",
+          "note": "美元含分红再投资全收益复权口径"
+        },
+        {
+          "key": "us_div",
+          "source": "yahoo",
+          "code": "SCHD",
+          "label": "美股红利",
+          "short_label": "美股红利",
+          "group": "价值红利",
+          "color": "#5A8268",
+          "note": "美国高股息质量因子ETF美元全收益"
+        },
+        {
+          "key": "us_vxus",
+          "source": "yahoo",
+          "code": "VXUS",
+          "label": "非美全球股",
+          "short_label": "非美全球",
+          "group": "全球分散",
+          "color": "#3D6A8A",
+          "note": "除美国外发达及新兴市场股票全收益"
+        },
+        {
+          "key": "us_cash",
+          "source": "yahoo",
+          "code": "SGOV",
+          "label": "超短美债(0-3M)",
+          "short_label": "超短美债",
+          "group": "短债现金",
+          "color": "#7B8C82",
+          "note": "0-3个月美国国债现金等价物"
+        },
+        {
+          "key": "us_short_bond",
+          "source": "yahoo",
+          "code": "SHY",
+          "label": "短期美债(1-3Y)",
+          "short_label": "短期美债",
+          "group": "短债现金",
+          "color": "#5E6B64",
+          "note": "1-3年美国国债低波压舱代理"
+        },
+        {
+          "key": "us_mid_bond",
+          "source": "yahoo",
+          "code": "IEF",
+          "label": "中期美债(7-10Y)",
+          "short_label": "中期美债",
+          "group": "中长美债",
+          "color": "#4A7368",
+          "note": "7-10年美国国债全收益"
+        },
+        {
+          "key": "us_long_bond",
+          "source": "yahoo",
+          "code": "TLT",
+          "label": "超长美债(20Y+)",
+          "short_label": "超长美债",
+          "group": "中长美债",
+          "color": "#4A657A",
+          "note": "20年以上超长期美国国债（高久期波动）"
+        },
+        {
+          "key": "us_agg_bond",
+          "source": "yahoo",
+          "code": "AGG",
+          "label": "美国综合债",
+          "short_label": "美国综债",
+          "group": "中长美债",
+          "color": "#6B7D75",
+          "note": "美国投资级综合债券全收益"
+        },
+        {
+          "key": "us_gold",
+          "source": "yahoo",
+          "code": "GLD",
+          "label": "国际黄金",
+          "short_label": "国际黄金",
+          "group": "大宗商品",
+          "color": "#C28B2C",
+          "note": "美元计价现货黄金ETF代理"
+        }
+      ]
+    }
+  },
+  "presets": {
+    "cn": [
+      {
+        "id": "v01_balanced",
+        "label": "V01 均衡示范组合",
+        "description": "50%国债(5年)压舱 + 15%沪深300(含息) + 15%中证红利 + 10%恒生 + 10%黄金",
+        "weights": {
+          "cn_gov_bond": 50,
+          "csi300_etf": 15,
+          "div_tr": 15,
+          "hsi": 10,
+          "cn_gold": 10
+        },
+        "rebalance": "quarterly",
+        "benchmark": {
+          "mode": "custom",
+          "label": "等权伪分散(25%×4)",
+          "weights": {
+            "csi300_etf": 25,
+            "hsi": 25,
+            "cn_gold": 25,
+            "cn_gov_bond": 25
+          },
+          "rebalance": "none"
+        }
+      },
+      {
+        "id": "cn_global_80",
+        "label": "80分全天候(人民币全球)",
+        "description": "45%国债(5年) + 15%中证红利 + 15%标普QDII + 10%沪深300 + 5%纳指QDII + 10%黄金",
+        "weights": {
+          "cn_gov_bond": 45,
+          "div_tr": 15,
+          "qdii_sp500": 15,
+          "csi300_etf": 10,
+          "qdii_ndx": 5,
+          "cn_gold": 10
+        },
+        "rebalance": "quarterly",
+        "benchmark": {
+          "mode": "asset",
+          "asset": "csi300_etf"
+        }
+      },
+      {
+        "id": "cn_permanent",
+        "label": "中国改良永久组合",
+        "description": "股票/十年国债/短融短债/黄金各 25%，每年再平衡一次",
+        "weights": {
+          "csi300_etf": 25,
+          "cn_10y_bond": 25,
+          "cn_short_bond": 25,
+          "cn_gold": 25
+        },
+        "rebalance": "yearly",
+        "benchmark": {
+          "mode": "asset",
+          "asset": "csi300_etf"
+        }
+      },
+      {
+        "id": "cn_bond_plus",
+        "label": "稳健红利固收+",
+        "description": "70%国债(5年) + 20%红利低波 + 10%国内黄金",
+        "weights": {
+          "cn_gov_bond": 70,
+          "div_lowvol": 20,
+          "cn_gold": 10
+        },
+        "rebalance": "quarterly",
+        "benchmark": {
+          "mode": "asset",
+          "asset": "cn_gov_bond"
+        }
+      },
+      {
+        "id": "v01_equal_trap",
+        "label": "等权伪分散反面教材",
+        "description": "沪深300/恒生/黄金/国债(5年)各 25% 不调仓，观察高波风险占比",
+        "weights": {
+          "csi300_etf": 25,
+          "hsi": 25,
+          "cn_gold": 25,
+          "cn_gov_bond": 25
+        },
+        "rebalance": "none",
+        "benchmark": {
+          "mode": "no_rebalance"
+        }
+      }
+    ],
+    "us": [
+      {
+        "id": "v02_balanced",
+        "label": "V02 美股均衡示范",
+        "description": "50%短期美债压舱 + 15%标普500 + 15%美股红利 + 10%纳指100 + 10%黄金",
+        "weights": {
+          "us_short_bond": 50,
+          "us_sp500": 15,
+          "us_div": 15,
+          "us_ndx100": 10,
+          "us_gold": 10
+        },
+        "rebalance": "quarterly",
+        "benchmark": {
+          "mode": "custom",
+          "label": "等权伪分散(25%×4)",
+          "weights": {
+            "us_sp500": 25,
+            "us_ndx100": 25,
+            "us_gold": 25,
+            "us_long_bond": 25
+          },
+          "rebalance": "none"
+        }
+      },
+      {
+        "id": "us_60_40",
+        "label": "经典 60/40 股债",
+        "description": "60%标普500 + 40%美国综合债，年度再平衡",
+        "weights": {
+          "us_sp500": 60,
+          "us_agg_bond": 40
+        },
+        "rebalance": "yearly",
+        "benchmark": {
+          "mode": "asset",
+          "asset": "us_sp500"
+        }
+      },
+      {
+        "id": "us_permanent",
+        "label": "美版永久组合",
+        "description": "标普/超长美债/超短美债/国际黄金各 25%，年度再平衡",
+        "weights": {
+          "us_sp500": 25,
+          "us_long_bond": 25,
+          "us_cash": 25,
+          "us_gold": 25
+        },
+        "rebalance": "yearly",
+        "benchmark": {
+          "mode": "asset",
+          "asset": "us_sp500"
+        }
+      },
+      {
+        "id": "us_tech_trap",
+        "label": "标普+纳指伪分散对照",
+        "description": "50%标普500 + 50%纳指100，感受高达 0.95 相关性的同步起伏",
+        "weights": {
+          "us_sp500": 50,
+          "us_ndx100": 50
+        },
+        "rebalance": "none",
+        "benchmark": {
+          "mode": "asset",
+          "asset": "us_sp500"
+        }
+      }
+    ]
+  }
+}

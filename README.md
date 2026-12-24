@@ -137,3 +137,34 @@ python3 scripts/build_showcase.py
 > python3 scripts/compose_flow_video.py videos/<slug> --validate
 > python3 scripts/compose_flow_video.py videos/<slug> --update-showcase
 > ```
+
+---
+
+## 七、资产配置回测工具（Web 交互版 + CLI 内容生产版）
+
+将 V01 / V02 视频中的真实日线回测管线抽离为共享工具，统一使用 **Yahoo Finance 含息复权日线（全收益代理）**，覆盖 **人民币（A 股 / 港股 / QDII 共 15 只）** 与 **美元（美股 / 美债 / 黄金共 10 只）** 两个 5 年期资产池：
+
+### 1. 交互式 Web 回测实验室（方案 A · [`backtest.html`](backtest.html)）
+- **在线访问（GitHub Pages）**：[`https://twocoldz.github.io/fundnotes/backtest.html`](https://twocoldz.github.io/fundnotes/backtest.html)（也可在本地直接双击打开，零 `fetch()` 依赖、离线可用）。
+- **核心能力**：自由调配权重与基准对照、切换 1/2/3/5 年及自定义区间、支持一次性投入与**每月定投（XIRR）**、5 种再平衡策略与交易摩擦成本、实时展示**净值/金额/水下回撤曲线、波动风险贡献拆解、相关性热力图与「阿慢车长诊断」**，并支持 URL 链接分享、`隐藏代码（小红书合规）` 开关以及一键导出 Style C `1080×1440` 手账图 PNG / CLI 配置 JSON / Markdown 核验表 / 日线 CSV。
+- **每日自动更新**：[`.github/workflows/update-backtest-data.yml`](.github/workflows/update-backtest-data.yml) 于每个工作日 `22:30 UTC`（北京时间次日 `06:30`）运行 `sync-data` 刷新 `tools/backtest/data/market_bundle.{json,js}`。
+
+### 2. 内容生产 CLI 工具（方案 B · [`scripts/backtest_tool.py`](scripts/backtest_tool.py)）
+> 零 `numpy` / `matplotlib` / `pyyaml` 依赖（纯 Python 3.12 标准库 + Pillow）。
+
+```bash
+# 刷新 5 年日线共享数据包（market_bundle.json / market_bundle.js）
+python3 scripts/backtest_tool.py sync-data
+
+# 查看内置资产池（CN/HK/QDII + US）
+python3 scripts/backtest_tool.py list-assets
+
+# 按 JSON 配置运行回测，输出核验报告、对齐 CSV 与 4 张 Style C 1080×1440 卡片
+python3 scripts/backtest_tool.py run tools/backtest/configs/v01-cn-2026.json --out out/v01 --platform both
+python3 scripts/backtest_tool.py run tools/backtest/configs/v02-us-2026.json --out out/v02 --platform both
+python3 scripts/backtest_tool.py run tools/backtest/configs/cn-5y-cycle.json --out out/cn5y --platform both
+```
+
+- 资产池与预设方案：[`tools/backtest/catalog.json`](tools/backtest/catalog.json)（CLI 配置模板位于 `tools/backtest/configs/`）。
+- 核心模块：[`scripts/backtest_engine.py`](scripts/backtest_engine.py)（与 [`tools/backtest/engine.js`](tools/backtest/engine.js) 保持一致算法口径）、[`scripts/backtest_cards.py`](scripts/backtest_cards.py)（纯 Pillow 手账卡片渲染，自动执行小红书禁用词与代码泄露检查）。
+

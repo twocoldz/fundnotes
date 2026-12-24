@@ -1,0 +1,47 @@
+{
+  "id": "v02-us-2026",
+  "title": "2026 美股资产配置实测：避开伪分散，稳步降波动",
+  "subtitle": "美元含息全收益复权日线 · 起点统一设为 100",
+  "market": "us",
+  "start_date": "2025-12-31",
+  "end_date": "latest",
+  "extra_windows": [
+    {
+      "key": "y2025",
+      "label": "2025 全年",
+      "start_date": "2024-12-31",
+      "end_date": "2025-12-31"
+    },
+    {
+      "key": "y2025_2026",
+      "label": "2025–2026 两年周期",
+      "start_date": "2024-12-31",
+      "end_date": "latest"
+    }
+  ],
+  "initial_capital": 100000,
+  "dca_monthly": 0,
+  "fee_bps": 0,
+  "rebalance": "quarterly",
+  "threshold_pct": 5.0,
+  "hero_label": "均衡组合(季调)",
+  "weights": {
+    "us_short_bond": 50,
+    "us_sp500": 15,
+    "us_div": 15,
+    "us_ndx100": 10,
+    "us_gold": 10
+  },
+  "benchmark": {
+    "label": "等权伪分散(25%×4)",
+    "weights": {
+      "us_sp500": 25,
+      "us_ndx100": 25,
+      "us_gold": 25,
+      "us_long_bond": 25
+    },
+    "rebalance": "none"
+  },
+  "compare_assets": ["us_sp500", "us_ndx100", "us_div", "us_short_bond", "us_long_bond", "us_gold"],
+  "show_codes_in_wechat": true
+}

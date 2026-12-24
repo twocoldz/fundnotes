@@ -1,0 +1,42 @@
+{
+  "id": "cn-5y-cycle",
+  "title": "五年完整周期实测：80分全天候如何穿越牛熊？",
+  "subtitle": "2022–2026 人民币全球多资产复权日线（含再平衡）",
+  "market": "cn",
+  "start_date": "2021-12-31",
+  "end_date": "latest",
+  "extra_windows": [
+    {
+      "key": "y2025_2026",
+      "label": "近两年(2025–2026)",
+      "start_date": "2024-12-31",
+      "end_date": "latest"
+    }
+  ],
+  "initial_capital": 100000,
+  "dca_monthly": 0,
+  "fee_bps": 10,
+  "rebalance": "quarterly",
+  "threshold_pct": 5.0,
+  "hero_label": "80分全天候",
+  "weights": {
+    "cn_gov_bond": 45,
+    "div_tr": 15,
+    "qdii_sp500": 15,
+    "csi300_etf": 10,
+    "qdii_ndx": 5,
+    "cn_gold": 10
+  },
+  "benchmark": {
+    "label": "等权伪分散(25%×4)",
+    "weights": {
+      "csi300_etf": 25,
+      "hsi": 25,
+      "cn_gold": 25,
+      "cn_gov_bond": 25
+    },
+    "rebalance": "none"
+  },
+  "compare_assets": ["csi300_etf", "div_tr", "qdii_sp500", "qdii_ndx", "cn_gov_bond", "cn_gold"],
+  "show_codes_in_wechat": true
+}

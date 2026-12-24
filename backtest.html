@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>80号慢巴士 · 资产配置回测实验室</title>
+  <meta name="description" content="基于真实 5 年日线复权行情的交互式多资产回测工具，支持波动风险贡献拆解、相关性热力图、定投 XIRR、再平衡对比与 Style C 手账图一键导出。" />
+  <link rel="stylesheet" href="tools/backtest/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">80</span>
+        <div class="brand-title-wrap">
+          <div class="brand-title">80号慢巴士 · 回测实验室</div>
+          <div class="brand-sub">用真实日线数据检验分散效果、相关性与再平衡纪律</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <label class="switch-label" for="hideCodesToggle" title="开启后隐藏底层 ETF/指数代码，方便小红书等合规出图">
+          <input type="checkbox" id="hideCodesToggle" checked />
+          <span>隐藏代码（小红书合规）</span>
+        </label>
+        <button class="btn" id="shareLinkBtn" type="button">复制分享链接</button>
+        <a class="btn subtle" href="showcase.html">返回图文视频画廊</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Control Sidebar -->
+    <aside class="sidebar" aria-label="回测参数设置">
+      <section class="card control-card">
+        <div class="section-head">
+          <h2 class="section-title"><span class="accent-dot"></span>市场与预设方案</h2>
+        </div>
+        <div class="segmented" id="marketSwitch" role="tablist" aria-label="选择市场资产池">
+          <button type="button" data-market="cn" class="active">人民币 (CN/HK/QDII)</button>
+          <button type="button" data-market="us">美元资产 (US)</button>
+        </div>
+        <div class="pill-row" id="presetPills" style="margin-top:10px;"></div>
+      </section>
+
+      <section class="card control-card">
+        <div class="section-head">
+          <h2 class="section-title"><span class="accent-dot"></span>组合配比（自动归一化）</h2>
+          <div style="display:flex;gap:5px;">
+            <button class="btn subtle small" id="equalWeightsBtn" type="button">一键等权</button>
+            <button class="btn subtle small" id="normalizeWeightsBtn" type="button">归至100%</button>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="heroNameInput">组合名称（导出卡片标题）</label>
+          <input id="heroNameInput" type="text" maxlength="20" placeholder="例如：我的均衡组合" />
+        </div>
+        <div class="weight-bar-wrap">
+          <div class="weight-bar-meta">
+            <span class="section-note">当前资金分布</span>
+            <span id="weightTotalStatus" class="weight-status ok num">合计 100.0% ✓</span>
+          </div>
+          <div class="weight-bar-track" id="weightBarTrack"></div>
+        </div>
+        <div class="weight-list" id="weightList"></div>
+        <details class="add-asset-details">
+          <summary>添加其他资产（宽基 / 成长 / 红利 / 债 / 黄金 / QDII）</summary>
+          <div class="asset-group-wrap" id="addAssetGroups"></div>
+        </details>
+      </section>
+
+      <section class="card control-card">
+        <div class="section-head">
+          <h2 class="section-title"><span class="accent-dot"></span>区间与投入方式</h2>
+        </div>
+        <div class="pill-row" id="rangePills">
+          <button type="button" class="pill-btn active" data-range="y2026">2026年</button>
+          <button type="button" class="pill-btn" data-range="y2">近2年</button>
+          <button type="button" class="pill-btn" data-range="y3">近3年</button>
+          <button type="button" class="pill-btn" data-range="y5">近5年全周期</button>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="startDateInput">起点日期</label>
+            <input id="startDateInput" type="date" />
+          </div>
+          <div class="field">
+            <label for="endDateInput">结束日期</label>
+            <input id="endDateInput" type="date" />
+          </div>
+        </div>
+        <div class="segmented" id="investModeSwitch" style="margin-top:10px;">
+          <button type="button" data-mode="lump" class="active">一次性投入</button>
+          <button type="button" data-mode="dca">每月定投 (DCA)</button>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="initialCapitalInput">初始本金</label>
+            <input id="initialCapitalInput" class="num" type="number" min="0" step="1000" />
+          </div>
+          <div class="field" id="dcaFieldWrap" hidden>
+            <label for="dcaMonthlyInput">每月定投额</label>
+            <input id="dcaMonthlyInput" class="num" type="number" min="0" step="500" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card control-card">
+        <div class="section-head">
+          <h2 class="section-title"><span class="accent-dot"></span>再平衡与对照基准</h2>
+        </div>
+        <div class="pill-row" id="rebalancePills">
+          <button type="button" class="pill-btn" data-rebal="none">不调仓</button>
+          <button type="button" class="pill-btn" data-rebal="monthly">按月</button>
+          <button type="button" class="pill-btn active" data-rebal="quarterly">按季</button>
+          <button type="button" class="pill-btn" data-rebal="yearly">按年</button>
+          <button type="button" class="pill-btn" data-rebal="threshold">偏离阈值</button>
+        </div>
+        <div class="field-grid">
+          <div class="field" id="thresholdWrap" hidden>
+            <label for="thresholdInput">单资产偏离阈值 (%)</label>
+            <input id="thresholdInput" class="num" type="number" min="1" max="30" step="1" value="5" />
+          </div>
+          <div class="field">
+            <label for="feeSelect">调仓单边摩擦成本</label>
+            <select id="feeSelect">
+              <option value="0">0 bps（理想无费）</option>
+              <option value="10">10 bps（0.10%）</option>
+              <option value="20">20 bps（0.20%）</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-grid" style="margin-top:8px;">
+          <div class="field">
+            <label for="benchModeSelect">对照基准</label>
+            <select id="benchModeSelect">
+              <option value="custom" id="benchModeCustomOpt">预设基准组合</option>
+              <option value="asset">单买宽基/单资产</option>
+              <option value="none">不叠加额外基准</option>
+            </select>
+          </div>
+          <div class="field" id="benchAssetWrap" hidden>
+            <label for="benchAssetSelect">单资产基准</label>
+            <select id="benchAssetSelect"></select>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Results Area -->
+    <div class="results-col">
+      <header class="hero-header">
+        <div>
+          <h1 id="heroTitle">正在加载回测数据…</h1>
+          <p class="hero-meta" id="heroMeta">请稍候，正在读取本地 5 年日线数据包。</p>
+        </div>
+        <span class="data-stamp num" id="sourceStamp">离线数据包</span>
+      </header>
+
+      <section class="kpi-grid" id="kpiGrid" aria-label="核心回测指标"></section>
+
+      <section class="card">
+        <div class="chart-toolbar">
+          <div>
+            <h2 class="section-title"><span class="accent-dot"></span>动态走势回放</h2>
+            <p class="section-note">移动鼠标或手指查看每日数值；金色圆点代表触发再平衡</p>
+          </div>
+          <div class="segmented" id="chartViewSwitch">
+            <button type="button" data-view="nav" class="active">净值 (起点=100)</button>
+            <button type="button" data-view="wealth">真实金额走势</button>
+            <button type="button" data-view="drawdown">水下回撤曲线</button>
+          </div>
+        </div>
+        <div class="chart-stage">
+          <canvas id="mainChartCanvas" aria-label="资产配置净值走势图"></canvas>
+          <div class="chart-tooltip" id="chartTooltip" hidden></div>
+        </div>
+        <div class="legend-strip" id="legendStrip"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title"><span class="accent-dot"></span>阿慢车长诊断</h2>
+          <span class="section-note">自动扫描高相关重叠、风险集中度与再平衡收益差</span>
+        </div>
+        <div class="insights-list" id="insightsList"></div>
+      </section>
+
+      <section class="two-col-grid">
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title"><span class="accent-dot"></span>识破伪分散：风险贡献对比</h2>
+          </div>
+          <div id="riskContribWrap"></div>
+        </div>
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title"><span class="accent-dot"></span>日收益相关性矩阵</h2>
+          </div>
+          <div class="corr-wrap" id="corrMatrixWrap"></div>
+        </div>
+      </section>
+
+      <section class="two-col-grid">
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title"><span class="accent-dot"></span>年化波动率对比（越短越稳）</h2>
+          </div>
+          <div class="hbar-list" id="volBarsWrap"></div>
+        </div>
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title"><span class="accent-dot"></span>最大回撤对比（越短越抗跌）</h2>
+          </div>
+          <div class="hbar-list" id="mddBarsWrap"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title"><span class="accent-dot"></span>全维度指标核验账本</h2>
+          <span class="section-note">所有指标与 Python CLI 引擎保持一致口径</span>
+        </div>
+        <div class="ledger-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>标的 / 组合</th>
+                <th>累计收益</th>
+                <th>年化 CAGR</th>
+                <th>最大回撤</th>
+                <th>年化波动</th>
+                <th>夏普比率</th>
+                <th>月胜率</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title"><span class="accent-dot"></span>逐年收益与年内最大回撤</h2>
+          <span class="section-note">括号内为该年度最大回撤</span>
+        </div>
+        <div class="ledger-wrap">
+          <table class="ledger-table" id="yearlyTable"></table>
+        </div>
+      </section>
+
+      <section class="card export-card">
+        <div>
+          <h2 class="section-title" style="color:#6d4a11;">创作者导出工具栏</h2>
+          <p class="section-note" style="color:#7d5d28;">当前「隐藏代码」开关将同步应用于手账图、CLI 配置与 Markdown 核验表</p>
+        </div>
+        <div class="export-btns">
+          <button class="btn primary" id="exportPngBtn" type="button">导出 Style C 手账图 PNG</button>
+          <button class="btn" id="exportJsonBtn" type="button">导出 CLI 配置 JSON</button>
+          <button class="btn" id="copyMdBtn" type="button">复制 Markdown 核验表</button>
+          <button class="btn" id="exportCsvBtn" type="button">下载对齐日线 CSV</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="page-footer">
+    <span>历史回测仅供资产配置科普参考，不构成任何投资建议，过往业绩不代表未来表现。</span>
+    <span>80号慢巴士 · 做 80 分投资者，过满分生活</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="tools/backtest/data/market_bundle.js"></script>
+  <script src="tools/backtest/engine.js"></script>
+  <script src="tools/backtest/charts.js"></script>
+  <script src="tools/backtest/app.js"></script>
+</body>
+</html>

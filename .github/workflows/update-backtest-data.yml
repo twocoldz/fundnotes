@@ -1,0 +1,41 @@
+name: Update Backtest Market Data Bundle
+
+on:
+  schedule:
+    # Mon-Fri 22:30 UTC (06:30 Beijing time, after CN/HK and US closes)
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-backtest-data-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Sync 5-year dividend-adjusted market bundle
+        run: python3 scripts/backtest_tool.py sync-data
+
+      - name: Commit updated bundle if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/backtest/data/market_bundle.json tools/backtest/data/market_bundle.js
+          if git diff --cached --quiet; then
+            echo "No market data changes to commit."
+          else
+            git commit -m "chore(backtest): update daily market data bundle [skip ci]"
+            git push
+          fi

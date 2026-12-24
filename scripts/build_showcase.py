@@ -1191,6 +1191,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="brand">
       <span>🚌 80号慢巴士 · Showcase</span>
       <span class="brand-badge">图文 · 视频画廊</span>
+      <a class="dl-btn" href="backtest.html" style="margin-left:6px;">📊 回测工具</a>
     </div>
     <nav class="issue-tabs" id="issueTabs"></nav>
   </header>
