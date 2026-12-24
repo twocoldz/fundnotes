@@ -113,3 +113,13 @@ python3 scripts/build_showcase.py
 | [SP.02](posts/sp02-personal-pension-year-end/notes.md) | 最后两周！1.2 万个人养老金，今年到底交不交？ | 周末闲聊 | **已发布 · 高表现** |
 | [SP.03](posts/sp03-morningstar-2026-investor-experience/notes.md) | 晨星 2026 报告精读（上）：买基金别只看大牌的 4 个反常识数据 | 热点加更 | **已完成 · 待发布** |
 | [SP.04](posts/sp04-morningstar-2026-managers-and-etf/notes.md) | 晨星 2026 报告精读（下）：经理任期不足 4 年，ETF 时代怎么选？ | 热点加更 | **已完成 · 待发布** |
+
+---
+
+## 六、动态数据视频索引（`videos/`，竖屏 9:16）
+
+> 延续「80号慢巴士」霞鹜文楷 Style C 手账风，基于真实日线行情与 Python + FFmpeg 自动化管线产出（支持 `AI 旁白 + 原创纯音乐` 与 `无旁白纯音乐` 双版导出）。
+
+| 编号 | 主题 | 时长 / 规格 | 交付文件 |
+| :--- | :--- | :--- | :--- |
+| **V01** | 2026 资产配置实测：跌宕一年里，如何把波动降掉 75%？（含两年周期与季度再平衡彩蛋） | `120.73s` · `1080×1920` · 30fps | [脚本与双平台文案](videos/v01-asset-allocation-2026/script.md) · [主成片（旁白+配乐）](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-vertical.mp4) · [纯音乐版](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-bgm-only.mp4) · [字幕 SRT](videos/v01-asset-allocation-2026/dist/subtitles.srt) |
