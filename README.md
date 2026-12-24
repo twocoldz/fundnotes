@@ -125,8 +125,10 @@ python3 scripts/build_showcase.py
 
 | 编号 | 主题 | 时长 / 规格 | 交付文件 |
 | :--- | :--- | :--- | :--- |
-| **V01** | 2026 资产配置实测：跌宕一年里，如何把波动降掉 75%？（含相关性拆解与两年再平衡彩蛋） | `148.99s` · `1080×1920` · 30fps | [脚本与双平台文案](videos/v01-asset-allocation-2026/script.md) · [主成片（旁白+配乐）](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-vertical.mp4) · [纯音乐版](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-bgm-only.mp4) · [字幕 SRT](videos/v01-asset-allocation-2026/dist/subtitles.srt) |
-| **V02** | 2026 美股资产配置实测：避开伪分散，把波动降掉 75%！（含标普/纳指高相关、长短美债对比与两年再平衡） | `174.56s` · `1080×1920` · 30fps | [脚本与双平台文案](videos/v02-us-asset-allocation-2026/script.md) · [主成片（旁白+配乐）](videos/v02-us-asset-allocation-2026/dist/us-asset-allocation-2026-vertical.mp4) · [纯音乐版](videos/v02-us-asset-allocation-2026/dist/us-asset-allocation-2026-bgm-only.mp4) · [字幕 SRT](videos/v02-us-asset-allocation-2026/dist/subtitles.srt) |
+| **V01** | 2026 资产配置实测：跌宕一年里，如何把波动降掉 75%？（含 Google Flow 片头/四季转场/动态阿慢、相关性与两年再平衡） | `148.99s` · `1080×1920` · 30fps | [脚本与双平台文案](videos/v01-asset-allocation-2026/script.md) · [主成片（旁白+配乐）](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-vertical.mp4) · [纯音乐版](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-bgm-only.mp4) · [字幕 SRT](videos/v01-asset-allocation-2026/dist/subtitles.srt) |
+| **V02** | 2026 美股资产配置实测：避开伪分散，把波动降掉 75%！（含 Google Flow 片头/四季转场/动态阿慢、标普/纳指高相关与长短美债） | `174.56s` · `1080×1920` · 30fps | [脚本与双平台文案](videos/v02-us-asset-allocation-2026/script.md) · [主成片（旁白+配乐）](videos/v02-us-asset-allocation-2026/dist/us-asset-allocation-2026-vertical.mp4) · [纯音乐版](videos/v02-us-asset-allocation-2026/dist/us-asset-allocation-2026-bgm-only.mp4) · [字幕 SRT](videos/v02-us-asset-allocation-2026/dist/subtitles.srt) |
+
+> **共享 Flow 动效加载器**：[`scripts/flow_clip_loader.py`](scripts/flow_clip_loader.py) 负责将 [`assets/flow/`](assets/flow/) 中的常驻素材（开场钩子、四季转场与 3 段 `#FCF9F2` 纯底阿慢循环）做自动洪水填充抠像、无缝淡入循环及半透明手账卡片叠层，供 `V01` / `V02` 及后续视频 `render_video.py` 直接复用。
 
 > **Google Flow 混合 B-roll 扩展（本地电脑 · 方案 A）**：支持在本地 Antigravity IDE/App 中配合 `WeZZard/antigravity-flow` 插件与项目 Skill [`.agents/skills/fundnotes-flow-video/`](.agents/skills/fundnotes-flow-video/SKILL.md) 生成「80号慢巴士 / 阿慢车长」动效短片，再由 [`scripts/compose_flow_video.py`](scripts/compose_flow_video.py) 无损合入现有 Style C 数据视频（详见 [本地初始化与操作手册](docs/google-flow-guide.md)）：
 >

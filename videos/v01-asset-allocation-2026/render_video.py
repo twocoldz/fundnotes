@@ -27,15 +27,27 @@ from PIL import Image, ImageDraw, ImageFont
 
 BASE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BASE_DIR.parent.parent
+if str(REPO_ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+from flow_clip_loader import (
+    AnimatedMascotLoop,
+    FullFrameFlowClip,
+    draw_bottom_scrim,
+    draw_translucent_card,
+)
+
 DATA_DIR = BASE_DIR / "data"
 AUDIO_DIR = BASE_DIR / "audio"
 PREVIEW_DIR = BASE_DIR / "preview"
 DIST_DIR = BASE_DIR / "dist"
 ASSETS_DIR = REPO_ROOT / "assets"
+FLOW_DIR = ASSETS_DIR / "flow"
 
 W, H = 1080, 1920
 FPS = 30
 TRANSITION_SEC = 0.32
+SPLIT_FADE_SEC = 0.42
 
 # ---- Style C Palette (warm grid notebook + low-saturation inks) ----
 C_PAPER = (247, 243, 234)
@@ -461,19 +473,123 @@ class VideoRenderer:
         self.summary = json.loads((DATA_DIR / "summary_metrics.json").read_text(encoding="utf-8"))
         self.timeline = json.loads((DATA_DIR / "timeline.json").read_text(encoding="utf-8"))
         self.bg = make_paper_background()
-        self.mascots = {
-            "bus_hero": load_mascot("bus_hero", 470, 440),
-            "sloth_pointing": load_mascot("sloth_pointing", 190, 210),
-            "sloth_pointing_sm": load_mascot("sloth_pointing", 112, 112),
-            "sloth_tea_calm": load_mascot("sloth_tea_calm", 190, 210),
-            "sloth_ticket_guide": load_mascot("sloth_ticket_guide", 240, 270),
-        }
         self._frame_cache: dict[tuple, Image.Image] = {}
+
+        # Compute split points aligned to narration cues
+        sc1 = self.timeline["scenes"][0]
+        self.s1_split = float(sc1["subtitles"][1]["start"] - sc1["start"])
+        sc6 = self.timeline["scenes"][5]
+        self.s6_split = float(sc6["subtitles"][1]["start"] - sc6["start"])
+
+        print("Loading Google Flow clips & matting mascot loops...")
+        self.flow_opening = FullFrameFlowClip(FLOW_DIR / "slow_bus_opening.mp4")
+        self.flow_opening_card = FullFrameFlowClip(
+            FLOW_DIR / "slow_bus_opening.mp4",
+            crop_box=(0, 420, 1080, 1480),
+            target_size=(690, 424),
+        )
+        self.flow_seasons = FullFrameFlowClip(FLOW_DIR / "slow_bus_seasons.mp4")
+        self.anim_tea = AnimatedMascotLoop(
+            FLOW_DIR / "aman_tea_loop.mp4", (30, 320, 1045, 1580), max_w=192, max_h=212
+        )
+        self.anim_point = AnimatedMascotLoop(
+            FLOW_DIR / "aman_point_loop.mp4", (20, 220, 1080, 1745), max_w=120, max_h=120
+        )
+        self.anim_guide = AnimatedMascotLoop(
+            FLOW_DIR / "aman_guide_loop.mp4", (10, 240, 1070, 1690), max_w=246, max_h=276
+        )
+
+    @staticmethod
+    def _paste_centered(base: Image.Image, sprite: Image.Image, box: tuple[int, int, int, int]) -> None:
+        x0, y0, x1, y1 = box
+        px = x0 + ((x1 - x0) - sprite.width) // 2
+        py = y0 + ((y1 - y0) - sprite.height) // 2
+        base.paste(sprite, (px, py), sprite)
+
+    def _draw_sky_header_card(
+        self,
+        img: Image.Image,
+        box: tuple[int, int, int, int],
+        scene_idx: int,
+        total_scenes: int,
+        tag_text: str,
+        title_line1: str,
+        title_line2: str | None,
+        highlight_word: str,
+        subtitle: str,
+    ) -> None:
+        draw_translucent_card(img, box, radius=26, fill_rgba=(252, 249, 242, 226), outline_rgb=(196, 186, 166), outline_w=2)
+        x0, y0, x1, y1 = box
+        d = ImageDraw.Draw(img)
+        # Top eyebrow brand row
+        cy_top = y0 + 44
+        d.ellipse((x0 + 34, cy_top - 17, x0 + 68, cy_top + 17), fill=C_GREEN)
+        d.text((x0 + 51, cy_top), "80", font=get_font(17, bold=True), fill=(252, 249, 242), anchor="mm")
+        d.text((x0 + 80, cy_top), "80号慢巴士", font=get_font(25, bold=True), fill=C_INK, anchor="lm")
+        d.text((x0 + 224, cy_top), f"/  {tag_text}", font=get_font(22, bold=False), fill=C_MUTED, anchor="lm")
+        # Scene pill
+        px0, py0, px1, py1 = x1 - 134, cy_top - 19, x1 - 34, cy_top + 19
+        d.rounded_rectangle((px0, py0, px1, py1), radius=19, fill=C_CARD_ALT, outline=C_BORDER, width=2)
+        d.text(((px0 + px1) // 2, cy_top), f"{scene_idx + 1:02d} / {total_scenes:02d}", font=get_font(22, bold=True), fill=C_GREEN, anchor="mm")
+        d.line([(x0 + 34, y0 + 80), (x1 - 34, y0 + 80)], fill=(214, 206, 190), width=2)
+
+        if title_line2:
+            f_title = get_font(56, bold=True)
+            d.text((x0 + 34, y0 + 100), title_line1, font=f_title, fill=C_INK)
+            if highlight_word and highlight_word in title_line2:
+                pre, _ = title_line2.split(highlight_word, 1)
+                hx0 = x0 + 34 + d.textlength(pre, font=f_title)
+                hw = d.textlength(highlight_word, font=f_title)
+                d.rounded_rectangle((hx0 - 4, y0 + 206, hx0 + hw + 6, y0 + 234), radius=8, fill=C_HIGHLIGHT)
+            d.text((x0 + 34, y0 + 170), title_line2, font=f_title, fill=C_INK)
+            d.text((x0 + 34, y0 + 248), subtitle, font=get_font(23, bold=False), fill=C_MUTED)
+        else:
+            f_title = get_font(52, bold=True)
+            if highlight_word and highlight_word in title_line1:
+                pre, _ = title_line1.split(highlight_word, 1)
+                hx0 = x0 + 34 + d.textlength(pre, font=f_title)
+                hw = d.textlength(highlight_word, font=f_title)
+                d.rounded_rectangle((hx0 - 4, y0 + 138, hx0 + hw + 6, y0 + 162), radius=7, fill=C_HIGHLIGHT)
+            d.text((x0 + 34, y0 + 102), title_line1, font=f_title, fill=C_INK)
+            d.text((x0 + 34, y0 + 190), subtitle, font=get_font(25, bold=False), fill=C_MUTED)
+
+    def _scene_01_intro(self, sidx: int, n_sc: int, lt: float) -> Image.Image:
+        img = self.flow_opening.frame_at_time(lt)
+        self._draw_sky_header_card(
+            img,
+            (48, 86, W - 48, 394),
+            scene_idx=sidx,
+            total_scenes=n_sc,
+            tag_text="2026 年度实测",
+            title_line1="跌宕 2026 年",
+            title_line2="如何把波动降掉 75%？",
+            highlight_word="如何把波动降掉 75%？",
+            subtitle="沪深300 · 中证红利 · 恒生 · 国债 · 国内黄金 真实曲线实测",
+        )
+        draw_bottom_scrim(img, y0=1660, y1=1790)
+        return img
+
+    def _scene_06_seasons(self, sidx: int, n_sc: int, lt: float) -> Image.Image:
+        prog = min(1.0, max(0.0, lt / max(self.s6_split, 0.01)))
+        img = self.flow_seasons.frame_at_progress(prog)
+        self._draw_sky_header_card(
+            img,
+            (48, 92, W - 48, 366),
+            scene_idx=sidx,
+            total_scenes=n_sc,
+            tag_text="两年周期反转彩蛋",
+            title_line1="拉长两年看：穿越四季震荡",
+            title_line2=None,
+            highlight_word="穿越四季",
+            subtitle="2025 — 2026 完整周期 · 8 次季度再平衡实测",
+        )
+        draw_bottom_scrim(img, y0=1660, y1=1790)
+        return img
 
     def _cache_key(self, scene_id: str, lt: float, dur: float) -> tuple | None:
         if scene_id == "scene_01":
-            # Only bobbing + card entrance changes
-            return ("s1", round(lt, 2)) if lt < 1.8 else ("s1_bob", int(round((math.sin(lt * 2.2) + 1.0) * 10)))
+            bt = max(0.0, lt - self.s1_split)
+            return ("s1_b", round(bt, 2)) if bt < 1.6 else ("s1_b_done",)
         if scene_id == "scene_02":
             n = len(self.market["y2026"]["dates"]) - 1
             dp = ease_in_out(min(1.0, max(0.0, (lt - 0.3) / max(dur * 0.68, 1.0))))
@@ -492,14 +608,15 @@ class VideoRenderer:
             p2 = ease_out_cubic(min(1.0, max(0.0, (lt - 0.75) / 1.3)))
             return ("s5", round(p1, 2), round(p2, 2))
         if scene_id == "scene_06":
+            bt = max(0.0, lt - self.s6_split)
             n = len(self.market["y2025_2026"]["dates"]) - 1
-            dp = ease_in_out(min(1.0, max(0.0, (lt - 0.25) / max(dur * 0.62, 1.0))))
-            return ("s6", max(1, int(round(n * max(0.01, dp)))))
+            dp = ease_in_out(min(1.0, max(0.0, (bt - 0.15) / max((dur - self.s6_split) * 0.65, 1.0))))
+            return ("s6_b", max(1, int(round(n * max(0.01, dp)))))
         if scene_id == "scene_07":
             return ("s7_done",) if lt > 1.1 else ("s7", round(lt, 2))
         return None
 
-    def render_scene_frame(self, scene_id: str, scene_idx: int, local_t: float, sc_dur: float) -> Image.Image:
+    def _render_base_cached(self, scene_id: str, scene_idx: int, local_t: float, sc_dur: float) -> Image.Image:
         ck = self._cache_key(scene_id, local_t, sc_dur)
         if ck is not None and ck in self._frame_cache:
             return self._frame_cache[ck].copy()
@@ -511,7 +628,7 @@ class VideoRenderer:
         n_sc = len(self.timeline["scenes"])
 
         if scene_id == "scene_01":
-            self._scene_01(img, scene_idx, n_sc, local_t, prog, m26)
+            self._scene_01(img, scene_idx, n_sc, max(0.0, local_t - self.s1_split), prog, m26)
         elif scene_id == "scene_02":
             self._scene_02(img, scene_idx, n_sc, local_t, sc_dur, m26)
         elif scene_id == "scene_03":
@@ -521,7 +638,7 @@ class VideoRenderer:
         elif scene_id == "scene_05":
             self._scene_05(img, scene_idx, n_sc, local_t, sc_dur, m26)
         elif scene_id == "scene_06":
-            self._scene_06(img, scene_idx, n_sc, local_t, sc_dur, m2y)
+            self._scene_06(img, scene_idx, n_sc, max(0.0, local_t - self.s6_split), max(sc_dur - self.s6_split, 1.0), m2y)
         elif scene_id == "scene_07":
             self._scene_07(img, scene_idx, n_sc, local_t, prog)
 
@@ -529,6 +646,40 @@ class VideoRenderer:
             if len(self._frame_cache) > 120:
                 self._frame_cache.clear()
             self._frame_cache[ck] = img.copy()
+        return img
+
+    def render_scene_frame(self, scene_id: str, scene_idx: int, local_t: float, sc_dur: float) -> Image.Image:
+        n_sc = len(self.timeline["scenes"])
+
+        if scene_id == "scene_01":
+            if local_t < self.s1_split:
+                return self._scene_01_intro(scene_idx, n_sc, local_t)
+            part_b = self._render_base_cached(scene_id, scene_idx, local_t, sc_dur)
+            live_bus = self.flow_opening_card.frame_at_loop(local_t)
+            part_b.paste(live_bus, (195, 796))
+            if local_t < self.s1_split + SPLIT_FADE_SEC:
+                alpha = ease_in_out((local_t - self.s1_split) / SPLIT_FADE_SEC)
+                part_a = self._scene_01_intro(scene_idx, n_sc, local_t)
+                return Image.blend(part_a, part_b, alpha)
+            return part_b
+
+        if scene_id == "scene_06":
+            if local_t < self.s6_split:
+                return self._scene_06_seasons(scene_idx, n_sc, local_t)
+            part_b = self._render_base_cached(scene_id, scene_idx, local_t, sc_dur)
+            if local_t < self.s6_split + SPLIT_FADE_SEC:
+                alpha = ease_in_out((local_t - self.s6_split) / SPLIT_FADE_SEC)
+                part_a = self._scene_06_seasons(scene_idx, n_sc, self.s6_split)
+                return Image.blend(part_a, part_b, alpha)
+            return part_b
+
+        img = self._render_base_cached(scene_id, scene_idx, local_t, sc_dur)
+        if scene_id == "scene_02":
+            self._paste_centered(img, self.anim_tea.frame_at(local_t), (72, 1252, 264, 1462))
+        elif scene_id == "scene_03":
+            self._paste_centered(img, self.anim_point.frame_at(local_t), (78, 1334, 198, 1454))
+        elif scene_id == "scene_07":
+            self._paste_centered(img, self.anim_guide.frame_at(local_t), (88, 1022, 334, 1298))
         return img
 
     def _scene_01(self, img: Image.Image, sidx: int, n_sc: int, lt: float, prog: float, m26: dict) -> None:
@@ -544,11 +695,11 @@ class VideoRenderer:
         d.text((58, 368), "如何把波动降掉 75%？", font=get_font(62, bold=True), fill=C_INK)
         d.text((58, 458), "沪深300 · 中证红利 · 恒生 · 国债 · 国内黄金 真实曲线实测", font=get_font(26, bold=False), fill=C_MUTED)
 
-        # 3 staggered shock KPI cards
+        # 3 staggered shock KPI cards (relative to Part B start)
         cards = [
-            ("国内黄金", "2026 年内最大回撤", f"{m26['gold']['max_drawdown_pct']:.1f}%", C_GOLD, C_GOLD_SOFT, 0.25),
-            ("恒生科技", "2026 全年累计涨跌", f"{m26['hstech']['return_pct']:.1f}%", C_PURPLE, (240, 236, 244), 0.70),
-            ("沪深 300", "2026 全年累计涨跌", f"{m26['csi300']['return_pct']:.1f}%", C_RED, C_RED_SOFT, 1.15),
+            ("国内黄金", "2026 年内最大回撤", f"{m26['gold']['max_drawdown_pct']:.1f}%", C_GOLD, C_GOLD_SOFT, 0.05),
+            ("恒生科技", "2026 全年累计涨跌", f"{m26['hstech']['return_pct']:.1f}%", C_PURPLE, (240, 236, 244), 0.45),
+            ("沪深 300", "2026 全年累计涨跌", f"{m26['csi300']['return_pct']:.1f}%", C_RED, C_RED_SOFT, 0.85),
         ]
         card_w = 304
         gap = 24
@@ -567,15 +718,14 @@ class VideoRenderer:
             d.text((x0 + card_w // 2, y0 + 92), sub, font=get_font(20, bold=False), fill=C_MUTED, anchor="mm")
             d.text((x0 + card_w // 2, y0 + 150), val, font=get_font(48, bold=True), fill=col, anchor="mm")
 
-        # Gentle floating bus hero illustration
-        bus = self.mascots["bus_hero"]
-        bob_y = int(math.sin(lt * 2.2) * 8)
-        bx = (W - bus.width) // 2
-        by = 828 + bob_y
-        img.paste(bus, (bx, by), bus)
+        # Taped Style C Polaroid frame (live Flow bus clip pasted dynamically after cache)
+        draw_round_card(img, (183, 784, 897, 1262), radius=18, fill=C_CARD, outline=C_BORDER, outline_w=2, shadow=True)
+        d = ImageDraw.Draw(img)
+        draw_tape(d, 280, 784, w=96, h=20, fill=(224, 211, 182))
+        draw_tape(d, 800, 784, w=96, h=20, fill=(224, 211, 182))
+        d.text((W // 2, 1241), "80号慢巴士 · 穿越震荡，稳步前行", font=get_font(19, bold=True), fill=C_MUTED, anchor="mm")
 
         # Bottom summary sticker strip
-        d = ImageDraw.Draw(img)
         draw_round_card(img, (118, 1304, W - 118, 1416), radius=22, fill=C_CARD_ALT, outline=C_BORDER, outline_w=2)
         d = ImageDraw.Draw(img)
         d.text((W // 2, 1344), "实测数据：2024.12.31 — 2026.12.24（腾讯前复权日线）", font=get_font(24, bold=True), fill=C_GREEN, anchor="mm")
@@ -619,10 +769,8 @@ class VideoRenderer:
             chart_title="2026 净值曲线（起点=100）",
         )
 
-        # Bottom insight strip with mascot
+        # Bottom insight strip (animated aman_tea overlaid after cache)
         draw_round_card(img, (50, 1244, W - 50, 1456), radius=22, fill=C_CARD, outline=C_BORDER, outline_w=2)
-        sl = self.mascots["sloth_tea_calm"]
-        img.paste(sl, (72, 1252), sl)
         d = ImageDraw.Draw(img)
         d.text((284, 1280), "车长观察：*中证红利采用含息回报代理口径", font=get_font(22, bold=True), fill=C_GREEN)
         d.text((284, 1324), f"● 国内黄金：1月29日冲高 +{m26['gold']['high_ret_pct']:.1f}%，随后深撤 {m26['gold']['max_drawdown_pct']:.1f}%", font=get_font(25, bold=True), fill=C_GOLD)
@@ -702,8 +850,6 @@ class VideoRenderer:
             anchor="mm",
         )
 
-        sl = self.mascots["sloth_pointing_sm"]
-        img.paste(sl, (84, 1344), sl)
         d = ImageDraw.Draw(img)
         d.rounded_rectangle((216, 1356, W - 84, 1432), radius=16, fill=C_RED_SOFT, outline=C_RED, width=2)
         d.text(((216 + W - 84) // 2, 1394), "车长划重点：港股难避 A 股波动，要给国债留够压舱比例。", font=get_font(23, bold=True), fill=C_RED, anchor="mm")
@@ -876,7 +1022,7 @@ class VideoRenderer:
         navs = self.market["y2025_2026"]["nav100"]
         dates = self.market["y2025_2026"]["dates"]
         rebal = self.market["y2025_2026"]["rebalance_events"]
-        draw_p = ease_in_out(min(1.0, (lt - 0.25) / max(dur * 0.62, 1.0)))
+        draw_p = ease_in_out(min(1.0, max(0.0, (lt - 0.15) / max(dur * 0.65, 1.0))))
 
         series = [
             {"label": "国内黄金", "vals": navs["gold"], "color": C_GOLD, "width": 3, "alpha": 0.48},
@@ -957,10 +1103,7 @@ class VideoRenderer:
         # Ticket side notches
         for nx in (tx0, tx1):
             d.ellipse((nx - 20, (ty0 + ty1) // 2 - 20, nx + 20, (ty0 + ty1) // 2 + 20), fill=C_PAPER, outline=C_GREEN, width=3)
-        # Ticket mascot
-        sl = self.mascots["sloth_ticket_guide"]
-        img.paste(sl, (92, 1028), sl)
-
+        # Animated aman_guide overlaid post-cache
         d = ImageDraw.Draw(img)
         d.text((366, 1002), "80号慢巴士 · 车厢投票", font=get_font(24, bold=True), fill=C_GOLD)
         d.line([(366, 1040), (636, 1040)], fill=C_GOLD, width=2)
@@ -1016,11 +1159,26 @@ class VideoRenderer:
 
 def render_previews(vr: VideoRenderer) -> None:
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
-    for i, sc in enumerate(vr.timeline["scenes"]):
-        # Pick late frame when chart/bar animations are settled + active subtitle visible
-        sub = sc["subtitles"][-1] if sc["subtitles"] else None
-        t = (sub["start"] + sub["end"]) * 0.5 if sub else (sc["start"] + sc["duration"] * 0.85)
-        t = max(sc["start"] + sc["duration"] * 0.82, min(t, sc["end"] - 0.15))
+    scenes = vr.timeline["scenes"]
+
+    # Extra Flow full-bleed hook & seasons bridge previews
+    extra_shots = [
+        ("scene_01_intro", 3.5),
+        ("scene_06_seasons", scenes[5]["start"] + vr.s6_split * 0.78),
+    ]
+    for name, t in extra_shots:
+        img = vr.render_at_time(t)
+        out = PREVIEW_DIR / f"{name}.png"
+        img.save(out, format="PNG")
+        print(f"  Preview saved -> {out} (t={t:.2f}s)")
+
+    for sc in scenes:
+        if sc["id"] == "scene_01":
+            t = 15.0
+        else:
+            sub = sc["subtitles"][-1] if sc["subtitles"] else None
+            t = (sub["start"] + sub["end"]) * 0.5 if sub else (sc["start"] + sc["duration"] * 0.85)
+            t = max(sc["start"] + sc["duration"] * 0.82, min(t, sc["end"] - 0.15))
         img = vr.render_at_time(t)
         out = PREVIEW_DIR / f"{sc['id']}.png"
         img.save(out, format="PNG")
