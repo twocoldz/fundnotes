@@ -1,0 +1,838 @@
+{
+  "generated_at": "2026-12-24T04:56:02Z",
+  "end_date": "2026-12-23",
+  "asset_labels": {
+    "sp500": "标普500",
+    "nasdaq100": "纳指100",
+    "us_div": "美股红利",
+    "us_short_bond": "短期美债",
+    "us_long_bond": "超长美债",
+    "gold": "国际黄金"
+  },
+  "portfolios": {
+    "equal_25": {
+      "label": "等权伪分散(25%×4)",
+      "weights": {
+        "sp500": 0.25,
+        "nasdaq100": 0.25,
+        "gold": 0.25,
+        "us_long_bond": 0.25
+      },
+      "rebalance": "none"
+    },
+    "balanced_q": {
+      "label": "均衡组合(季调)",
+      "weights": {
+        "us_short_bond": 0.5,
+        "sp500": 0.15,
+        "us_div": 0.15,
+        "nasdaq100": 0.1,
+        "gold": 0.1
+      },
+      "rebalance": "quarterly"
+    },
+    "balanced_bh": {
+      "label": "均衡组合(不调)",
+      "weights": {
+        "us_short_bond": 0.5,
+        "sp500": 0.15,
+        "us_div": 0.15,
+        "nasdaq100": 0.1,
+        "gold": 0.1
+      },
+      "rebalance": "none"
+    }
+  },
+  "y2025": {
+    "sp500": {
+      "start_date": "2024-12-31",
+      "end_date": "2025-12-31",
+      "n_days": 251,
+      "return_pct": 17.72,
+      "cagr_pct": 17.87,
+      "max_drawdown_pct": -18.76,
+      "mdd_peak_date": "2025-02-19",
+      "mdd_peak_nav100": 104.58,
+      "mdd_trough_date": "2025-04-08",
+      "mdd_trough_nav100": 84.97,
+      "annual_vol_pct": 19.49,
+      "high_date": "2025-12-24",
+      "high_ret_pct": 19.18,
+      "low_date": "2025-04-08",
+      "low_ret_pct": -15.03,
+      "end_nav100": 117.72
+    },
+    "nasdaq100": {
+      "start_date": "2024-12-31",
+      "end_date": "2025-12-31",
+      "n_days": 251,
+      "return_pct": 20.77,
+      "cagr_pct": 20.96,
+      "max_drawdown_pct": -22.77,
+      "mdd_peak_date": "2025-02-19",
+      "mdd_peak_nav100": 105.53,
+      "mdd_trough_date": "2025-04-08",
+      "mdd_trough_nav100": 81.51,
+      "annual_vol_pct": 23.6,
+      "high_date": "2025-10-29",
+      "high_ret_pct": 24.83,
+      "low_date": "2025-04-08",
+      "low_ret_pct": -18.49,
+      "end_nav100": 120.77
+    },
+    "us_div": {
+      "start_date": "2024-12-31",
+      "end_date": "2025-12-31",
+      "n_days": 251,
+      "return_pct": 4.34,
+      "cagr_pct": 4.38,
+      "max_drawdown_pct": -14.02,
+      "mdd_peak_date": "2025-02-28",
+      "mdd_peak_nav100": 104.47,
+      "mdd_trough_date": "2025-04-08",
+      "mdd_trough_nav100": 89.82,
+      "annual_vol_pct": 15.98,
+      "high_date": "2025-12-15",
+      "high_ret_pct": 5.6,
+      "low_date": "2025-04-08",
+      "low_ret_pct": -10.18,
+      "end_nav100": 104.34
+    },
+    "us_short_bond": {
+      "start_date": "2024-12-31",
+      "end_date": "2025-12-31",
+      "n_days": 251,
+      "return_pct": 4.95,
+      "cagr_pct": 4.99,
+      "max_drawdown_pct": -0.73,
+      "mdd_peak_date": "2025-04-30",
+      "mdd_peak_nav100": 102.39,
+      "mdd_trough_date": "2025-05-14",
+      "mdd_trough_nav100": 101.64,
+      "annual_vol_pct": 1.43,
+      "high_date": "2025-12-30",
+      "high_ret_pct": 4.99,
+      "low_date": "2025-01-10",
+      "low_ret_pct": -0.18,
+      "end_nav100": 104.95
+    },
+    "us_long_bond": {
+      "start_date": "2024-12-31",
+      "end_date": "2025-12-31",
+      "n_days": 251,
+      "return_pct": 4.25,
+      "cagr_pct": 4.28,
+      "max_drawdown_pct": -9.23,
+      "mdd_peak_date": "2025-04-04",
+      "mdd_peak_nav100": 107.42,
+      "mdd_trough_date": "2025-05-21",
+      "mdd_trough_nav100": 97.5,
+      "annual_vol_pct": 11.94,
+      "high_date": "2025-10-22",
+      "high_ret_pct": 8.9,
+      "low_date": "2025-05-21",
+      "low_ret_pct": -2.5,
+      "end_nav100": 104.25
+    },
+    "gold": {
+      "start_date": "2024-12-31",
+      "end_date": "2025-12-31",
+      "n_days": 251,
+      "return_pct": 63.68,
+      "cagr_pct": 64.32,
+      "max_drawdown_pct": -10.13,
+      "mdd_peak_date": "2025-10-20",
+      "mdd_peak_nav100": 166.5,
+      "mdd_trough_date": "2025-11-04",
+      "mdd_trough_nav100": 149.64,
+      "annual_vol_pct": 19.85,
+      "high_date": "2025-12-26",
+      "high_ret_pct": 72.11,
+      "low_date": "2024-12-31",
+      "low_ret_pct": 0.0,
+      "end_nav100": 163.68
+    },
+    "equal_25": {
+      "start_date": "2024-12-31",
+      "end_date": "2025-12-31",
+      "n_days": 251,
+      "return_pct": 26.6,
+      "cagr_pct": 26.84,
+      "max_drawdown_pct": -9.68,
+      "mdd_peak_date": "2025-02-19",
+      "mdd_peak_nav100": 105.84,
+      "mdd_trough_date": "2025-04-08",
+      "mdd_trough_nav100": 95.59,
+      "annual_vol_pct": 12.17,
+      "high_date": "2025-12-26",
+      "high_ret_pct": 29.72,
+      "low_date": "2025-04-08",
+      "low_ret_pct": -4.41,
+      "end_nav100": 126.6
+    },
+    "balanced_q": {
+      "start_date": "2024-12-31",
+      "end_date": "2025-12-31",
+      "n_days": 251,
+      "return_pct": 13.62,
+      "cagr_pct": 13.74,
+      "max_drawdown_pct": -6.43,
+      "mdd_peak_date": "2025-02-19",
+      "mdd_peak_nav100": 103.12,
+      "mdd_trough_date": "2025-04-08",
+      "mdd_trough_nav100": 96.5,
+      "annual_vol_pct": 7.21,
+      "high_date": "2025-12-26",
+      "high_ret_pct": 14.76,
+      "low_date": "2025-04-08",
+      "low_ret_pct": -3.5,
+      "end_nav100": 113.62
+    },
+    "balanced_bh": {
+      "start_date": "2024-12-31",
+      "end_date": "2025-12-31",
+      "n_days": 251,
+      "return_pct": 14.23,
+      "cagr_pct": 14.35,
+      "max_drawdown_pct": -6.3,
+      "mdd_peak_date": "2025-02-19",
+      "mdd_peak_nav100": 103.13,
+      "mdd_trough_date": "2025-04-08",
+      "mdd_trough_nav100": 96.63,
+      "annual_vol_pct": 7.18,
+      "high_date": "2025-12-26",
+      "high_ret_pct": 15.58,
+      "low_date": "2025-04-08",
+      "low_ret_pct": -3.37,
+      "end_nav100": 114.23
+    }
+  },
+  "y2026": {
+    "start_date": "2025-12-31",
+    "end_date": "2026-12-23",
+    "n_days": 247,
+    "metrics": {
+      "sp500": {
+        "start_date": "2025-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 247,
+        "return_pct": 8.9,
+        "cagr_pct": 9.12,
+        "max_drawdown_pct": -11.62,
+        "mdd_peak_date": "2026-10-06",
+        "mdd_peak_nav100": 115.14,
+        "mdd_trough_date": "2026-12-15",
+        "mdd_trough_nav100": 101.76,
+        "annual_vol_pct": 15.97,
+        "high_date": "2026-10-06",
+        "high_ret_pct": 15.14,
+        "low_date": "2026-03-30",
+        "low_ret_pct": -7.07,
+        "end_nav100": 108.9
+      },
+      "nasdaq100": {
+        "start_date": "2025-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 247,
+        "return_pct": 10.82,
+        "cagr_pct": 11.09,
+        "max_drawdown_pct": -19.9,
+        "mdd_peak_date": "2026-10-06",
+        "mdd_peak_nav100": 124.08,
+        "mdd_trough_date": "2026-11-20",
+        "mdd_trough_nav100": 99.38,
+        "annual_vol_pct": 24.67,
+        "high_date": "2026-10-06",
+        "high_ret_pct": 24.08,
+        "low_date": "2026-03-30",
+        "low_ret_pct": -9.01,
+        "end_nav100": 110.82
+      },
+      "us_div": {
+        "start_date": "2025-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 247,
+        "return_pct": 29.93,
+        "cagr_pct": 30.76,
+        "max_drawdown_pct": -8.03,
+        "mdd_peak_date": "2026-11-04",
+        "mdd_peak_nav100": 135.26,
+        "mdd_trough_date": "2026-12-15",
+        "mdd_trough_nav100": 124.39,
+        "annual_vol_pct": 12.61,
+        "high_date": "2026-11-04",
+        "high_ret_pct": 35.26,
+        "low_date": "2025-12-31",
+        "low_ret_pct": 0.0,
+        "end_nav100": 129.93
+      },
+      "us_short_bond": {
+        "start_date": "2025-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 247,
+        "return_pct": 1.49,
+        "cagr_pct": 1.53,
+        "max_drawdown_pct": -0.91,
+        "mdd_peak_date": "2026-08-25",
+        "mdd_peak_nav100": 101.17,
+        "mdd_trough_date": "2026-09-24",
+        "mdd_trough_nav100": 100.25,
+        "annual_vol_pct": 1.51,
+        "high_date": "2026-12-15",
+        "high_ret_pct": 1.68,
+        "low_date": "2026-03-26",
+        "low_ret_pct": -0.16,
+        "end_nav100": 101.49
+      },
+      "us_long_bond": {
+        "start_date": "2025-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 247,
+        "return_pct": -3.97,
+        "cagr_pct": -4.07,
+        "max_drawdown_pct": -12.47,
+        "mdd_peak_date": "2026-02-27",
+        "mdd_peak_nav100": 104.6,
+        "mdd_trough_date": "2026-10-05",
+        "mdd_trough_nav100": 91.56,
+        "annual_vol_pct": 10.1,
+        "high_date": "2026-02-27",
+        "high_ret_pct": 4.6,
+        "low_date": "2026-10-05",
+        "low_ret_pct": -8.44,
+        "end_nav100": 96.03
+      },
+      "gold": {
+        "start_date": "2025-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 247,
+        "return_pct": -16.4,
+        "cagr_pct": -16.77,
+        "max_drawdown_pct": -34.89,
+        "mdd_peak_date": "2026-01-29",
+        "mdd_peak_nav100": 125.13,
+        "mdd_trough_date": "2026-11-20",
+        "mdd_trough_nav100": 81.47,
+        "annual_vol_pct": 30.08,
+        "high_date": "2026-01-29",
+        "high_ret_pct": 25.13,
+        "low_date": "2026-11-20",
+        "low_ret_pct": -18.53,
+        "end_nav100": 83.6
+      },
+      "equal_25": {
+        "start_date": "2025-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 247,
+        "return_pct": -0.17,
+        "cagr_pct": -0.17,
+        "max_drawdown_pct": -13.14,
+        "mdd_peak_date": "2026-06-02",
+        "mdd_peak_nav100": 109.34,
+        "mdd_trough_date": "2026-11-20",
+        "mdd_trough_nav100": 94.98,
+        "annual_vol_pct": 15.55,
+        "high_date": "2026-06-02",
+        "high_ret_pct": 9.35,
+        "low_date": "2026-11-20",
+        "low_ret_pct": -5.02,
+        "end_nav100": 99.83
+      },
+      "balanced_q": {
+        "start_date": "2025-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 247,
+        "return_pct": 6.15,
+        "cagr_pct": 6.3,
+        "max_drawdown_pct": -5.73,
+        "mdd_peak_date": "2026-08-25",
+        "mdd_peak_nav100": 109.78,
+        "mdd_trough_date": "2026-11-20",
+        "mdd_trough_nav100": 103.5,
+        "annual_vol_pct": 7.52,
+        "high_date": "2026-08-25",
+        "high_ret_pct": 9.78,
+        "low_date": "2025-12-31",
+        "low_ret_pct": 0.0,
+        "end_nav100": 106.15
+      },
+      "balanced_bh": {
+        "start_date": "2025-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 247,
+        "return_pct": 6.01,
+        "cagr_pct": 6.16,
+        "max_drawdown_pct": -5.75,
+        "mdd_peak_date": "2026-08-25",
+        "mdd_peak_nav100": 109.43,
+        "mdd_trough_date": "2026-11-20",
+        "mdd_trough_nav100": 103.15,
+        "annual_vol_pct": 7.69,
+        "high_date": "2026-08-25",
+        "high_ret_pct": 9.43,
+        "low_date": "2025-12-31",
+        "low_ret_pct": 0.0,
+        "end_nav100": 106.01
+      }
+    },
+    "correlations": {
+      "sp500": {
+        "sp500": 1.0,
+        "nasdaq100": 0.94,
+        "us_div": 0.37,
+        "us_short_bond": 0.052,
+        "us_long_bond": 0.095,
+        "gold": 0.396
+      },
+      "nasdaq100": {
+        "sp500": 0.94,
+        "nasdaq100": 1.0,
+        "us_div": 0.142,
+        "us_short_bond": 0.005,
+        "us_long_bond": 0.034,
+        "gold": 0.384
+      },
+      "us_div": {
+        "sp500": 0.37,
+        "nasdaq100": 0.142,
+        "us_div": 1.0,
+        "us_short_bond": 0.157,
+        "us_long_bond": 0.166,
+        "gold": 0.194
+      },
+      "us_short_bond": {
+        "sp500": 0.052,
+        "nasdaq100": 0.005,
+        "us_div": 0.157,
+        "us_short_bond": 1.0,
+        "us_long_bond": 0.66,
+        "gold": 0.276
+      },
+      "us_long_bond": {
+        "sp500": 0.095,
+        "nasdaq100": 0.034,
+        "us_div": 0.166,
+        "us_short_bond": 0.66,
+        "us_long_bond": 1.0,
+        "gold": 0.131
+      },
+      "gold": {
+        "sp500": 0.396,
+        "nasdaq100": 0.384,
+        "us_div": 0.194,
+        "us_short_bond": 0.276,
+        "us_long_bond": 0.131,
+        "gold": 1.0
+      }
+    },
+    "risk_contribution_pct": {
+      "equal_25": {
+        "sp500": 22.5,
+        "nasdaq100": 34.5,
+        "gold": 38.5,
+        "us_long_bond": 4.5
+      },
+      "balanced_q": {
+        "us_short_bond": 2.7,
+        "sp500": 28.3,
+        "us_div": 12.9,
+        "nasdaq100": 26.9,
+        "gold": 29.3
+      }
+    },
+    "rebalance_events": [
+      {
+        "index": 1,
+        "date": "2026-01-02",
+        "quarter": "2026Q1",
+        "nav100": 100.25,
+        "pre_weights_pct": {
+          "us_short_bond": 49.9,
+          "sp500": 14.99,
+          "us_div": 15.13,
+          "nasdaq100": 9.96,
+          "gold": 10.03
+        }
+      },
+      {
+        "index": 62,
+        "date": "2026-04-01",
+        "quarter": "2026Q2",
+        "nav100": 101.96,
+        "pre_weights_pct": {
+          "us_short_bond": 49.26,
+          "sp500": 14.18,
+          "us_div": 16.36,
+          "nasdaq100": 9.38,
+          "gold": 10.81
+        }
+      },
+      {
+        "index": 124,
+        "date": "2026-07-01",
+        "quarter": "2026Q3",
+        "nav100": 105.98,
+        "pre_weights_pct": {
+          "us_short_bond": 48.25,
+          "sp500": 16.47,
+          "us_div": 15.19,
+          "nasdaq100": 11.95,
+          "gold": 8.14
+        }
+      },
+      {
+        "index": 188,
+        "date": "2026-10-01",
+        "quarter": "2026Q4",
+        "nav100": 107.54,
+        "pre_weights_pct": {
+          "us_short_bond": 49.27,
+          "sp500": 15.18,
+          "us_div": 15.28,
+          "nasdaq100": 10.09,
+          "gold": 10.18
+        }
+      }
+    ]
+  },
+  "y2025_2026": {
+    "start_date": "2024-12-31",
+    "end_date": "2026-12-23",
+    "n_days": 497,
+    "metrics": {
+      "sp500": {
+        "start_date": "2024-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 497,
+        "return_pct": 28.19,
+        "cagr_pct": 13.45,
+        "max_drawdown_pct": -18.76,
+        "mdd_peak_date": "2025-02-19",
+        "mdd_peak_nav100": 104.58,
+        "mdd_trough_date": "2025-04-08",
+        "mdd_trough_nav100": 84.97,
+        "annual_vol_pct": 17.81,
+        "high_date": "2026-10-06",
+        "high_ret_pct": 35.54,
+        "low_date": "2025-04-08",
+        "low_ret_pct": -15.03,
+        "end_nav100": 128.19
+      },
+      "nasdaq100": {
+        "start_date": "2024-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 497,
+        "return_pct": 33.84,
+        "cagr_pct": 15.96,
+        "max_drawdown_pct": -22.77,
+        "mdd_peak_date": "2025-02-19",
+        "mdd_peak_nav100": 105.53,
+        "mdd_trough_date": "2025-04-08",
+        "mdd_trough_nav100": 81.51,
+        "annual_vol_pct": 24.11,
+        "high_date": "2026-10-06",
+        "high_ret_pct": 49.86,
+        "low_date": "2025-04-08",
+        "low_ret_pct": -18.49,
+        "end_nav100": 133.84
+      },
+      "us_div": {
+        "start_date": "2024-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 497,
+        "return_pct": 35.57,
+        "cagr_pct": 16.72,
+        "max_drawdown_pct": -14.02,
+        "mdd_peak_date": "2025-02-28",
+        "mdd_peak_nav100": 104.47,
+        "mdd_trough_date": "2025-04-08",
+        "mdd_trough_nav100": 89.82,
+        "annual_vol_pct": 14.41,
+        "high_date": "2026-11-04",
+        "high_ret_pct": 41.13,
+        "low_date": "2025-04-08",
+        "low_ret_pct": -10.18,
+        "end_nav100": 135.57
+      },
+      "us_short_bond": {
+        "start_date": "2024-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 497,
+        "return_pct": 6.51,
+        "cagr_pct": 3.26,
+        "max_drawdown_pct": -0.91,
+        "mdd_peak_date": "2026-08-25",
+        "mdd_peak_nav100": 106.17,
+        "mdd_trough_date": "2026-09-24",
+        "mdd_trough_nav100": 105.21,
+        "annual_vol_pct": 1.47,
+        "high_date": "2026-12-15",
+        "high_ret_pct": 6.71,
+        "low_date": "2025-01-10",
+        "low_ret_pct": -0.18,
+        "end_nav100": 106.51
+      },
+      "us_long_bond": {
+        "start_date": "2024-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 497,
+        "return_pct": 0.1,
+        "cagr_pct": 0.05,
+        "max_drawdown_pct": -12.47,
+        "mdd_peak_date": "2026-02-27",
+        "mdd_peak_nav100": 109.04,
+        "mdd_trough_date": "2026-10-05",
+        "mdd_trough_nav100": 95.44,
+        "annual_vol_pct": 11.06,
+        "high_date": "2026-02-27",
+        "high_ret_pct": 9.04,
+        "low_date": "2026-10-05",
+        "low_ret_pct": -4.56,
+        "end_nav100": 100.1
+      },
+      "gold": {
+        "start_date": "2024-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 497,
+        "return_pct": 36.83,
+        "cagr_pct": 17.27,
+        "max_drawdown_pct": -34.89,
+        "mdd_peak_date": "2026-01-29",
+        "mdd_peak_nav100": 204.81,
+        "mdd_trough_date": "2026-11-20",
+        "mdd_trough_nav100": 133.35,
+        "annual_vol_pct": 25.5,
+        "high_date": "2026-01-29",
+        "high_ret_pct": 104.81,
+        "low_date": "2024-12-31",
+        "low_ret_pct": 0.0,
+        "end_nav100": 136.83
+      },
+      "equal_25": {
+        "start_date": "2024-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 497,
+        "return_pct": 24.74,
+        "cagr_pct": 11.89,
+        "max_drawdown_pct": -14.26,
+        "mdd_peak_date": "2026-01-28",
+        "mdd_peak_nav100": 138.39,
+        "mdd_trough_date": "2026-11-20",
+        "mdd_trough_nav100": 118.66,
+        "annual_vol_pct": 14.63,
+        "high_date": "2026-01-28",
+        "high_ret_pct": 38.39,
+        "low_date": "2025-04-08",
+        "low_ret_pct": -4.41,
+        "end_nav100": 124.74
+      },
+      "balanced_q": {
+        "start_date": "2024-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 497,
+        "return_pct": 20.61,
+        "cagr_pct": 9.99,
+        "max_drawdown_pct": -6.43,
+        "mdd_peak_date": "2025-02-19",
+        "mdd_peak_nav100": 103.12,
+        "mdd_trough_date": "2025-04-08",
+        "mdd_trough_nav100": 96.5,
+        "annual_vol_pct": 7.36,
+        "high_date": "2026-08-25",
+        "high_ret_pct": 24.74,
+        "low_date": "2025-04-08",
+        "low_ret_pct": -3.5,
+        "end_nav100": 120.61
+      },
+      "balanced_bh": {
+        "start_date": "2024-12-31",
+        "end_date": "2026-12-23",
+        "n_days": 497,
+        "return_pct": 19.89,
+        "cagr_pct": 9.65,
+        "max_drawdown_pct": -6.9,
+        "mdd_peak_date": "2026-08-25",
+        "mdd_peak_nav100": 125.07,
+        "mdd_trough_date": "2026-11-20",
+        "mdd_trough_nav100": 116.45,
+        "annual_vol_pct": 8.0,
+        "high_date": "2026-08-25",
+        "high_ret_pct": 25.07,
+        "low_date": "2025-04-08",
+        "low_ret_pct": -3.37,
+        "end_nav100": 119.89
+      }
+    },
+    "correlations": {
+      "sp500": {
+        "sp500": 1.0,
+        "nasdaq100": 0.95,
+        "us_div": 0.593,
+        "us_short_bond": -0.053,
+        "us_long_bond": 0.098,
+        "gold": 0.22
+      },
+      "nasdaq100": {
+        "sp500": 0.95,
+        "nasdaq100": 1.0,
+        "us_div": 0.39,
+        "us_short_bond": -0.086,
+        "us_long_bond": 0.038,
+        "gold": 0.24
+      },
+      "us_div": {
+        "sp500": 0.593,
+        "nasdaq100": 0.39,
+        "us_div": 1.0,
+        "us_short_bond": 0.079,
+        "us_long_bond": 0.185,
+        "gold": 0.101
+      },
+      "us_short_bond": {
+        "sp500": -0.053,
+        "nasdaq100": -0.086,
+        "us_div": 0.079,
+        "us_short_bond": 1.0,
+        "us_long_bond": 0.619,
+        "gold": 0.221
+      },
+      "us_long_bond": {
+        "sp500": 0.098,
+        "nasdaq100": 0.038,
+        "us_div": 0.185,
+        "us_short_bond": 0.619,
+        "us_long_bond": 1.0,
+        "gold": 0.088
+      },
+      "gold": {
+        "sp500": 0.22,
+        "nasdaq100": 0.24,
+        "us_div": 0.101,
+        "us_short_bond": 0.221,
+        "us_long_bond": 0.088,
+        "gold": 1.0
+      }
+    },
+    "risk_contribution_pct": {
+      "equal_25": {
+        "sp500": 27.3,
+        "nasdaq100": 37.1,
+        "gold": 29.9,
+        "us_long_bond": 5.7
+      },
+      "balanced_q": {
+        "us_short_bond": 1.5,
+        "sp500": 32.6,
+        "us_div": 19.5,
+        "nasdaq100": 27.6,
+        "gold": 18.8
+      }
+    },
+    "rebalance_events": [
+      {
+        "index": 1,
+        "date": "2025-01-02",
+        "quarter": "2025Q1",
+        "nav100": 100.03,
+        "pre_weights_pct": {
+          "us_short_bond": 49.97,
+          "sp500": 14.96,
+          "us_div": 14.96,
+          "nasdaq100": 9.98,
+          "gold": 10.13
+        }
+      },
+      {
+        "index": 61,
+        "date": "2025-04-01",
+        "quarter": "2025Q2",
+        "nav100": 101.75,
+        "pre_weights_pct": {
+          "us_short_bond": 49.95,
+          "sp500": 14.19,
+          "us_div": 15.21,
+          "nasdaq100": 9.12,
+          "gold": 11.52
+        }
+      },
+      {
+        "index": 123,
+        "date": "2025-07-01",
+        "quarter": "2025Q3",
+        "nav100": 105.87,
+        "pre_weights_pct": {
+          "us_short_bond": 48.54,
+          "sp500": 15.92,
+          "us_div": 14.13,
+          "nasdaq100": 11.13,
+          "gold": 10.28
+        }
+      },
+      {
+        "index": 187,
+        "date": "2025-10-01",
+        "quarter": "2025Q4",
+        "nav100": 111.12,
+        "pre_weights_pct": {
+          "us_short_bond": 48.26,
+          "sp500": 15.51,
+          "us_div": 14.68,
+          "nasdaq100": 10.52,
+          "gold": 11.03
+        }
+      },
+      {
+        "index": 251,
+        "date": "2026-01-02",
+        "quarter": "2026Q1",
+        "nav100": 113.91,
+        "pre_weights_pct": {
+          "us_short_bond": 49.27,
+          "sp500": 15.0,
+          "us_div": 14.89,
+          "nasdaq100": 9.93,
+          "gold": 10.91
+        }
+      },
+      {
+        "index": 312,
+        "date": "2026-04-01",
+        "quarter": "2026Q2",
+        "nav100": 115.86,
+        "pre_weights_pct": {
+          "us_short_bond": 49.26,
+          "sp500": 14.18,
+          "us_div": 16.36,
+          "nasdaq100": 9.38,
+          "gold": 10.81
+        }
+      },
+      {
+        "index": 374,
+        "date": "2026-07-01",
+        "quarter": "2026Q3",
+        "nav100": 120.42,
+        "pre_weights_pct": {
+          "us_short_bond": 48.25,
+          "sp500": 16.47,
+          "us_div": 15.19,
+          "nasdaq100": 11.95,
+          "gold": 8.14
+        }
+      },
+      {
+        "index": 438,
+        "date": "2026-10-01",
+        "quarter": "2026Q4",
+        "nav100": 122.2,
+        "pre_weights_pct": {
+          "us_short_bond": 49.27,
+          "sp500": 15.18,
+          "us_div": 15.28,
+          "nasdaq100": 10.09,
+          "gold": 10.18
+        }
+      }
+    ]
+  }
+}
