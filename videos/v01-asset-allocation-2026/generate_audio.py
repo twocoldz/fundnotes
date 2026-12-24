@@ -28,7 +28,7 @@ for d in (AUDIO_DIR, DIST_DIR, SEG_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
 VOICE = "zh-CN-YunxiNeural"
-RATE = "+18%"
+RATE = "+12%"
 SAMPLE_RATE = 44100
 
 LEAD_IN = 0.25
@@ -45,6 +45,10 @@ def build_scenes_script(metrics: dict) -> list[dict]:
     m26 = metrics["y2026"]["metrics"]
     m2y = metrics["y2025_2026"]["metrics"]
     rc = metrics["y2026"]["risk_contribution_pct"]["equal_25"]
+    corr2y = metrics["y2025_2026"]["correlations"]
+
+    corr_hsi_csi = corr2y["csi300"]["hsi"]
+    corr_bond_csi = corr2y["csi300"]["gov_bond"]
 
     gold_mdd26 = abs(r1(m26["gold"]["max_drawdown_pct"]))
     gold_hi26 = r1(m26["gold"]["high_ret_pct"])
@@ -68,7 +72,6 @@ def build_scenes_script(metrics: dict) -> list[dict]:
     hstech_ret2y = abs(r1(m2y["hstech"]["return_pct"]))
     bond_ret2y = r1(m2y["gov_bond"]["return_pct"])
     bal_ret2y = r1(m2y["balanced_q"]["return_pct"])
-    bal_bh_ret2y = r1(m2y["balanced_bh"]["return_pct"])
     rebal_bonus = r1(m2y["balanced_q"]["return_pct"] - m2y["balanced_bh"]["return_pct"])
     bal_mdd2y = abs(r1(m2y["balanced_q"]["max_drawdown_pct"]))
 
@@ -78,8 +81,8 @@ def build_scenes_script(metrics: dict) -> list[dict]:
             "title": "开场：2026三大震荡",
             "lines": [
                 "2026年，只买单一资产的人，大概率坐了一趟过山车。",
-                f"去年大涨的黄金，年内回撤达{gold_mdd26:.1f}%。",
-                f"恒生科技跌{hstech_ret26:.1f}%，沪深300也跌了{csi_ret26:.1f}%。",
+                f"去年大涨的国内黄金，今年从高点回撤了{gold_mdd26:.1f}%。",
+                f"恒生科技跌了{hstech_ret26:.1f}%，沪深300也跌了{csi_ret26:.1f}%。",
                 "怎么搭配才能真正降波动？今天用真实日线数据跑一遍回测。",
             ],
         },
@@ -87,58 +90,58 @@ def build_scenes_script(metrics: dict) -> list[dict]:
             "id": "scene_02",
             "title": "2026单资产走势回放",
             "lines": [
-                "把2025年底净值统一设为100，逐日回放2026真实走势。",
-                f"国内黄金1月底冲到{100 + gold_hi26:.0f}后回落，全年收跌{gold_ret26:.1f}%。",
-                f"恒生科技全年跌{hstech_ret26:.1f}%，沪深300与恒指也先后回调。",
-                f"但中证红利含息回报稳住正{div_ret26:.1f}%，",
-                f"上证国债更慢涨{bond_ret26:.1f}%，最大回撤仅{bond_mdd26:.1f}%。",
+                "我们把2025年底净值统一设为100，逐日回放2026年真实走势。",
+                f"国内黄金一月底冲到{100 + gold_hi26:.0f}后持续回落，全年收跌{gold_ret26:.1f}%。",
+                f"恒生科技全年跌了{hstech_ret26:.1f}%，沪深300与恒生指数也先后回调。",
+                f"但中证红利含息回报，依然稳住了正{div_ret26:.1f}%，",
+                f"上证国债更是一路慢涨{bond_ret26:.1f}%，最大回撤只有{bond_mdd26:.1f}%。",
             ],
         },
         {
             "id": "scene_03",
             "title": "反面案例：各买25%",
             "lines": [
-                "很多人想：股、港、金、债各买25%，不就分散了吗？",
-                f"看红虚线：今年依然跌{eq_ret26:.1f}%，最大回撤{eq_mdd26:.1f}%。",
-                f"真相藏在风险占比里：国债占25%的钱，只贡献{rc['gov_bond']:.1f}%波动。",
-                f"而黄金一只资产，就扛下了{rc['gold']:.1f}%的风险！",
+                "很多人觉得，把沪深300、恒生指数、黄金和国债各买四分之一，不就算分散了吗？",
+                f"看这条红色虚线：今年依然跌了{eq_ret26:.1f}%，最大回撤高达{eq_mdd26:.1f}%。",
+                f"原因有两个：一是恒生指数和A股相关性挺高，近两年达到{corr_hsi_csi:.2f}，回调时容易同步下跌；",
+                f"二是国债虽然占了四分之一资金，只贡献了{rc['gov_bond']:.1f}%波动，黄金一只就扛下{rc['gold']:.1f}%的风险。",
             ],
         },
         {
             "id": "scene_04",
             "title": "均衡组合登场",
             "lines": [
-                "换成按风险分工的组合：50%国债压舱，30%A股配红利，",
-                "再加10%恒生与10%黄金，每季度再平衡一次。",
-                "看这条森林绿粗实线，稳稳穿过了2026年的震荡风暴。",
-                f"最大回撤压到{bal_mdd26:.1f}%，全年仅微调{bal_ret26:.1f}%。",
+                "现在换成按风险分工的示范组合：五成上证国债压舱，三成A股由沪深300和中证红利平分，",
+                "再搭配一成恒生指数和一成黄金，每季度再平衡一次。",
+                "看这条森林绿的粗实线，稳稳穿过了2026年的震荡风暴。",
+                f"最大回撤压到了{bal_mdd26:.1f}%，全年只微调{bal_ret26:.1f}%。",
             ],
         },
         {
             "id": "scene_05",
             "title": "波动率与回撤大考",
             "lines": [
-                f"把数字摆出来对比：黄金波动率{gold_vol26:.1f}%，恒科{hstech_vol26:.1f}%。",
-                f"均衡组合压到{bal_vol26:.1f}%，较单买黄金直降{vol_drop:.1f}%！",
-                "最大回撤也从三四十压到个位数，这就是低相关叠加的威力。",
+                f"把数字摆出来对比：国内黄金波动率{gold_vol26:.1f}%，恒生科技{hstech_vol26:.1f}%，沪深300也有{csi_vol26:.1f}%。",
+                f"而均衡组合直接压到{bal_vol26:.1f}%，比单买黄金直降{vol_drop:.1f}%。",
+                "最大回撤也从三四十压到个位数，这就是债券压舱与低相关资产叠加的威力。",
             ],
         },
         {
             "id": "scene_06",
             "title": "两年周期与再平衡彩蛋",
             "lines": [
-                "配50%国债会错过行情吗？拉长到2025至2026两年看一眼。",
-                f"沪深300几乎原地踏步，恒科跌{hstech_ret2y:.1f}%，国债涨{bond_ret2y:.1f}%。",
-                "季度再平衡在黄金暴涨时自动止盈到国债，",
-                f"两年稳赚{bal_ret2y:.1f}%，比不调仓多留{rebal_bonus:.1f}%，回撤锁在{bal_mdd2y:.1f}%。",
+                "配五成国债会错过行情吗？拉长到2025至2026两年周期看一眼。",
+                f"这两年沪深300几乎原地踏步，恒生科技跌了{hstech_ret2y:.1f}%，上证国债涨了{bond_ret2y:.1f}%。",
+                "季度再平衡在黄金暴涨冲高时自动止盈到国债，",
+                f"两年稳赚{bal_ret2y:.1f}%，比不调仓多留{rebal_bonus:.1f}%，回撤依然锁在{bal_mdd2y:.1f}%。",
             ],
         },
         {
             "id": "scene_07",
             "title": "三步总结与互动收尾",
             "lines": [
-                "资产配置从不是猜冠军，而是纯债压舱、跨市场互补、定期再平衡。",
-                "给你十万做2027配置，你会放几成在债券里？评论区聊聊吧。",
+                "资产配置不是买得多就分散，而是纯债压舱、认清相关性做互补，再配合定期再平衡。",
+                "如果给你十万块做2027年配置，你会放几成在债券里？评论区聊聊吧。",
             ],
         },
     ]

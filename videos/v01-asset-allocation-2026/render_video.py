@@ -141,24 +141,38 @@ def draw_tape(draw: ImageDraw.ImageDraw, cx: int, cy: int, w: int = 110, h: int 
 
 
 def wrap_cn_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_w: int) -> list[str]:
-    # Tokenize keeping ASCII numbers/decimals/percent intact so e.g. 0.1% never splits
     import re
-    tokens = re.findall(r"[A-Za-z0-9.+%\-]+|.", text)
+    if draw.textlength(text, font=font) <= max_w:
+        return [text]
+    # Prefer balanced 2-line split at natural Chinese punctuation
+    candidates = []
+    for m in re.finditer(r"[，；：？。！]", text[:-1]):
+        idx = m.end()
+        left, right = text[:idx], text[idx:]
+        lw, rw = draw.textlength(left, font=font), draw.textlength(right, font=font)
+        if lw <= max_w and rw <= max_w:
+            candidates.append((abs(lw - rw), left, right))
+    if candidates:
+        candidates.sort(key=lambda x: x[0])
+        return [candidates[0][1], candidates[0][2]]
+    # Fallback: token-safe greedy wrap (never splits decimals/percent)
+    tokens = re.findall(r"[A-Za-z0-9.+%-]+|.", text)
     lines: list[str] = []
-    cur = ""
+    cur_toks: list[str] = []
     for tok in tokens:
-        cand = cur + tok
-        if draw.textlength(cand, font=font) <= max_w or not cur:
-            cur = cand
+        cand = "".join(cur_toks) + tok
+        if draw.textlength(cand, font=font) <= max_w or not cur_toks:
+            cur_toks.append(tok)
         else:
-            if tok in "，。；：！？、）%" and len(cur) > 1:
-                lines.append(cur[:-1])
-                cur = cur[-1] + tok
+            if tok in "，。；：！？、）%" and len(cur_toks) > 1:
+                moved = cur_toks.pop()
+                lines.append("".join(cur_toks))
+                cur_toks = [moved, tok]
             else:
-                lines.append(cur)
-                cur = tok
-    if cur:
-        lines.append(cur)
+                lines.append("".join(cur_toks))
+                cur_toks = [tok]
+    if cur_toks:
+        lines.append("".join(cur_toks))
     return lines
 
 
@@ -198,8 +212,8 @@ def draw_subtitle_bar(base: Image.Image, text: str) -> None:
     if not text:
         return
     d = ImageDraw.Draw(base)
-    f_sub = get_font(31, bold=True)
-    max_w = 884
+    f_sub = get_font(29, bold=True)
+    max_w = 900
     lines = wrap_cn_text(d, text, f_sub, max_w)[:2]
     line_h = 46
     box_h = 34 + len(lines) * line_h
@@ -621,7 +635,7 @@ class VideoRenderer:
             img,
             "各买 25%，为什么还是很颠簸？",
             "还是很颠簸",
-            "资金各占 1/4（沪深300 / 恒生 / 黄金 / 国债），不代表风险各占 1/4",
+            "资金各占 1/4，但港股与 A 股相关性偏高，且风险集中在高波资产",
         )
         navs = self.market["y2026"]["nav100"]
         dates = self.market["y2026"]["dates"]
@@ -636,7 +650,7 @@ class VideoRenderer:
         ]
         render_line_chart_card(
             img,
-            (50, 344, W - 50, 1088),
+            (50, 344, W - 50, 1054),
             dates=dates,
             series_cfg=series,
             y_bounds=(68, 134),
@@ -646,14 +660,18 @@ class VideoRenderer:
             chart_title="各买 25% 等权组合（红虚线）仍剧烈起伏",
         )
 
-        # Risk contribution stacked bar card
+        # Risk contribution stacked bar + correlation insight card
         rc = self.summary["y2026"]["risk_contribution_pct"]["equal_25"]
-        draw_round_card(img, (50, 1122, W - 50, 1456), radius=22, fill=C_CARD, outline=C_RED, outline_w=2)
-        d = ImageDraw.Draw(img)
-        d.text((84, 1154), "真相揭秘：2026 等权组合「真实波动风险占比」", font=get_font(28, bold=True), fill=C_INK)
-        d.text((W - 84, 1158), f"最大回撤 {m26['equal_25']['max_drawdown_pct']:.1f}%", font=get_font(24, bold=True), fill=C_RED, anchor="rm")
+        corr2y = self.summary["y2025_2026"]["correlations"]
+        corr_hsi_csi = corr2y["csi300"]["hsi"]
+        corr_bond_csi = corr2y["csi300"]["gov_bond"]
 
-        bar_x0, bar_x1, bar_y0, bar_y1 = 84, W - 84, 1212, 1280
+        draw_round_card(img, (50, 1084, W - 50, 1456), radius=22, fill=C_CARD, outline=C_RED, outline_w=2)
+        d = ImageDraw.Draw(img)
+        d.text((84, 1118), "真相揭秘：2026 等权组合「波动风险占比」", font=get_font(27, bold=True), fill=C_INK)
+        d.text((W - 84, 1122), f"最大回撤 {m26['equal_25']['max_drawdown_pct']:.1f}%", font=get_font(24, bold=True), fill=C_RED, anchor="rm")
+
+        bar_x0, bar_x1, bar_y0, bar_y1 = 84, W - 84, 1168, 1230
         total_w = bar_x1 - bar_x0
         bar_prog = ease_out_cubic((lt - 0.5) / 0.85)
         segs = [
@@ -672,13 +690,23 @@ class VideoRenderer:
                 cx += sw
         d.rectangle((bar_x0, bar_y0, bar_x1, bar_y1), outline=C_INK, width=2)
 
-        # Mini legend + sloth callout (generous padding inside card)
-        d.text((84, 1302), f"● 资金各占 25%  →  风险占比：黄金 {rc['gold']:.1f}% | 港股 {rc['hsi']:.1f}% | 300 {rc['csi300']:.1f}% | 国债 {rc['gov_bond']:.1f}%", font=get_font(20, bold=True), fill=C_MUTED)
+        d.text((84, 1248), f"● 资金各占 25%  →  风险占比：黄金 {rc['gold']:.1f}% | 港股 {rc['hsi']:.1f}% | 300 {rc['csi300']:.1f}% | 国债 {rc['gov_bond']:.1f}%", font=get_font(20, bold=True), fill=C_MUTED)
+
+        # Correlation comparison pill row (HSI vs CSI300 high vs GovBond negative)
+        d.rounded_rectangle((84, 1286, W - 84, 1334), radius=12, fill=C_CARD_ALT, outline=C_BORDER, width=1)
+        d.text(
+            (W // 2, 1310),
+            f"近两年日收益相关性：沪深300 vs 恒生 {corr_hsi_csi:.2f}（易同步）   |   vs 上证国债 {corr_bond_csi:.2f}（真低相关）",
+            font=get_font(21, bold=True),
+            fill=C_BLUE,
+            anchor="mm",
+        )
+
         sl = self.mascots["sloth_pointing_sm"]
-        img.paste(sl, (84, 1334), sl)
+        img.paste(sl, (84, 1344), sl)
         d = ImageDraw.Draw(img)
-        d.rounded_rectangle((216, 1346, W - 84, 1428), radius=16, fill=C_RED_SOFT, outline=C_RED, width=2)
-        d.text(((216 + W - 84) // 2, 1387), "车长划重点：别平均撒钱，要给国债留够压舱比例。", font=get_font(24, bold=True), fill=C_RED, anchor="mm")
+        d.rounded_rectangle((216, 1356, W - 84, 1432), radius=16, fill=C_RED_SOFT, outline=C_RED, width=2)
+        d.text(((216 + W - 84) // 2, 1394), "车长划重点：港股难避 A 股波动，要给国债留够压舱比例。", font=get_font(23, bold=True), fill=C_RED, anchor="mm")
 
     def _scene_04(self, img: Image.Image, sidx: int, n_sc: int, lt: float, dur: float, m26: dict) -> None:
         draw_header(img, sidx, n_sc, "均衡组合登场")
@@ -907,7 +935,7 @@ class VideoRenderer:
         # 3 checklist cards
         items = [
             ("1", "纯债压舱稳心态", "给低波动纯债留够核心比例，遇股市回调才能睡得着、拿得住。", C_BOND),
-            ("2", "跨市场互补降相关", "A 股核心 + 红利价值 + 港股 + 黄金分散配置，避免押注单一赛道。", C_BLUE),
+            ("2", "认清相关性做真分散", "恒生与 A 股相关性达 0.60，需靠纯债、红利与黄金真正互补。", C_BLUE),
             ("3", "定期再平衡管住手", "涨多自动止盈、跌深纪律补回，用规则对抗追涨杀跌的人性。", C_GREEN),
         ]
         y = 356

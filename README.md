@@ -122,4 +122,4 @@ python3 scripts/build_showcase.py
 
 | 编号 | 主题 | 时长 / 规格 | 交付文件 |
 | :--- | :--- | :--- | :--- |
-| **V01** | 2026 资产配置实测：跌宕一年里，如何把波动降掉 75%？（含两年周期与季度再平衡彩蛋） | `120.73s` · `1080×1920` · 30fps | [脚本与双平台文案](videos/v01-asset-allocation-2026/script.md) · [主成片（旁白+配乐）](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-vertical.mp4) · [纯音乐版](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-bgm-only.mp4) · [字幕 SRT](videos/v01-asset-allocation-2026/dist/subtitles.srt) |
+| **V01** | 2026 资产配置实测：跌宕一年里，如何把波动降掉 75%？（含相关性拆解与两年再平衡彩蛋） | `148.99s` · `1080×1920` · 30fps | [脚本与双平台文案](videos/v01-asset-allocation-2026/script.md) · [主成片（旁白+配乐）](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-vertical.mp4) · [纯音乐版](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-bgm-only.mp4) · [字幕 SRT](videos/v01-asset-allocation-2026/dist/subtitles.srt) |
