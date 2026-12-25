@@ -1075,7 +1075,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s ease;
+      touch-action: manipulation;
+      min-height: 30px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     .copy-btn:hover { background: var(--green); }
     .copy-btn.secondary {
@@ -1084,6 +1086,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       color: var(--text);
     }
     .copy-btn.secondary:hover { border-color: var(--amber); }
+    .copy-btn.copied,
+    .copy-btn.copied:hover {
+      background: #2D7A58;
+      border-color: #4ADE80;
+      color: #FFFFFF;
+    }
+    .copy-btn.copy-failed,
+    .copy-btn.copy-failed:hover {
+      background: #6B3B2B;
+      border-color: #F59E0B;
+      color: #FDE68A;
+    }
 
     .title-list {
       display: flex;
@@ -1242,6 +1256,124 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     .site-footer a:hover {
       text-decoration: underline;
     }
+
+    .showcase-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      max-width: calc(100vw - 32px);
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(26, 36, 32, 0.96);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #DCFCE7;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 80;
+    }
+    .showcase-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .showcase-toast.is-warn {
+      background: rgba(58, 38, 20, 0.97);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #FDE68A;
+    }
+
+    .copy-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(8, 11, 10, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .copy-modal {
+      width: min(560px, 100%);
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .copy-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .copy-modal-head h2 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--amber);
+    }
+    .copy-modal-close {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+    .copy-modal-close:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .copy-modal-hint {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .copy-modal-textarea {
+      width: 100%;
+      min-height: 160px;
+      max-height: 45vh;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0F1311;
+      color: #F0F4F2;
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.6;
+      resize: vertical;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .copy-modal-textarea:focus {
+      outline: none;
+      border-color: var(--amber);
+    }
+    .copy-modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
@@ -1303,6 +1435,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
   </footer>
 
+  <div class="showcase-toast" id="showcaseToast" role="status" aria-live="polite"></div>
+
+  <div class="copy-modal-backdrop" id="copyFallbackModal" hidden role="dialog" aria-modal="true" aria-labelledby="copyModalTitle">
+    <div class="copy-modal">
+      <div class="copy-modal-head">
+        <h2 id="copyModalTitle">📋 手动复制文本</h2>
+        <button class="copy-modal-close" id="copyModalCloseBtn" type="button" aria-label="关闭">×</button>
+      </div>
+      <p class="copy-modal-hint">当前浏览器或内置窗口限制了自动写入剪贴板。你可以点击「重试一键复制」，或直接全选后长按 / Ctrl+C（⌘+C）复制下方文本：</p>
+      <textarea class="copy-modal-textarea" id="copyFallbackText" readonly rows="8"></textarea>
+      <div class="copy-modal-actions">
+        <button class="copy-btn secondary" id="copyModalSelectBtn" type="button">全选文本</button>
+        <button class="copy-btn" id="copyModalRetryBtn" type="button">重试一键复制</button>
+        <button class="copy-btn secondary" id="copyModalDoneBtn" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const POSTS = __POSTS_JSON__;
 
@@ -1363,22 +1513,259 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       return item.tracks.find(t => t.key === state.videoTrackKey) || item.tracks[0];
     }
 
-    async function copyToClipboard(text, btn) {
-      const orig = btn.textContent;
+    let clipboardApiUnavailable = false;
+    const copyBtnTimers = new WeakMap();
+    let toastTimer = null;
+
+    function showShowcaseToast(msg, isWarn = false) {
+      const el = document.getElementById("showcaseToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle("is-warn", Boolean(isWarn));
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), isWarn ? 2800 : 1800);
+    }
+
+    function isIOSDevice() {
+      const ua = navigator.userAgent || "";
+      return /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    }
+
+    function selectTextareaContents(ta) {
+      if (!ta) return;
       try {
-        await navigator.clipboard.writeText(text);
-        btn.textContent = "已复制 ✓";
-        setTimeout(() => { btn.textContent = orig; }, 1400);
+        ta.focus({ preventScroll: true });
       } catch {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        btn.textContent = "已复制 ✓";
-        setTimeout(() => { btn.textContent = orig; }, 1400);
+        try { ta.focus(); } catch {}
       }
+      const len = ta.value.length;
+      if (isIOSDevice()) {
+        const prevEditable = ta.contentEditable;
+        const prevReadOnly = ta.readOnly;
+        ta.contentEditable = "true";
+        ta.readOnly = false;
+        try {
+          const range = document.createRange();
+          range.selectNodeContents(ta);
+          const sel = window.getSelection();
+          if (sel) {
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+          ta.setSelectionRange(0, len);
+        } catch {
+          try { ta.select(); } catch {}
+        } finally {
+          ta.contentEditable = prevEditable;
+          ta.readOnly = prevReadOnly;
+        }
+      } else {
+        try { ta.select(); } catch {}
+        try { ta.setSelectionRange(0, len); } catch {}
+      }
+    }
+
+    function execCopyFallback(text) {
+      const prevActive = document.activeElement;
+      const scrollX = window.scrollX;
+      const scrollY = window.scrollY;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.setAttribute("aria-hidden", "true");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "0";
+      ta.style.width = "2em";
+      ta.style.height = "2em";
+      ta.style.padding = "0";
+      ta.style.border = "none";
+      ta.style.outline = "none";
+      ta.style.boxShadow = "none";
+      ta.style.background = "transparent";
+      ta.style.opacity = "0";
+      ta.style.fontSize = "16px";
+      ta.style.pointerEvents = "none";
+      document.body.appendChild(ta);
+
+      let ok = false;
+      try {
+        selectTextareaContents(ta);
+        ok = Boolean(document.execCommand("copy"));
+      } catch {
+        ok = false;
+      } finally {
+        const sel = window.getSelection ? window.getSelection() : null;
+        if (sel && sel.removeAllRanges) {
+          try { sel.removeAllRanges(); } catch {}
+        }
+        document.body.removeChild(ta);
+        if (prevActive && prevActive !== document.body && typeof prevActive.focus === "function") {
+          try {
+            prevActive.focus({ preventScroll: true });
+          } catch {
+            try { prevActive.focus(); } catch {}
+          }
+        }
+        if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
+          window.scrollTo(scrollX, scrollY);
+        }
+      }
+      return ok;
+    }
+
+    function writeClipboardAsync(text, timeoutMs = 1500) {
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          reject(new Error("Clipboard write timeout"));
+        }, timeoutMs);
+        try {
+          Promise.resolve(navigator.clipboard.writeText(text)).then(
+            () => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              resolve();
+            },
+            (err) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              reject(err);
+            }
+          );
+        } catch (err) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(err);
+        }
+      });
+    }
+
+    function shouldPreferSyncFallback() {
+      const ua = navigator.userAgent || "";
+      return (
+        clipboardApiUnavailable ||
+        !window.isSecureContext ||
+        !navigator.clipboard ||
+        typeof navigator.clipboard.writeText !== "function" ||
+        (window.location && window.location.protocol === "file:") ||
+        /MicroMessenger|QQ\/|Weibo|DingTalk|Lark|Feishu|xhs/i.test(ua)
+      );
+    }
+
+    function setCopyBtnFeedback(btn, success) {
+      if (!btn) return;
+      if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+      const prevTimer = copyBtnTimers.get(btn);
+      if (prevTimer) clearTimeout(prevTimer);
+      btn.classList.remove("copied", "copy-failed");
+      if (success) {
+        btn.textContent = "已复制 ✓";
+        btn.classList.add("copied");
+      } else {
+        btn.textContent = "请手动复制";
+        btn.classList.add("copy-failed");
+      }
+      const nextTimer = setTimeout(() => {
+        btn.textContent = btn.dataset.origLabel;
+        btn.classList.remove("copied", "copy-failed");
+        copyBtnTimers.delete(btn);
+      }, 1500);
+      copyBtnTimers.set(btn, nextTimer);
+    }
+
+    function openCopyFallbackModal(text) {
+      const modal = document.getElementById("copyFallbackModal");
+      const ta = document.getElementById("copyFallbackText");
+      if (!modal || !ta) return;
+      ta.value = text;
+      modal.hidden = false;
+      requestAnimationFrame(() => selectTextareaContents(ta));
+    }
+
+    function closeCopyFallbackModal() {
+      const modal = document.getElementById("copyFallbackModal");
+      if (modal) modal.hidden = true;
+    }
+
+    (function bindCopyFallbackModal() {
+      const modal = document.getElementById("copyFallbackModal");
+      const ta = document.getElementById("copyFallbackText");
+      const closeBtn = document.getElementById("copyModalCloseBtn");
+      const doneBtn = document.getElementById("copyModalDoneBtn");
+      const selectBtn = document.getElementById("copyModalSelectBtn");
+      const retryBtn = document.getElementById("copyModalRetryBtn");
+      if (!modal || !ta) return;
+      if (closeBtn) closeBtn.onclick = closeCopyFallbackModal;
+      if (doneBtn) doneBtn.onclick = closeCopyFallbackModal;
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeCopyFallbackModal();
+      });
+      if (selectBtn) {
+        selectBtn.onclick = () => {
+          selectTextareaContents(ta);
+          showShowcaseToast("已全选，请长按或按 Ctrl+C / ⌘+C 复制");
+        };
+      }
+      if (retryBtn) {
+        retryBtn.onclick = () => {
+          const ok = execCopyFallback(ta.value);
+          if (ok) {
+            closeCopyFallbackModal();
+            showShowcaseToast("已复制到剪贴板 ✓");
+          } else {
+            selectTextareaContents(ta);
+            showShowcaseToast("仍受浏览器限制，请手动长按或按 Ctrl+C / ⌘+C 复制", true);
+          }
+        };
+      }
+    })();
+
+    async function copyToClipboard(text, btn) {
+      const value = String(text ?? "");
+      if (!value) return false;
+      const canUseAsyncApi = Boolean(
+        window.isSecureContext &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function"
+      );
+
+      let ok = false;
+      if (shouldPreferSyncFallback()) {
+        ok = execCopyFallback(value);
+        if (!ok && canUseAsyncApi) {
+          try {
+            await writeClipboardAsync(value);
+            ok = true;
+          } catch {
+            ok = false;
+          }
+        }
+      } else {
+        try {
+          await writeClipboardAsync(value);
+          ok = true;
+        } catch {
+          clipboardApiUnavailable = true;
+          ok = execCopyFallback(value);
+        }
+      }
+
+      if (ok) {
+        setCopyBtnFeedback(btn, true);
+        showShowcaseToast("已复制到剪贴板 ✓");
+        return true;
+      }
+      setCopyBtnFeedback(btn, false);
+      showShowcaseToast("浏览器限制自动复制，请在弹窗中复制", true);
+      openCopyFallbackModal(value);
+      return false;
     }
 
     function buildTabHtml(p, idx) {
@@ -1757,9 +2144,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           const lenBadgeHtml = `<span class="char-badge ${tLen > 20 ? "over" : ""}">${tLen}/20字</span>`;
           row.innerHTML = `
             <div class="title-text-wrap">${escapeHtml(item.text)}${lenBadgeHtml}${badgeHtml}</div>
-            <button class="copy-btn">复制</button>
+            <button type="button" class="copy-btn">复制</button>
           `;
-          row.querySelector("button").onclick = (e) => copyToClipboard(item.text, e.target);
+          const btn = row.querySelector("button");
+          btn.onclick = () => copyToClipboard(item.text, btn);
           list.appendChild(row);
         });
         container.appendChild(card);
@@ -1777,16 +2165,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="copy-card-head">
             <div class="copy-card-title">📝 正文内容${bodyLenBadge}</div>
             <div class="copy-card-actions">
-              <button class="copy-btn" id="copyBodyBtn">复制正文</button>
-              ${hasTags ? '<button class="copy-btn secondary" id="copyBodyTagsBtn">正文+标签</button>' : ""}
+              <button type="button" class="copy-btn" id="copyBodyBtn">复制正文</button>
+              ${hasTags ? '<button type="button" class="copy-btn secondary" id="copyBodyTagsBtn">正文+标签</button>' : ""}
             </div>
           </div>
           <div class="plain-text-box">${escapeHtml(data.body)}</div>
         `;
-        card.querySelector("#copyBodyBtn").onclick = (e) => copyToClipboard(data.body, e.target);
+        const copyBodyBtn = card.querySelector("#copyBodyBtn");
+        copyBodyBtn.onclick = () => copyToClipboard(data.body, copyBodyBtn);
         if (hasTags) {
-          card.querySelector("#copyBodyTagsBtn").onclick = (e) =>
-            copyToClipboard(combinedText, e.target);
+          const copyBodyTagsBtn = card.querySelector("#copyBodyTagsBtn");
+          copyBodyTagsBtn.onclick = () => copyToClipboard(combinedText, copyBodyTagsBtn);
         }
         container.appendChild(card);
       }
@@ -1798,11 +2187,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         card.innerHTML = `
           <div class="copy-card-head">
             <div class="copy-card-title">🏷️ 推荐标签</div>
-            <button class="copy-btn">复制标签</button>
+            <button type="button" class="copy-btn">复制标签</button>
           </div>
           <div class="tags-box">${escapeHtml(data.tags)}</div>
         `;
-        card.querySelector("button").onclick = (e) => copyToClipboard(data.tags, e.target);
+        const copyTagsBtn = card.querySelector("button");
+        copyTagsBtn.onclick = () => copyToClipboard(data.tags, copyTagsBtn);
         container.appendChild(card);
       }
 
@@ -1823,11 +2213,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           row.innerHTML = `
             <div class="reply-item-head">
               <span class="reply-label">${escapeHtml(item.label)}</span>
-              <button class="copy-btn secondary">复制回复</button>
+              <button type="button" class="copy-btn secondary">复制回复</button>
             </div>
             <div class="reply-text">${escapeHtml(item.text)}</div>
           `;
-          row.querySelector("button").onclick = (e) => copyToClipboard(item.text, e.target);
+          const replyBtn = row.querySelector("button");
+          replyBtn.onclick = () => copyToClipboard(item.text, replyBtn);
           list.appendChild(row);
         });
         container.appendChild(card);
@@ -1920,6 +2311,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     });
 
     window.addEventListener("keydown", (e) => {
+      const modal = document.getElementById("copyFallbackModal");
+      if (e.key === "Escape" && modal && !modal.hidden) {
+        closeCopyFallbackModal();
+        return;
+      }
+      if (modal && !modal.hidden) return;
+      const activeTag = document.activeElement ? document.activeElement.tagName : "";
+      if (activeTag === "INPUT" || activeTag === "TEXTAREA") return;
       const cur = getCurrentPost();
       if (!cur || cur.kind !== "post" || state.view !== "carousel") return;
       if (e.key === "ArrowLeft") stepSlide(-1);

@@ -289,6 +289,22 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <div class="copy-modal-backdrop" id="copyFallbackModal" hidden role="dialog" aria-modal="true" aria-labelledby="copyModalTitle">
+    <div class="copy-modal">
+      <div class="copy-modal-head">
+        <h2 id="copyModalTitle">手动复制文本</h2>
+        <button class="copy-modal-close" id="copyModalCloseBtn" type="button" aria-label="关闭">×</button>
+      </div>
+      <p class="copy-modal-hint">当前浏览器或内置窗口限制了自动写入剪贴板。你可以点击「重试一键复制」，或全选后长按 / Ctrl+C（⌘+C）复制下方内容：</p>
+      <textarea class="copy-modal-textarea" id="copyFallbackText" readonly rows="8"></textarea>
+      <div class="copy-modal-actions">
+        <button class="btn" id="copyModalSelectBtn" type="button">全选文本</button>
+        <button class="btn primary" id="copyModalRetryBtn" type="button">重试一键复制</button>
+        <button class="btn" id="copyModalDoneBtn" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
   <script src="tools/backtest/data/market_bundle.js"></script>
   <script src="tools/backtest/engine.js"></script>
   <script src="tools/backtest/charts.js"></script>

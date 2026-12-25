@@ -8,6 +8,7 @@
   let BUNDLE = window.FUNDNOTES_MARKET_BUNDLE || null;
   let LAST_RESULT = null;
   let _toastTimer = null;
+  let clipboardApiUnavailable = false;
 
   const state = {
     market: "cn",
@@ -34,13 +35,14 @@
 
   const $ = (id) => document.getElementById(id);
 
-  function showToast(msg) {
+  function showToast(msg, isWarn = false) {
     const el = $("toast");
     if (!el) return;
     el.textContent = msg;
+    el.classList.toggle("warn", Boolean(isWarn));
     el.classList.add("show");
     clearTimeout(_toastTimer);
-    _toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    _toastTimer = setTimeout(() => el.classList.remove("show"), isWarn ? 2800 : 2000);
   }
 
   function escapeHtml(s) {
@@ -625,18 +627,189 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  async function copyText(text, okMsg) {
+  function isIOSDevice() {
+    const ua = navigator.userAgent || "";
+    return /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  function selectTextareaContents(ta) {
+    if (!ta) return;
     try {
-      await navigator.clipboard.writeText(text);
+      ta.focus({ preventScroll: true });
     } catch (_e) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
+      try { ta.focus(); } catch (_e2) {}
     }
-    showToast(okMsg);
+    const len = ta.value.length;
+    if (isIOSDevice()) {
+      const prevEditable = ta.contentEditable;
+      const prevReadOnly = ta.readOnly;
+      ta.contentEditable = "true";
+      ta.readOnly = false;
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(ta);
+        const sel = window.getSelection();
+        if (sel) {
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        ta.setSelectionRange(0, len);
+      } catch (_e) {
+        try { ta.select(); } catch (_e2) {}
+      } finally {
+        ta.contentEditable = prevEditable;
+        ta.readOnly = prevReadOnly;
+      }
+    } else {
+      try { ta.select(); } catch (_e) {}
+      try { ta.setSelectionRange(0, len); } catch (_e) {}
+    }
+  }
+
+  function execCopyFallback(text) {
+    const prevActive = document.activeElement;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.setAttribute("aria-hidden", "true");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "0";
+    ta.style.width = "2em";
+    ta.style.height = "2em";
+    ta.style.padding = "0";
+    ta.style.border = "none";
+    ta.style.outline = "none";
+    ta.style.boxShadow = "none";
+    ta.style.background = "transparent";
+    ta.style.opacity = "0";
+    ta.style.fontSize = "16px";
+    ta.style.pointerEvents = "none";
+    document.body.appendChild(ta);
+
+    let ok = false;
+    try {
+      selectTextareaContents(ta);
+      ok = Boolean(document.execCommand("copy"));
+    } catch (_e) {
+      ok = false;
+    } finally {
+      const sel = window.getSelection ? window.getSelection() : null;
+      if (sel && sel.removeAllRanges) {
+        try { sel.removeAllRanges(); } catch (_e) {}
+      }
+      document.body.removeChild(ta);
+      if (prevActive && prevActive !== document.body && typeof prevActive.focus === "function") {
+        try {
+          prevActive.focus({ preventScroll: true });
+        } catch (_e) {
+          try { prevActive.focus(); } catch (_e2) {}
+        }
+      }
+      if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
+        window.scrollTo(scrollX, scrollY);
+      }
+    }
+    return ok;
+  }
+
+  function writeClipboardAsync(text, timeoutMs = 1500) {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        reject(new Error("Clipboard write timeout"));
+      }, timeoutMs);
+      try {
+        Promise.resolve(navigator.clipboard.writeText(text)).then(
+          () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve();
+          },
+          (err) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            reject(err);
+          }
+        );
+      } catch (err) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        reject(err);
+      }
+    });
+  }
+
+  function shouldPreferSyncFallback() {
+    const ua = navigator.userAgent || "";
+    return (
+      clipboardApiUnavailable ||
+      !window.isSecureContext ||
+      !navigator.clipboard ||
+      typeof navigator.clipboard.writeText !== "function" ||
+      (window.location && window.location.protocol === "file:") ||
+      /MicroMessenger|QQ\/|Weibo|DingTalk|Lark|Feishu|xhs/i.test(ua)
+    );
+  }
+
+  function openCopyFallbackModal(text) {
+    const modal = $("copyFallbackModal");
+    const ta = $("copyFallbackText");
+    if (!modal || !ta) return;
+    ta.value = text;
+    modal.hidden = false;
+    requestAnimationFrame(() => selectTextareaContents(ta));
+  }
+
+  function closeCopyFallbackModal() {
+    const modal = $("copyFallbackModal");
+    if (modal) modal.hidden = true;
+  }
+
+  async function copyText(text, okMsg) {
+    const value = String(text ?? "");
+    if (!value) return false;
+    const canUseAsyncApi = Boolean(
+      window.isSecureContext &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText === "function"
+    );
+
+    let ok = false;
+    if (shouldPreferSyncFallback()) {
+      ok = execCopyFallback(value);
+      if (!ok && canUseAsyncApi) {
+        try {
+          await writeClipboardAsync(value);
+          ok = true;
+        } catch (_e) {
+          ok = false;
+        }
+      }
+    } else {
+      try {
+        await writeClipboardAsync(value);
+        ok = true;
+      } catch (_e) {
+        clipboardApiUnavailable = true;
+        ok = execCopyFallback(value);
+      }
+    }
+
+    if (ok) {
+      showToast(okMsg);
+      return true;
+    }
+    showToast("浏览器限制自动复制，请在弹窗中复制", true);
+    openCopyFallbackModal(value);
+    return false;
   }
 
   function bindEvents() {
@@ -801,6 +974,43 @@
       downloadBlob(Engine.exportCsv(LAST_RESULT), `backtest-daily-${LAST_RESULT.market}-${LAST_RESULT.end_date}.csv`, "text/csv;charset=utf-8");
       showToast("已下载对齐日线 CSV ✓");
     };
+
+    const copyModal = $("copyFallbackModal");
+    const copyTa = $("copyFallbackText");
+    if (copyModal && copyTa) {
+      const closeBtn = $("copyModalCloseBtn");
+      const doneBtn = $("copyModalDoneBtn");
+      const selectBtn = $("copyModalSelectBtn");
+      const retryBtn = $("copyModalRetryBtn");
+      if (closeBtn) closeBtn.onclick = closeCopyFallbackModal;
+      if (doneBtn) doneBtn.onclick = closeCopyFallbackModal;
+      copyModal.addEventListener("click", (e) => {
+        if (e.target === copyModal) closeCopyFallbackModal();
+      });
+      if (selectBtn) {
+        selectBtn.onclick = () => {
+          selectTextareaContents(copyTa);
+          showToast("已全选，请长按或按 Ctrl+C / ⌘+C 复制");
+        };
+      }
+      if (retryBtn) {
+        retryBtn.onclick = () => {
+          const ok = execCopyFallback(copyTa.value);
+          if (ok) {
+            closeCopyFallbackModal();
+            showToast("已复制到剪贴板 ✓");
+          } else {
+            selectTextareaContents(copyTa);
+            showToast("仍受浏览器限制，请手动长按或按 Ctrl+C / ⌘+C 复制", true);
+          }
+        };
+      }
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !copyModal.hidden) {
+          closeCopyFallbackModal();
+        }
+      });
+    }
 
     window.addEventListener("resize", () => {
       if (LAST_RESULT) Charts.renderMainChart($("mainChartCanvas"), $("chartTooltip"), LAST_RESULT, state.viewMode, state.visibleSeries);
