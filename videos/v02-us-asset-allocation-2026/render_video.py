@@ -463,9 +463,12 @@ class VideoRenderer:
         self.flow_opening = FullFrameFlowClip(FLOW_DIR / "slow_bus_opening.mp4")
         self.flow_opening_card = FullFrameFlowClip(
             FLOW_DIR / "slow_bus_opening.mp4",
-            crop_box=(0, 420, 1080, 1480),
-            target_size=(690, 424),
+            crop_box=(0, 500, 1080, 1500),
+            max_size=(690, 504),
         )
+        pw, ph = self.flow_opening_card.width, self.flow_opening_card.height
+        self.polaroid_photo_x0 = (W - pw) // 2
+        self.polaroid_photo_y0 = 768
         self.flow_seasons = FullFrameFlowClip(FLOW_DIR / "slow_bus_seasons.mp4")
         self.anim_tea = AnimatedMascotLoop(
             FLOW_DIR / "aman_tea_loop.mp4", (30, 320, 1045, 1580), max_w=192, max_h=212
@@ -632,7 +635,7 @@ class VideoRenderer:
                 return self._scene_01_intro(scene_idx, n_sc, local_t)
             part_b = self._render_base_cached(scene_id, scene_idx, local_t, sc_dur)
             live_bus = self.flow_opening_card.frame_at_loop(local_t)
-            part_b.paste(live_bus, (195, 796))
+            part_b.paste(live_bus, (self.polaroid_photo_x0, self.polaroid_photo_y0))
             if local_t < self.s1_split + SPLIT_FADE_SEC:
                 alpha = ease_in_out((local_t - self.s1_split) / SPLIT_FADE_SEC)
                 part_a = self._scene_01_intro(scene_idx, n_sc, local_t)
@@ -683,26 +686,37 @@ class VideoRenderer:
                 continue
             x0 = start_x + i * (card_w + gap)
             y_off = int((1.0 - t_in) * 55)
-            y0, y1 = 532 + y_off, 738 + y_off
+            y0, y1 = 522 + y_off, 726 + y_off
             draw_round_card(img, (x0, y0, x0 + card_w, y1), radius=20, fill=C_CARD, outline=col, outline_w=3)
             d = ImageDraw.Draw(img)
             draw_tape(d, x0 + card_w // 2, y0, w=88, h=18, fill=soft)
-            d.text((x0 + card_w // 2, y0 + 50), name, font=get_font(29, bold=True), fill=C_INK, anchor="mm")
-            d.text((x0 + card_w // 2, y0 + 92), sub, font=get_font(20, bold=False), fill=C_MUTED, anchor="mm")
-            d.text((x0 + card_w // 2, y0 + 150), val, font=get_font(48, bold=True), fill=col, anchor="mm")
+            d.text((x0 + card_w // 2, y0 + 48), name, font=get_font(29, bold=True), fill=C_INK, anchor="mm")
+            d.text((x0 + card_w // 2, y0 + 90), sub, font=get_font(20, bold=False), fill=C_MUTED, anchor="mm")
+            d.text((x0 + card_w // 2, y0 + 146), val, font=get_font(48, bold=True), fill=col, anchor="mm")
 
         # Taped Style C Polaroid frame (live Flow bus clip pasted dynamically after cache)
-        draw_round_card(img, (183, 784, 897, 1262), radius=18, fill=C_CARD, outline=C_BORDER, outline_w=2, shadow=True)
+        pw, ph = self.flow_opening_card.width, self.flow_opening_card.height
+        pad_x, pad_top, pad_bottom = 14, 14, 48
+        card_x0 = self.polaroid_photo_x0 - pad_x
+        card_y0 = self.polaroid_photo_y0 - pad_top
+        card_x1 = self.polaroid_photo_x0 + pw + pad_x
+        card_y1 = self.polaroid_photo_y0 + ph + pad_bottom
+        draw_round_card(img, (card_x0, card_y0, card_x1, card_y1), radius=18, fill=C_CARD, outline=C_BORDER, outline_w=2, shadow=True)
         d = ImageDraw.Draw(img)
-        draw_tape(d, 280, 784, w=96, h=20, fill=(224, 211, 182))
-        draw_tape(d, 800, 784, w=96, h=20, fill=(224, 211, 182))
-        d.text((W // 2, 1241), "80号慢巴士 · 穿越震荡，稳步前行", font=get_font(19, bold=True), fill=C_MUTED, anchor="mm")
+        d.rectangle(
+            (self.polaroid_photo_x0 - 1, self.polaroid_photo_y0 - 1, self.polaroid_photo_x0 + pw, self.polaroid_photo_y0 + ph),
+            outline=(218, 210, 194),
+            width=1,
+        )
+        draw_tape(d, card_x0 + 84, card_y0, w=88, h=20, fill=(224, 211, 182))
+        draw_tape(d, card_x1 - 84, card_y0, w=88, h=20, fill=(224, 211, 182))
+        d.text((W // 2, self.polaroid_photo_y0 + ph + 25), "80号慢巴士 · 穿越震荡，稳步前行", font=get_font(19, bold=True), fill=C_MUTED, anchor="mm")
 
         end_disp = self.summary["end_date"].replace("-", ".")
-        draw_round_card(img, (92, 1304, W - 92, 1416), radius=22, fill=C_CARD_ALT, outline=C_BORDER, outline_w=2)
+        draw_round_card(img, (92, 1352, W - 92, 1464), radius=22, fill=C_CARD_ALT, outline=C_BORDER, outline_w=2)
         d = ImageDraw.Draw(img)
-        d.text((W // 2, 1344), f"实测数据：2024.12.31 — {end_disp}（美股含息全收益日线）", font=get_font(24, bold=True), fill=C_GREEN, anchor="mm")
-        d.text((W // 2, 1384), "含：标普/纳指高相关拆解  ·  长短美债对比  ·  两年再平衡彩蛋", font=get_font(21, bold=False), fill=C_MUTED, anchor="mm")
+        d.text((W // 2, 1392), f"实测数据：2024.12.31 — {end_disp}（美股含息全收益日线）", font=get_font(24, bold=True), fill=C_GREEN, anchor="mm")
+        d.text((W // 2, 1432), "含：标普/纳指高相关拆解  ·  长短美债对比  ·  两年再平衡彩蛋", font=get_font(21, bold=False), fill=C_MUTED, anchor="mm")
 
     def _scene_02(self, img: Image.Image, sidx: int, n_sc: int, lt: float, dur: float, m26: dict) -> None:
         draw_header(img, sidx, n_sc, "2026 美股单资产回放")

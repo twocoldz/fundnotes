@@ -192,6 +192,22 @@ def _probe_fps(mp4_path: Path, default_fps: float = 24.0) -> float:
         return default_fps
 
 
+def _probe_size(mp4_path: Path) -> tuple[int, int]:
+    out = subprocess.check_output(
+        [
+            "ffprobe",
+            "-v", "error",
+            "-select_streams", "v:0",
+            "-show_entries", "stream=width,height",
+            "-of", "csv=s=x:p=0",
+            str(mp4_path),
+        ],
+        text=True,
+    ).strip()
+    w_s, h_s = out.split("x", 1)
+    return int(w_s), int(h_s)
+
+
 class AnimatedMascotLoop:
     """
     Decode a static-camera cream-background Flow mascot clip directly at target
@@ -272,8 +288,13 @@ class FullFrameFlowClip:
         mp4_path: Path,
         crop_box: tuple[int, int, int, int] | None = None,
         target_size: tuple[int, int] | None = None,
+        max_size: tuple[int, int] | None = None,
+        preserve_aspect: bool = True,
         lru_size: int = 6,
     ) -> None:
+        if target_size is not None and max_size is not None:
+            raise ValueError("Specify at most one of target_size or max_size")
+
         self.mp4_path = Path(mp4_path)
         self.fps = _probe_fps(self.mp4_path)
         self.lru_size = lru_size
@@ -284,9 +305,24 @@ class FullFrameFlowClip:
         filters: list[str] = []
         if crop_box is not None:
             x0, y0, x1, y1 = crop_box
-            filters.append(f"crop={x1 - x0}:{y1 - y0}:{x0}:{y0}")
-        if target_size is not None:
+            src_w, src_h = x1 - x0, y1 - y0
+            filters.append(f"crop={src_w}:{src_h}:{x0}:{y0}")
+        else:
+            src_w, src_h = _probe_size(self.mp4_path)
+
+        if max_size is not None:
+            tw, th = _fit_size(src_w, src_h, max_size[0], max_size[1])
+            filters.append(f"scale={tw}:{th}:flags=lanczos")
+        elif target_size is not None:
             tw, th = target_size
+            if preserve_aspect:
+                src_ar = src_w / src_h
+                dst_ar = tw / th
+                if abs(src_ar / dst_ar - 1.0) > 0.02:
+                    raise ValueError(
+                        f"{self.mp4_path.name}: aspect ratio mismatch "
+                        f"src={src_w}x{src_h} ({src_ar:.4f}) vs target={tw}x{th} ({dst_ar:.4f})"
+                    )
             filters.append(f"scale={tw}:{th}:flags=lanczos")
 
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(self.mp4_path)]
@@ -300,6 +336,8 @@ class FullFrameFlowClip:
             raise RuntimeError(f"No frames extracted from {self.mp4_path}")
         self.n_frames = len(self.frame_paths)
         self.duration = self.n_frames / max(self.fps, 1e-6)
+        with Image.open(self.frame_paths[0]) as first_frame:
+            self.width, self.height = first_frame.size
 
     def _get(self, idx: int) -> Image.Image:
         idx = max(0, min(self.n_frames - 1, idx))
