@@ -166,6 +166,37 @@
           "group": "海外QDII",
           "color": "#524B7A",
           "note": "场内人民币计价纳指100 QDII代理（含汇率与溢价波动）"
+        },
+        {
+          "key": "csia500_etf",
+          "source": "yahoo",
+          "code": "159338.SZ",
+          "label": "中证A500(含息)",
+          "short_label": "中证A500",
+          "group": "A股宽基",
+          "color": "#D46A4C",
+          "note": "中证A500宽基ETF复权代理（2024-09上市）"
+        },
+        {
+          "key": "cn_30y_bond",
+          "source": "yahoo",
+          "code": "511090.SS",
+          "min_date": "2023-06-02",
+          "label": "三十年国债",
+          "short_label": "30年国债",
+          "group": "固收压舱",
+          "color": "#395B55",
+          "note": "30年期超长国债ETF复权代理（2023-06-02起，剔除上市首周面值折算异常）"
+        },
+        {
+          "key": "qdii_n225",
+          "source": "yahoo",
+          "code": "513520.SS",
+          "label": "日经225(QDII)",
+          "short_label": "日经QDII",
+          "group": "海外QDII",
+          "color": "#8B5E6E",
+          "note": "场内人民币计价日经225 QDII代理"
         }
       ]
     },
@@ -177,7 +208,7 @@
       "cagr_days": 252,
       "vol_days": 252,
       "risk_free_pct": 3.5,
-      "anchor": "intersection",
+      "anchor": "us_sp500",
       "default_preset": "v02_balanced",
       "default_benchmark_asset": "us_sp500",
       "assets": [
@@ -280,6 +311,16 @@
           "group": "大宗商品",
           "color": "#C28B2C",
           "note": "美元计价现货黄金ETF代理"
+        },
+        {
+          "key": "us_btc",
+          "source": "yahoo",
+          "code": "IBIT",
+          "label": "比特币现货ETF",
+          "short_label": "比特币ETF",
+          "group": "另类资产",
+          "color": "#C87D28",
+          "note": "美元计价现货比特币ETF（2024-01上市，高波动另类资产）"
         }
       ]
     }

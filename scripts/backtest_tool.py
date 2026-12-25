@@ -36,18 +36,28 @@ def cmd_sync_data(args: argparse.Namespace) -> int:
     catalog_path = Path(args.catalog) if args.catalog else DEFAULT_CATALOG_PATH
     json_out = Path(args.json_out) if args.json_out else DEFAULT_BUNDLE_JSON
     js_out = Path(args.js_out) if args.js_out else DEFAULT_BUNDLE_JS
-    bundle = sync_market_bundle(catalog_path, json_out, js_out, verbose=True)
+    bundle = sync_market_bundle(catalog_path, json_out, js_out, verbose=True, force=bool(args.force))
 
-    print("\n=== Sync Summary (5Y / 2026 Return Check) ===")
+    print("\n=== Sync Summary (Inception / 2026 Return Check) ===")
     for market_id, mdata in bundle["markets"].items():
         dts = mdata["dates"]
+        inc_map = mdata.get("inception_dates", {})
         d25_candidates = [i for i, d in enumerate(dts) if d <= "2025-12-31"]
         i25 = d25_candidates[-1] if d25_candidates else 0
         print(f"\n[{market_id.upper()}] {dts[0]} -> {dts[-1]} ({mdata['n_days']} trading days)")
         for key, vals in mdata["series"].items():
-            ret_all = (vals[-1] / vals[0] - 1.0) * 100.0
-            ret_26 = (vals[-1] / vals[i25] - 1.0) * 100.0
-            print(f"  {key:14s}: start={vals[0]:9.4f}  end={vals[-1]:9.4f}  All={ret_all:+7.2f}%  2026={ret_26:+7.2f}%")
+            first_i = next((i for i, v in enumerate(vals) if v is not None), None)
+            if first_i is None:
+                print(f"  {key:14s}: NO DATA")
+                continue
+            start_v = float(vals[first_i])
+            end_v = float(vals[-1])
+            ret_all = (end_v / start_v - 1.0) * 100.0
+            v25 = vals[i25]
+            ret_26_str = f"{(end_v / float(v25) - 1.0) * 100.0:+7.2f}%" if v25 is not None else "    N/A "
+            inc_dt = inc_map.get(key, dts[first_i])
+            tag = f" [起:{inc_dt}]" if first_i > 0 else ""
+            print(f"  {key:14s}: start={start_v:9.4f}  end={end_v:9.4f}  All={ret_all:+7.2f}%  2026={ret_26_str}{tag}")
     return 0
 
 
@@ -56,13 +66,18 @@ def cmd_list_assets(args: argparse.Namespace) -> int:
     bundle = load_bundle(DEFAULT_BUNDLE_JSON) if DEFAULT_BUNDLE_JSON.exists() else None
     for market_id, mkt in catalog["markets"].items():
         span = ""
+        inc_map = {}
+        mkt_start = ""
         if bundle and market_id in bundle.get("markets", {}):
             mb = bundle["markets"][market_id]
+            mkt_start = mb["start_date"]
+            inc_map = mb.get("inception_dates", {})
             span = f" [{mb['start_date']} -> {mb['end_date']}, {mb['n_days']}d]"
         print(f"\n=== {mkt['label']} ({mkt['currency']}){span} ===")
-        print(f"  {'Key':14s} {'Code':10s} {'Group':10s} {'Source':7s} Label")
+        print(f"  {'Key':14s} {'Code':10s} {'Group':10s} {'Inception':12s} Label")
         for a in mkt["assets"]:
-            print(f"  {a['key']:14s} {a['code']:10s} {a['group']:10s} {a['source']:7s} {a['label']}")
+            inc = inc_map.get(a["key"], mkt_start or "-")
+            print(f"  {a['key']:14s} {a['code']:10s} {a['group']:10s} {inc:12s} {a['label']}")
     return 0
 
 
@@ -144,6 +159,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sync.add_argument("--catalog", default="", help="自定义 catalog.json 路径")
     p_sync.add_argument("--json-out", default="", help="输出 JSON 路径")
     p_sync.add_argument("--js-out", default="", help="输出 JS 路径")
+    p_sync.add_argument("--force", action="store_true", help="即使行情无变化也强制重写数据包")
     p_sync.set_defaults(func=cmd_sync_data)
 
     p_list = sub.add_parser("list-assets", help="查看当前内置资产池")

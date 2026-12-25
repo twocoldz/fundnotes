@@ -24,7 +24,7 @@
     return Date.UTC(parts[0], parts[1] - 1, parts[2]);
   }
 
-  function sliceWindow(dates, seriesMap, startDate, endDate) {
+  function sliceWindow(dates, seriesMap, startDate, endDate, requiredKeys) {
     if (!dates || !dates.length) throw new Error("Empty dates array");
     let i0 = 0;
     if (startDate && startDate !== "earliest") {
@@ -48,16 +48,40 @@
       i1 = priorEnd;
     }
 
-    if (i1 - i0 + 1 < 10) {
-      throw new Error(`Window [${dates[i0]} -> ${dates[i1]}] has fewer than 10 trading days`);
+    const req = requiredKeys && requiredKeys.length ? requiredKeys : Object.keys(seriesMap);
+    const firstIdx = {};
+    let effI0 = i0;
+    for (const k of req) {
+      if (!seriesMap[k]) throw new Error(`Required asset '${k}' missing from seriesMap`);
+      const idx = seriesMap[k].findIndex((v) => v !== null && v !== undefined);
+      if (idx < 0) throw new Error(`Required asset '${k}' has no valid price data`);
+      firstIdx[k] = idx;
+      if (idx > effI0) effI0 = idx;
     }
 
-    const dts = dates.slice(i0, i1 + 1);
+    if (effI0 > i1 || i1 - effI0 + 1 < 10) {
+      const effDt = dates[Math.min(effI0, dates.length - 1)];
+      throw new Error(`Window [${effDt} -> ${dates[i1]}] has fewer than 10 trading days`);
+    }
+
+    const startClamped = effI0 > i0;
+    const clampedBy = startClamped ? req.filter((k) => firstIdx[k] === effI0) : [];
+    const clampInfo = {
+      start_clamped: startClamped,
+      requested_start_date: dates[i0],
+      effective_start_date: dates[effI0],
+      clamped_by: clampedBy,
+    };
+
+    const dts = dates.slice(effI0, i1 + 1);
     const sliced = {};
     for (const k of Object.keys(seriesMap)) {
-      sliced[k] = seriesMap[k].slice(i0, i1 + 1);
+      const seg = seriesMap[k].slice(effI0, i1 + 1);
+      if (seg.every((v) => v !== null && v !== undefined)) {
+        sliced[k] = seg;
+      }
     }
-    return { dates: dts, aligned: sliced };
+    return { dates: dts, aligned: sliced, clampInfo };
   }
 
   function normalizeWeights(weights) {
@@ -615,8 +639,17 @@
     const assetMetaByKey = {};
     for (const a of mktCfg.assets) assetMetaByKey[a.key] = a;
 
-    const { dates, aligned } = sliceWindow(mktData.dates, mktData.series, params.startDate, params.endDate);
     const normHeroW = normalizeWeights(params.weights);
+    const benchWeightKeys =
+      params.benchmark && params.benchmark.weights ? Object.keys(params.benchmark.weights) : [];
+    const requiredKeys = Array.from(new Set(Object.keys(normHeroW).concat(benchWeightKeys)));
+    const { dates, aligned, clampInfo } = sliceWindow(
+      mktData.dates,
+      mktData.series,
+      params.startDate,
+      params.endDate,
+      requiredKeys
+    );
 
     const simOpts = {
       rebalance: params.rebalance || "quarterly",
@@ -713,6 +746,9 @@
       start_date: dates[0],
       end_date: dates[dates.length - 1],
       n_days: dates.length,
+      start_clamped: clampInfo.start_clamped,
+      requested_start_date: clampInfo.requested_start_date,
+      clamped_by: clampInfo.clamped_by,
       dates,
       nav100,
       drawdown,
@@ -781,6 +817,10 @@
       `- **计价货币**：\`${result.currency}\`｜**再平衡**：${rebalMap[result.params.rebalance] || result.params.rebalance}｜**调仓摩擦**：\`${result.params.feeBps}\` bps`,
       `- **组合配比**：${wText}`,
     ];
+    if (result.start_clamped) {
+      const names = (result.clamped_by || []).map((k) => (meta[k] ? meta[k].label : k)).join("、");
+      lines.push(`- **起点自动对齐**：所选标的「${names}」上市较晚，起点已从 \`${result.requested_start_date}\` 自动调整为 \`${result.start_date}\`。`);
+    }
     if (result.params.dcaMonthly > 0) {
       lines.push(`- **定投设置**：初始 \`${result.currency_symbol}${result.params.initialCapital.toLocaleString()}\` + 每月 \`${result.currency_symbol}${result.params.dcaMonthly.toLocaleString()}\``);
     }

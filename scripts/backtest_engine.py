@@ -91,7 +91,7 @@ def fetch_gtimg_stitched(code: str, start_date: str = "2021-12-20", min_rows: in
     return merged
 
 
-def fetch_yahoo_adjclose(symbol: str, start_date: str = "2021-12-20", min_rows: int = 200) -> dict[str, float]:
+def fetch_yahoo_adjclose(symbol: str, start_date: str = "2021-12-20", min_rows: int = 30) -> dict[str, float]:
     """Fetch dividend/split-adjusted daily close series from Yahoo Finance public chart API."""
     y, m, d = (int(x) for x in start_date.split("-"))
     period1 = int(datetime.datetime(y, m, d, tzinfo=datetime.timezone.utc).timestamp())
@@ -131,7 +131,7 @@ def fetch_yahoo_adjclose(symbol: str, start_date: str = "2021-12-20", min_rows: 
     raise RuntimeError(f"Failed to fetch Yahoo {symbol}: {last_err}")
 
 
-def fetch_asset_series(source: str, code: str, start_date: str = "2021-12-20", min_rows: int = 200) -> dict[str, float]:
+def fetch_asset_series(source: str, code: str, start_date: str = "2021-12-20", min_rows: int = 30) -> dict[str, float]:
     if source == "gtimg":
         return fetch_gtimg_stitched(code, start_date=start_date, min_rows=min_rows)
     if source == "yahoo":
@@ -143,24 +143,33 @@ def _align_forward_fill(
     raw: dict[str, dict[str, float]],
     anchor_dates: list[str],
     trim_anchor: str,
-) -> tuple[list[str], dict[str, list[float]]]:
+) -> tuple[list[str], dict[str, list[float | None]], dict[str, str]]:
+    """Align series onto anchor_dates, emitting None before a late-listed asset's inception."""
     prior_anchors = [d for d in anchor_dates if d <= trim_anchor]
     start_dt = prior_anchors[-1] if prior_anchors else anchor_dates[0]
     dts = [d for d in anchor_dates if d >= start_dt]
-    aligned: dict[str, list[float]] = {k: [] for k in raw}
-    last_val: dict[str, float] = {}
-    for k, mp in raw.items():
-        sorted_keys = sorted(mp.keys())
-        prior = [d for d in sorted_keys if d <= dts[0]]
-        if not prior:
-            raise ValueError(f"Asset {k} missing data on/before {dts[0]} (first available: {sorted_keys[0]})")
-        last_val[k] = mp[prior[-1]]
+    aligned: dict[str, list[float | None]] = {k: [] for k in raw}
+    inception_dates: dict[str, str] = {}
+    sorted_maps = {k: sorted(mp.items()) for k, mp in raw.items()}
+    ptrs = {k: 0 for k in raw}
+    last_val: dict[str, float | None] = {k: None for k in raw}
+
     for d in dts:
-        for k, mp in raw.items():
-            if d in mp:
-                last_val[k] = mp[d]
-            aligned[k].append(round(last_val[k], 4))
-    return dts, aligned
+        for k, pairs in sorted_maps.items():
+            pi = ptrs[k]
+            while pi < len(pairs) and pairs[pi][0] <= d:
+                last_val[k] = pairs[pi][1]
+                pi += 1
+            ptrs[k] = pi
+            v = last_val[k]
+            if v is not None:
+                if k not in inception_dates:
+                    inception_dates[k] = d
+                aligned[k].append(round(v, 4))
+            else:
+                aligned[k].append(None)
+
+    return dts, aligned, inception_dates
 
 
 def _align_intersection(
@@ -182,8 +191,9 @@ def sync_market_bundle(
     json_out: Path = DEFAULT_BUNDLE_JSON,
     js_out: Path = DEFAULT_BUNDLE_JS,
     verbose: bool = True,
+    force: bool = False,
 ) -> dict[str, Any]:
-    """Fetch all catalog assets and save compact JSON + file://-compatible JS bundle."""
+    """Fetch all catalog assets and save compact JSON + file://-compatible JS bundle (skips rewrite if unchanged)."""
     catalog = load_catalog(catalog_path)
     start_fetch = catalog.get("default_start_fetch", "2021-12-20")
     trim_anchor = catalog.get("default_trim_anchor", "2021-12-31")
@@ -208,6 +218,9 @@ def sync_market_bundle(
             code = asset["code"]
             source = asset["source"]
             series = fetch_asset_series(source, code, start_date=start_fetch)
+            min_dt = asset.get("min_date")
+            if min_dt:
+                series = {d: v for d, v in series.items() if d >= min_dt}
             raw[key] = series
             if verbose:
                 print(
@@ -217,18 +230,61 @@ def sync_market_bundle(
 
         if mkt.get("anchor") == "intersection":
             dts, aligned = _align_intersection(raw, trim_anchor)
+            inception_dates = {k: dts[0] for k in aligned}
         else:
             anchor_key = mkt["anchor"]
             anchor_dates = sorted(raw[anchor_key].keys())
-            dts, aligned = _align_forward_fill(raw, anchor_dates, trim_anchor)
+            dts, aligned, inception_dates = _align_forward_fill(raw, anchor_dates, trim_anchor)
 
         bundle["markets"][market_id] = {
             "start_date": dts[0],
             "end_date": dts[-1],
             "n_days": len(dts),
             "dates": dts,
+            "inception_dates": inception_dates,
             "series": aligned,
         }
+
+    def _markets_equal_tol(old_m: dict[str, Any], new_m: dict[str, Any], rel_tol: float = 1e-4) -> bool:
+        if set(old_m.keys()) != set(new_m.keys()):
+            return False
+        for mid, nm in new_m.items():
+            om = old_m[mid]
+            if (
+                om.get("start_date") != nm.get("start_date")
+                or om.get("end_date") != nm.get("end_date")
+                or om.get("dates") != nm.get("dates")
+                or om.get("inception_dates") != nm.get("inception_dates")
+            ):
+                return False
+            os_map, ns_map = om.get("series", {}), nm.get("series", {})
+            if set(os_map.keys()) != set(ns_map.keys()):
+                return False
+            for k, nvals in ns_map.items():
+                ovals = os_map[k]
+                if len(ovals) != len(nvals):
+                    return False
+                for a, b in zip(ovals, nvals):
+                    if (a is None) != (b is None):
+                        return False
+                    if a is not None and b is not None:
+                        if abs(a - b) / max(abs(b), 1e-9) > rel_tol:
+                            return False
+        return True
+
+    if not force and json_out.exists() and js_out.exists():
+        try:
+            existing = json.loads(json_out.read_text(encoding="utf-8"))
+            if (
+                existing.get("catalog") == bundle["catalog"]
+                and existing.get("sources") == bundle["sources"]
+                and _markets_equal_tol(existing.get("markets", {}), bundle["markets"])
+            ):
+                if verbose:
+                    print("\n[sync] No market data or catalog changes detected; skipped rewrite.")
+                return existing
+        except Exception:
+            pass
 
     json_out.parent.mkdir(parents=True, exist_ok=True)
     compact_json = json.dumps(bundle, ensure_ascii=False, separators=(",", ":"))
@@ -249,11 +305,12 @@ def sync_market_bundle(
 
 def slice_window(
     dates: list[str],
-    series_map: dict[str, list[float]],
+    series_map: dict[str, list[float | None]],
     start_date: str | None,
     end_date: str | None,
-) -> tuple[list[str], dict[str, list[float]]]:
-    """Slice dates/series to [start_anchor, end_anchor]."""
+    required_keys: list[str] | None = None,
+) -> tuple[list[str], dict[str, list[float]], dict[str, Any]]:
+    """Slice dates/series to [effective_start, end_anchor], clamping only on required_keys."""
     if not dates:
         raise ValueError("Empty dates array")
     if not start_date or start_date == "earliest":
@@ -274,12 +331,38 @@ def slice_window(
             raise ValueError(f"No trading date on/before end_date={end_date}")
         i1 = prior_end[-1]
 
-    if i1 - i0 + 1 < 10:
-        raise ValueError(f"Window [{dates[i0]} -> {dates[i1]}] has fewer than 10 trading days")
+    req = list(required_keys) if required_keys else list(series_map.keys())
+    first_idx: dict[str, int] = {}
+    for k in req:
+        if k not in series_map:
+            raise KeyError(f"Required asset '{k}' missing from series_map")
+        vals = series_map[k]
+        idx = next((i for i, v in enumerate(vals) if v is not None), None)
+        if idx is None:
+            raise ValueError(f"Required asset '{k}' has no valid price data")
+        first_idx[k] = idx
 
-    dts = dates[i0 : i1 + 1]
-    sliced = {k: vals[i0 : i1 + 1] for k, vals in series_map.items()}
-    return dts, sliced
+    eff_i0 = max([i0] + [first_idx[k] for k in req])
+    if eff_i0 > i1 or i1 - eff_i0 + 1 < 10:
+        eff_dt = dates[min(eff_i0, len(dates) - 1)]
+        raise ValueError(f"Window [{eff_dt} -> {dates[i1]}] has fewer than 10 trading days")
+
+    start_clamped = eff_i0 > i0
+    clamped_by = [k for k in req if first_idx[k] == eff_i0] if start_clamped else []
+    clamp_info: dict[str, Any] = {
+        "start_clamped": start_clamped,
+        "requested_start_date": dates[i0],
+        "effective_start_date": dates[eff_i0],
+        "clamped_by": clamped_by,
+    }
+
+    dts = dates[eff_i0 : i1 + 1]
+    sliced: dict[str, list[float]] = {}
+    for k, vals in series_map.items():
+        seg = vals[eff_i0 : i1 + 1]
+        if all(v is not None for v in seg):
+            sliced[k] = [float(v) for v in seg if v is not None]
+    return dts, sliced, clamp_info
 
 
 def normalize_weights(weights: dict[str, float]) -> dict[str, float]:
@@ -689,7 +772,8 @@ def _evaluate_window(
     start_date: str | None,
     end_date: str | None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    dts, aligned = slice_window(dates, series_map, start_date, end_date)
+    required_keys = list(hero_weights.keys()) + (list(bench_cfg["weights"].keys()) if bench_cfg and bench_cfg.get("weights") else [])
+    dts, aligned, clamp_info = slice_window(dates, series_map, start_date, end_date, required_keys=required_keys)
     norm_hero_w = normalize_weights(hero_weights)
 
     hero_sim = simulate_portfolio(
@@ -771,6 +855,9 @@ def _evaluate_window(
         "start_date": dts[0],
         "end_date": dts[-1],
         "n_days": len(dts),
+        "start_clamped": clamp_info["start_clamped"],
+        "requested_start_date": clamp_info["requested_start_date"],
+        "clamped_by": clamp_info["clamped_by"],
         "metrics": metrics,
         "correlations": corr,
         "corr_keys": corr_keys,
@@ -835,7 +922,7 @@ def run_backtest_config(
             all_dates, series_map = _align_intersection(raw, catalog.get("default_trim_anchor", "2021-12-31"))
         else:
             anchor_dates = sorted(raw[mkt_cfg["anchor"]].keys())
-            all_dates, series_map = _align_forward_fill(raw, anchor_dates, catalog.get("default_trim_anchor", "2021-12-31"))
+            all_dates, series_map, _inc = _align_forward_fill(raw, anchor_dates, catalog.get("default_trim_anchor", "2021-12-31"))
         data_source_note = bundle["sources"].get(market_id, "live fetch") + " (live)"
     else:
         all_dates = mkt_bundle["dates"]
@@ -943,6 +1030,11 @@ def build_markdown_report(result: dict[str, Any], show_codes: bool = False) -> s
             f"{labels[k]} {pct:.1f}%" for k, pct in prim["hero_weights_pct"].items()
         ),
     ]
+    if prim.get("start_clamped"):
+        clamp_names = "、".join(labels.get(k, k) for k in prim.get("clamped_by", []))
+        lines.append(
+            f"- **起点自动对齐**：所选标的「{clamp_names}」上市较晚，起点已从 `{prim['requested_start_date']}` 自动调整为 `{prim['start_date']}`。"
+        )
     if cfg.get("dca_monthly", 0) > 0:
         lines.append(
             f"- **定投参数**：初始 `{result['currency_symbol']}{cfg.get('initial_capital', 0):,.0f}` + 每月定投 `{result['currency_symbol']}{cfg['dca_monthly']:,.0f}`"

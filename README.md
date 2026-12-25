@@ -142,12 +142,12 @@ python3 scripts/build_showcase.py
 
 ## 七、资产配置回测工具（Web 交互版 + CLI 内容生产版）
 
-将 V01 / V02 视频中的真实日线回测管线抽离为共享工具，统一使用 **Yahoo Finance 含息复权日线（全收益代理）**，覆盖 **人民币（A 股 / 港股 / QDII 共 15 只）** 与 **美元（美股 / 美债 / 黄金共 10 只）** 两个 5 年期资产池：
+将 V01 / V02 视频中的真实日线回测管线抽离为共享工具，统一使用 **Yahoo Finance 含息复权日线（全收益代理）**，覆盖 **人民币（A 股 / 港股 / QDII 共 18 只，含中证 A500、30 年国债、日经 225 QDII）** 与 **美元（美股 / 美债 / 黄金 / 比特币现货 ETF 共 11 只）** 两个 5 年期资产池：
 
 ### 1. 交互式 Web 回测实验室（方案 A · [`backtest.html`](backtest.html)）
 - **在线访问（GitHub Pages）**：[`https://twocoldz.github.io/fundnotes/backtest.html`](https://twocoldz.github.io/fundnotes/backtest.html)（也可在本地直接双击打开，零 `fetch()` 依赖、离线可用）。
-- **核心能力**：自由调配权重与基准对照、切换 1/2/3/5 年及自定义区间、支持一次性投入与**每月定投（XIRR）**、5 种再平衡策略与交易摩擦成本、实时展示**净值/金额/水下回撤曲线、波动风险贡献拆解、相关性热力图与「阿慢车长诊断」**，并支持 URL 链接分享、`隐藏代码（小红书合规）` 开关以及一键导出 Style C `1080×1440` 手账图 PNG / CLI 配置 JSON / Markdown 核验表 / 日线 CSV。
-- **每日自动更新**：[`.github/workflows/update-backtest-data.yml`](.github/workflows/update-backtest-data.yml) 于每个工作日 `22:30 UTC`（北京时间次日 `06:30`）运行 `sync-data` 刷新 `tools/backtest/data/market_bundle.{json,js}`。
+- **核心能力**：自由调配权重与基准对照、切换 1/2/3/5 年及自定义区间（支持晚上市标的自动对齐起点并顶部提示）、支持一次性投入与**每月定投（XIRR）**、5 种再平衡策略与交易摩擦成本、实时展示**净值/金额/水下回撤曲线、波动风险贡献拆解、相关性热力图与「阿慢车长诊断」**，并支持 URL 链接分享、`隐藏代码（小红书合规）` 开关以及一键导出 Style C `1080×1440` 手账图 PNG / CLI 配置 JSON / Markdown 核验表 / 日线 CSV。
+- **每日自动更新**：[`.github/workflows/update-backtest-data.yml`](.github/workflows/update-backtest-data.yml) 于每个工作日 `22:30 UTC`（北京时间次日 `06:30`）运行 `sync-data` 刷新 `tools/backtest/data/market_bundle.{json,js}`（休市或无新数据时自动跳过重写；有更新时自动触发 GitHub Pages 部署）。
 
 ### 2. 内容生产 CLI 工具（方案 B · [`scripts/backtest_tool.py`](scripts/backtest_tool.py)）
 > 零 `numpy` / `matplotlib` / `pyyaml` 依赖（纯 Python 3.12 标准库 + Pillow）。

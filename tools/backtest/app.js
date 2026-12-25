@@ -285,10 +285,15 @@
             <div class="asset-group-label">${escapeHtml(g)}</div>
             <div class="pill-row">
               ${groups[g]
-                .map(
-                  (a) =>
-                    `<button class="pill-btn" data-add="${a.key}"><i class="swatch" style="background:${a.color};display:inline-block;margin-right:5px;vertical-align:middle;"></i>${escapeHtml(a.short_label)}${state.hideCodes ? "" : ` (${escapeHtml(a.code)})`}</button>`
-                )
+                .map((a) => {
+                  const md = BUNDLE.markets[state.market];
+                  const incDt = md.inception_dates && md.inception_dates[a.key];
+                  const incTag =
+                    incDt && incDt > md.start_date
+                      ? `<span class="inc-tag num">${incDt.slice(2, 7).replace("-", ".")}起</span>`
+                      : "";
+                  return `<button class="pill-btn" data-add="${a.key}"><i class="swatch" style="background:${a.color};display:inline-block;margin-right:5px;vertical-align:middle;"></i>${escapeHtml(a.short_label)}${state.hideCodes ? "" : ` (${escapeHtml(a.code)})`}${incTag}</button>`;
+                })
                 .join("")}
             </div>
           </div>`
@@ -436,6 +441,18 @@
   function renderHeroSummary(res) {
     $("heroTitle").innerHTML = `${escapeHtml(res.hero_label)}：<span class="hl-mark">波动降噪实测</span>`;
     $("heroMeta").textContent = `区间 ${res.start_date} 至 ${res.end_date}（${res.n_days} 个交易日） · 计价货币 ${res.currency} · 触发再平衡 ${res.rebalance_events.length} 次`;
+    const noticeEl = $("clampNotice");
+    if (noticeEl) {
+      if (res.start_clamped) {
+        const names = (res.clamped_by || [])
+          .map((k) => (res.assetMetaByKey[k] ? res.assetMetaByKey[k].short_label : k))
+          .join("、");
+        noticeEl.textContent = `提示：所选「${names}」于 ${res.start_date} 上市，本次回测起点已自动从 ${res.requested_start_date} 对齐至 ${res.start_date}。`;
+        noticeEl.hidden = false;
+      } else {
+        noticeEl.hidden = true;
+      }
+    }
   }
 
   function renderKpis(res) {

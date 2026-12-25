@@ -36,6 +36,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No market data changes to commit."
           else
-            git commit -m "chore(backtest): update daily market data bundle [skip ci]"
+            git commit -m "chore(backtest): update daily market data bundle"
             git push
           fi
