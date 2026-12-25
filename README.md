@@ -8,7 +8,7 @@
 
 **80号慢巴士** 是一套以 **霞鹜文楷（LXGW WenKai）轻手绘方格手账** 为视觉载体的基金通识与理性养基分享项目，与网页版记账工具 **八十分记账（[`https://eightypoints.ai.studio/`](https://eightypoints.ai.studio/)）** 深度咬合：
 
-1. **内容反哺工具**：规划全 **30 期** 系列科普，目前已上线/完成样稿 **`Vol.01`–`Vol.12`** 与特别篇 **`SP.01`–`SP.04`**（其中 **`Vol.01`–`Vol.05`** 及 **`SP.01`–`SP.02`** 已发布），每期拆解一个真实的养基认知误区或最新监管规则，自然对应到「八十分记账」的**四笔钱分桶、7 大类资产视图、费率成本汇总（`R = A + B - C`）、XIRR 真实年化**与**买入初心记录**。
+1. **内容反哺工具**：规划全 **30 期** 系列科普，目前已上线/完成样稿 **`Vol.01`–`Vol.12`** 与特别篇 **`SP.01`–`SP.04`**（其中 **`Vol.01`–`Vol.10`** 及 **`SP.01`–`SP.02`** 已发布），每期拆解一个真实的养基认知误区或最新监管规则，自然对应到「八十分记账」的**四笔钱分桶、7 大类资产视图、费率成本汇总（`R = A + B - C`）、XIRR 真实年化**与**买入初心记录**。
 2. **双平台合规隔离**：
    - **微信贴图（`dist/wechat/`）**：尾页展示「八十分记账」网页版功能介绍、Logo 与高清二维码（直达 `https://eightypoints.ai.studio/`），读者扫码或浏览器打开即可使用（纯本地存储优先、无需下载安装）。
    - **小红书图文（`dist/xhs/`）**：彻底剥离产品名（「八十分记账」/ Logo 文字）、二维码、外部网址及跨平台导流词，P7 尾页自动切换为纯干货 **「80号慢巴士 · 本期行动清单」**，`copy-xhs.md` 仅分享纯方法论与手工复盘思路，规避平台软广与导流限流。
@@ -46,11 +46,11 @@ fundnotes/
     ├── 003-fund-fees-breakdown/           # Vol.03：基金费用全景账单与三阶段降费（已发布）
     ├── 004-index-vs-active-funds/         # Vol.04：指数基金 vs 主动基金（已发布）
     ├── 005-broad-index-rules/             # Vol.05：常见宽基指数编制规则拆解（已发布 · 高表现）
-    ├── 006-xirr-and-monthly-review/       # Vol.06：真实年化 XIRR 与月度复盘
-    ├── 007-fund-trading-time-guide/       # Vol.07：15:00 与 7 个自然日交易时间规则
-    ├── 008-fund-dividend-cash-vs-reinvest/# Vol.08：现金分红 vs 红利再投资
-    ├── 009-bond-fund-spectrum/            # Vol.09：债基 5 级光谱
-    ├── 010-hybrid-fund-suffix-guide/      # Vol.10：混合基金 4 种后缀避坑
+    ├── 006-xirr-and-monthly-review/       # Vol.06：真实年化 XIRR 与月度复盘（已发布）
+    ├── 007-fund-trading-time-guide/       # Vol.07：15:00 与 7 个自然日交易时间规则（已发布）
+    ├── 008-fund-dividend-cash-vs-reinvest/# Vol.08：现金分红 vs 红利再投资（已发布）
+    ├── 009-bond-fund-spectrum/            # Vol.09：债基 5 级光谱（已发布）
+    ├── 010-hybrid-fund-suffix-guide/      # Vol.10：混合基金 4 种后缀避坑（已发布）
     ├── 011-growth-and-overseas-indexes/   # Vol.11：成长与海外 5 大宽基横评
     ├── 012-dividend-low-vol-guide/        # Vol.12：红利与红利低波 4 大流派横评
     ├── sp01-dividend-index-rule-update/   # SP.01：上证红利 2026.12.14 规则修订（已发布）
@@ -92,11 +92,11 @@ python3 scripts/build_showcase.py
 | [Vol.03](posts/003-fund-fees-breakdown/notes.md) | 基金费用全景账单：除了 7 天 1.5%，每天从净值里暗扣哪些钱？ | 费用与份额避坑 | **已发布** |
 | [Vol.04](posts/004-index-vs-active-funds/notes.md) | 指数基金 vs 主动基金：普通人怎么拿稳市场 Beta？ | 指数与主动基金 | **已发布** |
 | [Vol.05](posts/005-broad-index-rules/notes.md) | 常见宽基指数编制规则拆解：沪深 300 / 中证 A500 / 中证 500 / 中证 1000 | 指数与主动基金 | **已发布 · 高表现** |
-| [Vol.06](posts/006-xirr-and-monthly-review/notes.md) | 为什么平台收益率常骗了你？用 XIRR 与初心记录做月度复盘 | 养基实操与复盘 | **已完成 · 待发布** |
-| [Vol.07](posts/007-fund-trading-time-guide/notes.md) | 基金买入时间：为什么周五 15:00 后买，收益晚整整 4 天？ | 费用与份额避坑 | **已完成 · 待发布** |
-| [Vol.08](posts/008-fund-dividend-cash-vs-reinvest/notes.md) | 现金分红 vs 红利再投资：基金分红真的是白赚的吗？ | 费用与份额避坑 | **已完成 · 待发布** |
-| [Vol.09](posts/009-bond-fund-spectrum/notes.md) | 债券基金内部拆解：短债 / 中长纯债 / 一级债 / 二级债 / 可转债基，波动差 10 倍 | 品类深潜与指数进阶 | **已完成 · 待发布** |
-| [Vol.10](posts/010-hybrid-fund-suffix-guide/notes.md) | 混合基金避坑指南：偏股 / 偏债 / 平衡 / 灵活配置，别被名字蒙蔽双眼 | 品类深潜与指数进阶 | **已完成 · 待发布** |
+| [Vol.06](posts/006-xirr-and-monthly-review/notes.md) | 为什么平台收益率常骗了你？用 XIRR 与初心记录做月度复盘 | 养基实操与复盘 | **已发布** |
+| [Vol.07](posts/007-fund-trading-time-guide/notes.md) | 基金买入时间：为什么周五 15:00 后买，收益晚整整 4 天？ | 费用与份额避坑 | **已发布** |
+| [Vol.08](posts/008-fund-dividend-cash-vs-reinvest/notes.md) | 现金分红 vs 红利再投资：基金分红真的是白赚的吗？ | 费用与份额避坑 | **已发布** |
+| [Vol.09](posts/009-bond-fund-spectrum/notes.md) | 债券基金内部拆解：短债 / 中长纯债 / 一级债 / 二级债 / 可转债基，波动差 10 倍 | 品类深潜与指数进阶 | **已发布** |
+| [Vol.10](posts/010-hybrid-fund-suffix-guide/notes.md) | 混合基金避坑指南：偏股 / 偏债 / 平衡 / 灵活配置，别被名字蒙蔽双眼 | 品类深潜与指数进阶 | **已发布** |
 | [Vol.11](posts/011-growth-and-overseas-indexes/notes.md) | 成长与海外宽基地图：创业板 / 科创 50 / 恒生科技 / 标普 500 / 纳指 100 | 品类深潜与指数进阶 | **已完成 · 待发布** |
 | [Vol.12](posts/012-dividend-low-vol-guide/notes.md) | 红利与红利低波指数：股息率加权的秘密与 4 大红利流派横评 | 品类深潜与指数进阶 | **已完成 · 待发布** |
 | `Vol.13`–`Vol.14` | ETF vs 联接 / 指增跟踪误差 | 品类深潜与指数进阶 | 规划中 |
