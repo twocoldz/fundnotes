@@ -8,7 +8,7 @@
 
 **80号慢巴士** 是一套以 **霞鹜文楷（LXGW WenKai）轻手绘方格手账** 为视觉载体的基金通识与理性养基分享项目，与网页版记账工具 **八十分记账（[`https://eightypoints.ai.studio/`](https://eightypoints.ai.studio/)）** 深度咬合：
 
-1. **内容反哺工具**：规划全 **30 期** 系列科普，目前已上线/完成样稿 **`Vol.01`–`Vol.15`** 与特别篇 **`SP.01`–`SP.04`**（其中 **`Vol.01`–`Vol.10`** 及 **`SP.01`–`SP.02`** 已发布），每期拆解一个真实的养基认知误区或最新监管规则，自然对应到「八十分记账」的**四笔钱分桶、7 大类资产视图、费率成本汇总（`R = A + B - C`）、XIRR 真实年化**与**买入初心记录**。
+1. **内容反哺工具**：规划全 **30 期** 系列科普，目前已上线/完成样稿 **`Vol.01`–`Vol.15`** 与特别篇 **`SP.01`–`SP.05`**（其中 **`Vol.01`–`Vol.10`** 及 **`SP.01`–`SP.02`** 已发布），每期拆解一个真实的养基认知误区或最新监管规则，自然对应到「八十分记账」的**四笔钱分桶、7 大类资产视图、费率成本汇总（`R = A + B - C`）、XIRR 真实年化**与**买入初心记录**。
 2. **双平台合规隔离**：
    - **微信贴图（`dist/wechat/`）**：尾页展示「八十分记账」网页版功能介绍、Logo 与高清二维码（直达 `https://eightypoints.ai.studio/`），读者扫码或浏览器打开即可使用（纯本地存储优先、无需下载安装）。
    - **小红书图文（`dist/xhs/`）**：彻底剥离产品名（「八十分记账」/ Logo 文字）、二维码、外部网址及跨平台导流词，P7 尾页自动切换为纯干货 **「80号慢巴士 · 本期行动清单」**，`copy-xhs.md` 仅分享纯方法论与手工复盘思路，规避平台软广与导流限流。
@@ -59,7 +59,8 @@ fundnotes/
     ├── sp01-dividend-index-rule-update/   # SP.01：上证红利 2026.12.14 规则修订（已发布）
     ├── sp02-personal-pension-year-end/    # SP.02：个人养老金年底闲聊（已发布 · 高表现）
     ├── sp03-morningstar-2026-investor-experience/ # SP.03：晨星 2026 报告精读（上）
-    └── sp04-morningstar-2026-managers-and-etf/    # SP.04：晨星 2026 报告精读（下）
+    ├── sp04-morningstar-2026-managers-and-etf/    # SP.04：晨星 2026 报告精读（下）
+    └── sp05-2026-fund-ranking-reversal/         # SP.05：2026 基金排位赛反转（周末闲聊）
 ```
 
 ---
@@ -121,6 +122,7 @@ python3 scripts/build_showcase.py
 | [SP.02](posts/sp02-personal-pension-year-end/notes.md) | 最后两周！1.2 万个人养老金，今年到底交不交？ | 周末闲聊 | **已发布 · 高表现** |
 | [SP.03](posts/sp03-morningstar-2026-investor-experience/notes.md) | 晨星 2026 报告精读（上）：买基金别只看大牌的 4 个反常识数据 | 热点加更 | **已完成 · 待发布** |
 | [SP.04](posts/sp04-morningstar-2026-managers-and-etf/notes.md) | 晨星 2026 报告精读（下）：经理任期不足 4 年，ETF 时代怎么选？ | 热点加更 | **已完成 · 待发布** |
+| [SP.05](posts/sp05-2026-fund-ranking-reversal/notes.md) | 2026 基金排位赛反转：246 只“翻倍基”集体清零！ | 周末闲聊 | **已完成 · 待发布** |
 
 ---
 
