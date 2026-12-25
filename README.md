@@ -168,3 +168,14 @@ python3 scripts/backtest_tool.py run tools/backtest/configs/cn-5y-cycle.json --o
 - 资产池与预设方案：[`tools/backtest/catalog.json`](tools/backtest/catalog.json)（CLI 配置模板位于 `tools/backtest/configs/`）。
 - 核心模块：[`scripts/backtest_engine.py`](scripts/backtest_engine.py)（与 [`tools/backtest/engine.js`](tools/backtest/engine.js) 保持一致算法口径）、[`scripts/backtest_cards.py`](scripts/backtest_cards.py)（纯 Pillow 手账卡片渲染，自动执行小红书禁用词与代码泄露检查）。
 
+---
+
+## 八、版权许可与免责声明
+
+本项目采用**内容 / IP 素材与代码双轨非商用许可**，完整法律文本见根目录 [`LICENSE`](LICENSE)：
+
+- **原创内容与 IP 素材（含待发布预览稿）**：`posts/`、`videos/`、`docs/`、`assets/mascot/`、`assets/flow/`、`assets/brand/` 等遵循 **[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)**。未经书面授权**禁止任何商业用途**，**禁止去水印、洗稿或二次改写分发**；非商业性转发或引用请清晰注明出处 **`80号慢巴士`** 并附原页面或仓库链接。
+- **源代码、脚本、模板与网页工具**：`scripts/`、`tools/`、`templates/`、`backtest.html`、`showcase.html` 等遵循 **[PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)**（全仓禁止未经授权商用；非商用再分发须保留 `LICENSE` 顶部的 `Required Notice:` 声明）。
+- **第三方字体与公开行情数据**：[`assets/fonts/`](assets/fonts/README.md) 中的霞鹜文楷（`LXGWWenKai`）沿用原 **SIL OFL 1.1** 开源字体协议；公开行情数据（Yahoo Finance、腾讯财经等）权利归各原数据提供方所有。
+- **数据误差与投资风险免责声明**：本仓库全部内容、页面与回测工具均按「现状」提供，公开行情数据、复权口径、交易日对齐及计算程序均可能存在延迟、疏漏或出错的可能；所有输出仅作基金通识科普参考，**不构成任何投资建议或风险保证**，历史回测不代表未来表现，投资决策与盈亏风险由使用者自行核验并承担。
+- **商用与授权联系**：[`eightypoints@hotmail.com`](mailto:eightypoints@hotmail.com)

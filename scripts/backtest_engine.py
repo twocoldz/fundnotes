@@ -1099,7 +1099,14 @@ def build_markdown_report(result: dict[str, Any], show_codes: bool = False) -> s
         row_cells = [f"`{prim['correlations'][r][c]:+.2f}`" for c in ckeys]
         lines.append(f"| {result['asset_short_labels'].get(r, r)} | " + " | ".join(row_cells) + " |")
 
-    lines.extend(["", "---", "", f"> {result['disclaimer']}", ""])
+    lines.extend([
+        "",
+        "---",
+        "",
+        f"> {result['disclaimer']}",
+        "> 出处：80号慢巴士（未经授权禁止商用，非商用引用请注明出处；数据与工具可能存在误差，风险自担）",
+        "",
+    ])
     return "\n".join(lines)
 
 

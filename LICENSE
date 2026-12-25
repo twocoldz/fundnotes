@@ -1,0 +1,150 @@
+Required Notice: Copyright (c) 2026 80号慢巴士 (https://github.com/twocoldz/fundnotes)
+Commercial Licensing & Authorization Contact / 商用与授权联系: eightypoints@hotmail.com
+
+================================================================================
+80号慢巴士（fundnotes）双轨非商用许可与免责声明
+Dual-Track Noncommercial License & Disclaimer
+================================================================================
+
+本仓库采用「原创内容 / IP 素材」与「源代码 / 工具」分轨非商用授权模式，并包含部分第三方开源字体及公开行情数据。请在使用、引用或分发本仓库任何部分前仔细阅读以下条款。
+
+This repository uses a dual-track noncommercial licensing scheme separating original content/IP assets from source code/tools, and includes third-party open-source fonts and public market data. Please read the terms below carefully before using, quoting, or redistributing any part of this repository.
+
+--------------------------------------------------------------------------------
+1. 原创内容、图文、视频、IP 素材与待发布草稿 — CC BY-NC-ND 4.0
+   Original Content, Media, Mascot IP & Unpublished Drafts — CC BY-NC-ND 4.0
+--------------------------------------------------------------------------------
+
+适用范围 / Scope:
+- `posts/`、`videos/`、`docs/`、`assets/mascot/`、`assets/flow/`、`assets/brand/`、`README.md`
+- 全部原创文案、手账卡片、图表、视频、脚本文案以及「80号慢巴士」「阿慢车长」形象与品牌 IP 素材（含待发布预览稿 / including unpublished preview drafts）。
+
+许可条款 / License:
+- 本部分遵循 **知识共享 署名-非商业性使用-禁止演绎 4.0 国际许可协议（CC BY-NC-ND 4.0）**：
+  https://creativecommons.org/licenses/by-nc-nd/4.0/
+  （完整法律文本 / Legal Code: https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode）
+- **署名要求（BY）**：任何非商业性分享、转发或引用，均须清晰注明出处为 **80号慢巴士**，并附原页面链接或仓库链接（https://github.com/twocoldz/fundnotes）。
+- **禁止商用（NC）**：未经书面授权，严禁用于任何商业用途（包括但不限于付费课程、付费社群/知识星球、商业广告或引流变现、商业账号搬运等）。
+- **禁止演绎（ND）**：未经书面授权，禁止去水印、洗稿、二次改写、拆解剪辑或以衍生作品形式重新分发。
+
+如需商业使用或演绎授权，请联系：eightypoints@hotmail.com
+For commercial licensing or derivative permissions, contact: eightypoints@hotmail.com
+
+--------------------------------------------------------------------------------
+2. 源代码、脚本、模板与网页工具 — PolyForm Noncommercial 1.0.0
+   Source Code, Scripts, Templates & Web Tools — PolyForm Noncommercial 1.0.0
+--------------------------------------------------------------------------------
+
+适用范围 / Scope:
+- `scripts/`、`tools/`、`templates/`、`backtest.html`、`showcase.html`、`.github/workflows/`、`.agents/`
+
+许可条款 / License:
+- 本部分遵循下方附带的 **PolyForm Noncommercial License 1.0.0** 全文条款（https://polyformproject.org/licenses/noncommercial/1.0.0）。
+- 仅允许非商业目的的学习、研究、个人使用与非商业组织使用；未经书面授权，禁止任何商业用途。
+- 任何获准的非商业再分发必须保留本文件顶部的 `Required Notice:` 行及本协议文本或链接。
+
+如需商业授权，请联系：eightypoints@hotmail.com
+For commercial licensing, contact: eightypoints@hotmail.com
+
+--------------------------------------------------------------------------------
+3. 第三方资产与公开市场数据说明
+   Third-Party Assets & Public Market Data
+--------------------------------------------------------------------------------
+
+- `assets/fonts/LXGWWenKai-Regular.ttf` 与 `assets/fonts/LXGWWenKai-Bold.ttf`（霞鹜文楷 / LXGW WenKai）沿用其原始 **SIL Open Font License 1.1** 开源字体协议（https://scripts.sil.org/OFL），不受上述非商用限制约束。
+- 仓库内回测工具与视频引用的历史行情数据取自第三方公开数据源（如 Yahoo Finance、腾讯财经等），相关原始数据权利与使用条款仍归各数据提供方所有。
+
+--------------------------------------------------------------------------------
+4. 数据准确性、工具误差与投资风险免责声明
+   Data Accuracy, Tool Error & Financial Risk Disclaimer
+--------------------------------------------------------------------------------
+
+【中文】
+1. 本仓库全部内容、展示页面（包括但不限于 showcase.html、backtest.html）、公开市场数据、统计指标及交互式 / CLI 回测工具均按「现状（AS IS）」提供，仅用于基金通识科普、方法论交流与个人学习研究。
+2. 公开行情数据、分红/拆股/复权口径、汇率换算、交易日对齐以及相关统计与回测程序均可能存在更新延迟、数据缺失、口径差异或软件 Bug / 计算误差。使用者在引用或参考任何结果前，必须自行通过官方披露文件或权威数据源交叉核验。
+3. 本仓库中的任何图文、视频、文案、预设组合或回测输出均**不构成任何投资建议、投资咨询、产品推荐、收益承诺或风险保证**。历史回测结果仅反映特定过去区间，不代表或预示未来表现。
+4. 在适用法律允许的最大范围内，作者（80号慢巴士）不对因使用、依赖或无法使用本仓库内容、数据或工具而引发的任何直接或间接损失承担责任；所有投资决策及其风险与盈亏均由使用者自行承担。
+
+【English】
+1. All content, web pages (including showcase.html and backtest.html), public market data, metrics, and interactive/CLI backtest tools in this repository are provided "AS IS" strictly for educational, informational, and personal research purposes.
+2. Market data feeds, dividend/split/adjustment methodologies, currency conversions, trading-day alignments, and calculation programs may contain delays, omissions, discrepancies, or software bugs/errors. Users must independently verify all figures against official disclosures and authoritative sources before relying on them.
+3. Nothing in this repository—including posts, videos, commentary, preset allocations, or backtest outputs—constitutes investment advice, solicitation, recommendation, or any guarantee of return or risk control. Historical backtest results do not represent or predict future performance.
+4. To the fullest extent permitted by law, the author (80号慢巴士) shall not be liable for any direct, indirect, incidental, or consequential damages arising out of the use of, reliance on, or inability to use this repository's content, data, or tools. Users bear sole responsibility for their own investment decisions and risks.
+
+================================================================================
+PolyForm Noncommercial License 1.0.0
+================================================================================
+
+# PolyForm Noncommercial License 1.0.0
+
+<https://polyformproject.org/licenses/noncommercial/1.0.0>
+
+## Acceptance
+
+In order to get any license under these terms, you must agree to them as both strict obligations and conditions to all your licenses.
+
+## Copyright License
+
+The licensor grants you a copyright license for the software to do everything you might do with the software that would otherwise infringe the licensor's copyright in it for any permitted purpose.  However, you may only distribute the software according to [Distribution License](#distribution-license) and make changes or new works based on the software according to [Changes and New Works License](#changes-and-new-works-license).
+
+## Distribution License
+
+The licensor grants you an additional copyright license to distribute copies of the software.  Your license to distribute covers distributing the software with changes and new works permitted by [Changes and New Works License](#changes-and-new-works-license).
+
+## Notices
+
+You must ensure that anyone who gets a copy of any part of the software from you also gets a copy of these terms or the URL for them above, as well as copies of any plain-text lines beginning with `Required Notice:` that the licensor provided with the software.  For example:
+
+> Required Notice: Copyright Yoyodyne, Inc. (http://example.com)
+
+## Changes and New Works License
+
+The licensor grants you an additional copyright license to make changes and new works based on the software for any permitted purpose.
+
+## Patent License
+
+The licensor grants you a patent license for the software that covers patent claims the licensor can license, or becomes able to license, that you would infringe by using the software.
+
+## Noncommercial Purposes
+
+Any noncommercial purpose is a permitted purpose.
+
+## Personal Uses
+
+Personal use for research, experiment, and testing for the benefit of public knowledge, personal study, private entertainment, hobby projects, amateur pursuits, or religious observance, without any anticipated commercial application, is use for a permitted purpose.
+
+## Noncommercial Organizations
+
+Use by any charitable organization, educational institution, public research organization, public safety or health organization, environmental protection organization, or government institution is use for a permitted purpose regardless of the source of funding or obligations resulting from the funding.
+
+## Fair Use
+
+You may have "fair use" rights for the software under the law. These terms do not limit them.
+
+## No Other Rights
+
+These terms do not allow you to sublicense or transfer any of your licenses to anyone else, or prevent the licensor from granting licenses to anyone else.  These terms do not imply any other licenses.
+
+## Patent Defense
+
+If you make any written claim that the software infringes or contributes to infringement of any patent, your patent license for the software granted under these terms ends immediately. If your company makes such a claim, your patent license ends immediately for work on behalf of your company.
+
+## Violations
+
+The first time you are notified in writing that you have violated any of these terms, or done anything with the software not covered by your licenses, your licenses can nonetheless continue if you come into full compliance with these terms, and take practical steps to correct past violations, within 32 days of receiving notice.  Otherwise, all your licenses end immediately.
+
+## No Liability
+
+***As far as the law allows, the software comes as is, without any warranty or condition, and the licensor will not be liable to you for any damages arising out of these terms or the use or nature of the software, under any kind of legal claim.***
+
+## Definitions
+
+The **licensor** is the individual or entity offering these terms, and the **software** is the software the licensor makes available under these terms.
+
+**You** refers to the individual or entity agreeing to these terms.
+
+**Your company** is any legal entity, sole proprietorship, or other kind of organization that you work for, plus all organizations that have control over, are under the control of, or are under common control with that organization.  **Control** means ownership of substantially all the assets of an entity, or the power to direct its management and policies by vote, contract, or otherwise.  Control can be direct or indirect.
+
+**Your licenses** are all the licenses granted to you for the software under these terms.
+
+**Use** means anything you do with the software requiring one of your licenses.

@@ -479,6 +479,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>80号慢巴士 · 图文与视频 Showcase</title>
   <style>
     :root {
@@ -1184,6 +1185,63 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       color: var(--muted);
       text-align: center;
     }
+
+    .notice-banner {
+      padding: 9px 24px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      border-bottom: 1px solid var(--border);
+      background: rgba(26, 31, 29, 0.88);
+      color: var(--muted);
+    }
+    .notice-banner.is-draft {
+      background: rgba(107, 77, 24, 0.24);
+      border-bottom-color: rgba(200, 160, 88, 0.4);
+      color: #EBD4A2;
+    }
+    .notice-banner strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .notice-banner.is-draft strong {
+      color: #F6E6BF;
+    }
+    .notice-banner a {
+      color: #9DD5EC;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .notice-contact {
+      margin-left: 8px;
+      white-space: nowrap;
+    }
+    .site-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      background: rgba(18, 21, 20, 0.94);
+      padding: 16px 24px 26px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .site-footer-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .site-footer strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .site-footer a {
+      color: #9DD5EC;
+      text-decoration: none;
+    }
+    .site-footer a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
@@ -1199,6 +1257,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <section class="published-drawer" id="publishedDrawer" hidden>
     <div class="published-drawer-inner" id="publishedDrawerInner"></div>
   </section>
+
+  <div class="notice-banner" id="noticeBanner" role="note"></div>
 
   <section class="controls-bar">
     <div class="post-heading">
@@ -1235,6 +1295,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="copy-sections" id="copySections"></div>
     </aside>
   </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div>© 2026 <strong>80号慢巴士</strong> · 原创图文/视频/文案及「80号慢巴士 / 阿慢车长」素材（含待发布预览稿）遵循 <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener noreferrer"><strong>CC BY-NC-ND 4.0</strong></a>，代码与工具遵循 <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener noreferrer"><strong>PolyForm Noncommercial 1.0.0</strong></a>。未经授权禁止商用、洗稿或二次改写分发；非商用分享/引用请清晰注明出处「<strong>80号慢巴士</strong>」并附原链接。商用与授权联系：<a href="mailto:eightypoints@hotmail.com">eightypoints@hotmail.com</a> · <a href="https://github.com/twocoldz/fundnotes/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">查看完整 LICENSE</a></div>
+      <div>免责声明：本站内容、公开市场数据及配套统计工具均可能存在延迟、疏漏或计算误差，仅作基金通识科普与研究参考，<strong>不构成任何投资建议或风险保证</strong>；历史回测不代表未来表现，投资决策与风险由使用者自行核验并承担。</div>
+    </div>
+  </footer>
 
   <script>
     const POSTS = __POSTS_JSON__;
@@ -1806,6 +1873,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         }
       } else {
         metaEl.textContent = "";
+      }
+      const noticeEl = document.getElementById("noticeBanner");
+      if (noticeEl) {
+        const isDraft = Boolean(post && !post.published);
+        noticeEl.classList.toggle("is-draft", isDraft);
+        if (isDraft) {
+          noticeEl.innerHTML = '⚠️ <strong>待发布预览稿</strong>：版权归 <strong>80号慢巴士</strong> 所有（CC BY-NC-ND 4.0），未经授权禁止提前搬运、洗稿或商用；非商用引用须注明出处「80号慢巴士」。内容与数据可能存在误差，仅作科普参考，不构成任何投资建议。<span class="notice-contact">授权联系：<a href="mailto:eightypoints@hotmail.com">eightypoints@hotmail.com</a></span>';
+        } else {
+          noticeEl.innerHTML = '📌 <strong>版权与免责声明</strong>：本站内容遵循 <strong>CC BY-NC-ND 4.0</strong>（未经授权禁止商用与二改，非商用请注明出处「80号慢巴士」）。数据与工具可能存在误差，仅作科普参考，不构成任何投资建议。<span class="notice-contact">授权联系：<a href="mailto:eightypoints@hotmail.com">eightypoints@hotmail.com</a></span>';
+        }
       }
       renderTabs();
       syncCopySwitchLabels(post);

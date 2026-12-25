@@ -949,7 +949,7 @@ def render_backtest_cards(
 ) -> list[Path]:
     """Render 4 Style C 1080x1440 PNG cards into out_dir."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    disclaimer = result.get("disclaimer") or "历史回测仅供资产配置科普参考，不构成任何投资建议，过往业绩不代表未来表现。"
+    disclaimer = result.get("disclaimer") or "历史数据与回测工具可能存在误差，仅供资产配置科普参考，不构成任何投资建议，过往表现不代表未来。"
     source_note = ""
     if platform == "wechat":
         source_note = "数据来源：Yahoo Finance 含息复权日线（全收益代理）"

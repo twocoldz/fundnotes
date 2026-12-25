@@ -873,7 +873,7 @@
     ctx.textAlign = "center";
     ctx.fillStyle = PALETTE.faint;
     ctx.font = '400 17px "LXGW WenKai", "PingFang SC", sans-serif';
-    ctx.fillText(result.disclaimer, W / 2, 1402);
+    ctx.fillText(result.disclaimer, W / 2, 1402, W - 108);
 
     return canvas.toDataURL("image/png");
   }

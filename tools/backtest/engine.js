@@ -838,7 +838,12 @@
       if (!hideCodes && meta[k]) name += ` (\`${meta[k].code}\`)`;
       lines.push(`| ${name} | \`${m.return_pct >= 0 ? "+" : ""}${m.return_pct.toFixed(2)}%\` | \`${m.cagr_pct >= 0 ? "+" : ""}${m.cagr_pct.toFixed(2)}%\` | \`${m.max_drawdown_pct.toFixed(2)}%\` | \`${m.annual_vol_pct.toFixed(2)}%\` | \`${m.sharpe.toFixed(2)}\` | \`${m.win_month_pct.toFixed(1)}%\` |`);
     }
-    lines.push("", `> ${result.disclaimer}`, "");
+    lines.push(
+      "",
+      `> ${result.disclaimer}`,
+      "> 出处：80号慢巴士（未经授权禁止商用，非商用引用请注明出处；数据与工具可能存在误差，风险自担）",
+      ""
+    );
     return lines.join("\n");
   }
 
