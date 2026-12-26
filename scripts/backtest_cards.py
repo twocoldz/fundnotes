@@ -225,29 +225,32 @@ def draw_header_footer(
     recorded_texts: list[str],
 ) -> None:
     d = ImageDraw.Draw(base)
+    m = 76
+    inner_w = W - m * 2
     brand_txt = "80号慢巴士"
-    d.text((54, 56), brand_txt, font=get_font(25, bold=True), fill=C_GREEN, anchor="lm")
-    bw = d.textlength(brand_txt, font=get_font(25, bold=True))
-    d.text((54 + bw + 14, 56), f"/  {series_tag}", font=get_font(21, bold=False), fill=C_MUTED, anchor="lm")
-    folio = f"P.0{page_num} / 0{total_pages}"
-    d.text((W - 54, 56), folio, font=get_font(21, bold=False), fill=C_MUTED, anchor="rm")
-    d.line([(54, 84), (W - 54, 84)], fill=C_GREEN, width=2)
-    d.line([(54, 90), (W - 54, 90)], fill=C_BORDER, width=1)
+    # Minimal single-line V2 header: small 80 emblem + concise series tag
+    d.ellipse((m, 40, m + 32, 72), fill=C_GREEN)
+    d.text((m + 16, 56), "80", font=get_font(16, bold=True), fill=C_CARD, anchor="mm")
+    header_lbl = series_tag or brand_txt
+    d.text((m + 42, 56), header_lbl, font=get_font(23, bold=True), fill=C_MUTED, anchor="lm")
+    folio = f"0{page_num} / 0{total_pages}"
+    d.text((W - m, 56), folio, font=get_font(22, bold=True), fill=C_FAINT, anchor="rm")
+    d.line([(m, 84), (W - m, 84)], fill=C_GREEN, width=2)
+    d.line([(m, 90), (W - m, 90)], fill=C_BORDER, width=1)
 
-    tf = fit_font(d, title, W - 108, start_size=40, min_size=28, bold=True)
+    tf = fit_font(d, title, inner_w, start_size=48, min_size=30, bold=True)
     tw = d.textlength(title, font=tf)
-    # Watercolor underline highlight under right half or whole short title
-    hl_w = min(tw + 12, W - 108)
-    d.rounded_rectangle((52, 148, 52 + hl_w, 166), radius=7, fill=blend_rgb(C_AMBER, C_PAPER, 0.24))
-    d.text((54, 138), title, font=tf, fill=C_INK, anchor="lm")
+    hl_w = min(tw + 12, inner_w)
+    d.rounded_rectangle((m - 2, 146, m - 2 + hl_w, 166), radius=7, fill=blend_rgb(C_AMBER, C_PAPER, 0.24))
+    d.text((m, 136), title, font=tf, fill=C_INK, anchor="lm")
 
-    sf = fit_font(d, subtitle, W - 108, start_size=22, min_size=17, bold=False)
-    d.text((54, 198), subtitle, font=sf, fill=C_MUTED, anchor="lm")
+    sf = fit_font(d, subtitle, inner_w, start_size=26, min_size=18, bold=False)
+    d.text((m, 200), subtitle, font=sf, fill=C_MUTED, anchor="lm")
 
     # Footer
-    d.line([(54, 1372), (W - 54, 1372)], fill=C_BORDER, width=1)
+    d.line([(m, 1368), (W - m, 1368)], fill=C_BORDER, width=1)
     foot_line = disclaimer if not source_note else f"{disclaimer}  ｜  {source_note}"
-    ff = fit_font(d, foot_line, W - 108, start_size=17, min_size=14, bold=False)
+    ff = fit_font(d, foot_line, inner_w, start_size=20, min_size=14, bold=False)
     d.text((W // 2, 1400), foot_line, font=ff, fill=C_FAINT, anchor="mm")
 
     recorded_texts.extend([brand_txt, series_tag, folio, title, subtitle, foot_line])
@@ -436,13 +439,13 @@ def _render_card_01(result: dict[str, Any], platform: str, disclaimer: str, sour
 
     # Weight pills row (wrapping up to 2 tidy rows)
     d = ImageDraw.Draw(img)
-    px, py = 54, 240
-    pill_f = get_font(19, bold=True)
+    px, py = 76, 242
+    pill_f = get_font(20, bold=True)
     for k, pct in prim["hero_weights_pct"].items():
         txt = f"{labels.get(k, k)} {pct:.0f}%"
         pw = int(d.textlength(txt, font=pill_f)) + 26
-        if px + pw > W - 54:
-            px = 54
+        if px + pw > W - 76:
+            px = 76
             py += 42
         col = colors.get(k, C_BLUE)
         d.rounded_rectangle((px, py, px + pw, py + 34), radius=17, fill=blend_rgb(col, C_CARD, 0.14), outline=col, width=2)
@@ -488,7 +491,7 @@ def _render_card_01(result: dict[str, Any], platform: str, disclaimer: str, sour
     rebal_note = f" · 金点={len(prim['rebalance_events'])}次再平衡" if prim["rebalance_events"] else ""
     render_line_chart_card(
         img,
-        (52, chart_top, W - 52, chart_bottom),
+        (76, chart_top, W - 76, chart_bottom),
         dates=ps["dates"],
         series_cfg=series_cfg,
         chart_title=f"归一化净值走势（起点=100{rebal_note}）",
@@ -496,12 +499,12 @@ def _render_card_01(result: dict[str, Any], platform: str, disclaimer: str, sour
         highlight_mdd={"vals": ps["nav100"]["hero"], "peak_date": hm["mdd_peak_date"], "trough_date": hm["mdd_trough_date"], "mdd_pct": hm["max_drawdown_pct"]},
         recorded_texts=texts,
     )
-    draw_tape(img, 148, chart_top + 2, w=96, h=20, angle=-4.0)
+    draw_tape(img, 168, chart_top + 2, w=96, h=20, angle=-4.0)
 
     # Bottom twin KPI cards
     kpi_y0, kpi_y1 = 1044, 1244
-    draw_round_card(img, (52, kpi_y0, 526, kpi_y1), radius=20, fill=C_GREEN_SOFT, outline=C_GREEN, outline_w=3)
-    draw_round_card(img, (554, kpi_y0, W - 52, kpi_y1), radius=20, fill=C_CARD, outline=C_GREEN, outline_w=3)
+    draw_round_card(img, (76, kpi_y0, 526, kpi_y1), radius=20, fill=C_GREEN_SOFT, outline=C_GREEN, outline_w=3)
+    draw_round_card(img, (554, kpi_y0, W - 76, kpi_y1), radius=20, fill=C_CARD, outline=C_GREEN, outline_w=3)
     d = ImageDraw.Draw(img)
 
     if cfg.get("dca_monthly", 0) > 0 and hm.get("xirr_pct") is not None:
@@ -512,23 +515,23 @@ def _render_card_01(result: dict[str, Any], platform: str, disclaimer: str, sour
         k1_t = f"{result['hero_label']} · 累计收益"
         k1_v = f"{r1(hm['return_pct']):+.1f}%"
         k1_sub = f"年化 CAGR {hm['cagr_pct']:+.1f}% ｜ 月胜率 {hm['win_month_pct']:.1f}%"
-    d.text((289, kpi_y0 + 42), k1_t, font=fit_font(d, k1_t, 420, 23, 18, True), fill=C_GREEN, anchor="mm")
-    d.text((289, kpi_y0 + 108), k1_v, font=get_font(58, bold=True), fill=C_GREEN, anchor="mm")
-    d.text((289, kpi_y0 + 168), k1_sub, font=fit_font(d, k1_sub, 430, 19, 15, False), fill=C_MUTED, anchor="mm")
+    d.text((301, kpi_y0 + 40), k1_t, font=fit_font(d, k1_t, 410, 24, 18, True), fill=C_GREEN, anchor="mm")
+    d.text((301, kpi_y0 + 108), k1_v, font=get_font(64, bold=True), fill=C_GREEN, anchor="mm")
+    d.text((301, kpi_y0 + 168), k1_sub, font=fit_font(d, k1_sub, 418, 20, 15, False), fill=C_MUTED, anchor="mm")
 
     k2_t = f"{result['hero_label']} · 最大回撤"
     k2_v = f"{r1(hm['max_drawdown_pct']):.1f}%"
     rec_txt = f"{hm['mdd_recovery_days']}交易日修复" if hm["mdd_recovery_days"] is not None else "暂未完全修复"
     k2_sub = f"年化波动 {hm['annual_vol_pct']:.1f}% ｜ 夏普 {hm['sharpe']:.2f} ｜ {rec_txt}"
-    d.text((791, kpi_y0 + 42), k2_t, font=fit_font(d, k2_t, 420, 23, 18, True), fill=C_INK, anchor="mm")
-    d.text((791, kpi_y0 + 108), k2_v, font=get_font(58, bold=True), fill=C_GREEN, anchor="mm")
-    d.text((791, kpi_y0 + 168), k2_sub, font=fit_font(d, k2_sub, 430, 19, 15, False), fill=C_MUTED, anchor="mm")
+    d.text((779, kpi_y0 + 40), k2_t, font=fit_font(d, k2_t, 410, 24, 18, True), fill=C_INK, anchor="mm")
+    d.text((779, kpi_y0 + 108), k2_v, font=get_font(64, bold=True), fill=C_GREEN, anchor="mm")
+    d.text((779, kpi_y0 + 168), k2_sub, font=fit_font(d, k2_sub, 418, 20, 15, False), fill=C_MUTED, anchor="mm")
 
-    # Mascot callout strip
-    draw_round_card(img, (186, 1268, W - 52, 1348), radius=16, fill=C_GOLD_SOFT, outline=C_AMBER, outline_w=2, shadow=False)
-    mascot = load_mascot("sloth_tea_calm.png", 122, 122)
+    # Restrained callout strip
+    draw_round_card(img, (206, 1268, W - 76, 1348), radius=16, fill=C_GOLD_SOFT, outline=C_AMBER, outline_w=2, shadow=False)
+    mascot = load_mascot("sloth_tea_calm.png", 108, 108)
     if mascot:
-        img.paste(mascot, (52, 1234), mascot)
+        img.paste(mascot, (76, 1244), mascot)
     d = ImageDraw.Draw(img)
     bm_txt = ""
     if "benchmark" in prim["metrics"]:
@@ -537,7 +540,7 @@ def _render_card_01(result: dict[str, Any], platform: str, disclaimer: str, sour
         bm_txt = f"对比「{result['benchmark_label']}」：波动 {hm['annual_vol_pct']:.1f}% vs {bm['annual_vol_pct']:.1f}%（降 {diff_vol:.0f}%），回撤 {hm['max_drawdown_pct']:.1f}% vs {bm['max_drawdown_pct']:.1f}%"
     else:
         bm_txt = f"区间高点 {hm['high_ret_pct']:+.1f}%（{hm['high_date']}），低点 {hm['low_ret_pct']:+.1f}%（{hm['low_date']}）"
-    d.text(((186 + W - 52) // 2, 1308), bm_txt, font=fit_font(d, bm_txt, 790, 21, 16, True), fill=(116, 78, 18), anchor="mm")
+    d.text(((206 + W - 76) // 2, 1308), bm_txt, font=fit_font(d, bm_txt, 760, 22, 16, True), fill=(116, 78, 18), anchor="mm")
     texts.extend([k1_t, k1_sub, k2_t, k2_sub, bm_txt])
     return img, texts
 
@@ -549,7 +552,7 @@ def _draw_stacked_bar(
     label_prefix: str,
 ) -> None:
     x0, y0, x1, y1 = box
-    d.text((x0, y0 - 16), label_prefix, font=get_font(19, bold=True), fill=C_MUTED, anchor="lm")
+    d.text((x0, y0 - 16), label_prefix, font=get_font(20, bold=True), fill=C_MUTED, anchor="lm")
     total_w = x1 - x0
     pos_sum = sum(max(0.0, v) for _, v, _ in segments) or 1.0
     cx = x0
@@ -560,9 +563,9 @@ def _draw_stacked_bar(
             d.rectangle((cx, y0, cx + sw, y1), fill=col)
             if sw >= 106:
                 txt = f"{name} {val:.0f}%"
-                d.text((cx + sw // 2, (y0 + y1) // 2), txt, font=fit_font(d, txt, sw - 10, 17, 13, True), fill=(255, 255, 255), anchor="mm")
+                d.text((cx + sw // 2, (y0 + y1) // 2), txt, font=fit_font(d, txt, sw - 10, 18, 13, True), fill=(255, 255, 255), anchor="mm")
             elif sw >= 54:
-                d.text((cx + sw // 2, (y0 + y1) // 2), f"{val:.0f}%", font=get_font(16, bold=True), fill=(255, 255, 255), anchor="mm")
+                d.text((cx + sw // 2, (y0 + y1) // 2), f"{val:.0f}%", font=get_font(17, bold=True), fill=(255, 255, 255), anchor="mm")
             cx += sw
     d.rectangle(box, outline=C_INK, width=2)
 
@@ -576,54 +579,53 @@ def _render_card_02(result: dict[str, Any], platform: str, disclaimer: str, sour
     draw_header_footer(
         img, 2, 4, "识破伪分散 · 风险与相关",
         "钱分开了，风险真的分散了吗？",
-        f"资金权重 vs 欧拉方差风险贡献 · {prim['start_date']} 至 {prim['end_date']}",
+        f"资金权重 vs 实际波动风险贡献 · {prim['start_date']} 至 {prim['end_date']}",
         disclaimer, source_note, texts,
     )
 
     # Upper card: Risk contribution comparison
     has_bm_rc = bool(prim["risk_contribution_pct"].get("benchmark"))
     rc_y1 = 656 if has_bm_rc else 520
-    draw_round_card(img, (52, 244, W - 52, rc_y1), radius=20, fill=C_CARD, outline=C_BORDER, outline_w=2)
+    draw_round_card(img, (76, 244, W - 76, rc_y1), radius=20, fill=C_CARD, outline=C_BORDER, outline_w=2)
     d = ImageDraw.Draw(img)
-    d.text((82, 282), "一、资金占比 vs 实际波动风险占比", font=get_font(26, bold=True), fill=C_INK, anchor="lm")
+    d.text((104, 282), "一、资金占比 vs 实际波动风险占比", font=get_font(27, bold=True), fill=C_INK, anchor="lm")
     texts.append("一、资金占比 vs 实际波动风险占比")
 
     hero_w = prim["hero_weights_pct"]
     hero_rc = prim["risk_contribution_pct"]["hero"]
     h_keys = sorted(hero_w.keys(), key=lambda k: hero_rc.get(k, 0.0), reverse=True)
-    _draw_stacked_bar(d, (82, 338, W - 82, 386), [(labels.get(k, k), hero_w[k], colors.get(k, C_BLUE)) for k in h_keys], f"{result['hero_label']} · 资金占比")
-    _draw_stacked_bar(d, (82, 424, W - 82, 472), [(labels.get(k, k), hero_rc.get(k, 0.0), colors.get(k, C_BLUE)) for k in h_keys], f"{result['hero_label']} · 波动风险占比")
+    _draw_stacked_bar(d, (104, 338, W - 104, 386), [(labels.get(k, k), hero_w[k], colors.get(k, C_BLUE)) for k in h_keys], f"{result['hero_label']} · 资金占比")
+    _draw_stacked_bar(d, (104, 424, W - 104, 472), [(labels.get(k, k), hero_rc.get(k, 0.0), colors.get(k, C_BLUE)) for k in h_keys], f"{result['hero_label']} · 波动风险占比")
     rc_summary = "风险分布：" + " ｜ ".join(f"{labels.get(k, k)} {hero_rc.get(k, 0.0):.1f}%" for k in h_keys)
-    d.text((82, 498), rc_summary, font=fit_font(d, rc_summary, W - 164, 18, 14, False), fill=C_MUTED, anchor="lm")
+    d.text((104, 498), rc_summary, font=fit_font(d, rc_summary, W - 208, 19, 14, False), fill=C_MUTED, anchor="lm")
     texts.append(rc_summary)
 
     if has_bm_rc:
         bm_w = prim["benchmark_weights_pct"]
         bm_rc = prim["risk_contribution_pct"]["benchmark"]
         b_keys = sorted(bm_w.keys(), key=lambda k: bm_rc.get(k, 0.0), reverse=True)
-        d.line([(82, 524), (W - 82, 524)], fill=C_GRID, width=2)
-        _draw_stacked_bar(d, (82, 560, W - 82, 606), [(labels.get(k, k), bm_rc.get(k, 0.0), colors.get(k, C_RED)) for k in b_keys], f"{result['benchmark_label']} · 波动风险占比对照")
+        d.line([(104, 524), (W - 104, 524)], fill=C_GRID, width=2)
+        _draw_stacked_bar(d, (104, 560, W - 104, 606), [(labels.get(k, k), bm_rc.get(k, 0.0), colors.get(k, C_RED)) for k in b_keys], f"{result['benchmark_label']} · 波动风险占比对照")
         b_sum = "基准风险：" + " ｜ ".join(f"{labels.get(k, k)} {bm_rc.get(k, 0.0):.1f}%" for k in b_keys)
-        d.text((82, 632), b_sum, font=fit_font(d, b_sum, W - 164, 18, 14, False), fill=C_RED, anchor="lm")
+        d.text((104, 632), b_sum, font=fit_font(d, b_sum, W - 208, 19, 14, False), fill=C_RED, anchor="lm")
         texts.append(b_sum)
 
     # Lower card: Correlation heatmap
     hm_y0 = rc_y1 + 26
     hm_y1 = 1192
-    draw_round_card(img, (52, hm_y0, W - 52, hm_y1), radius=20, fill=C_CARD, outline=C_BORDER, outline_w=2)
-    draw_tape(img, W - 150, hm_y0 + 2, w=94, h=20, angle=3.2)
+    draw_round_card(img, (76, hm_y0, W - 76, hm_y1), radius=20, fill=C_CARD, outline=C_BORDER, outline_w=2)
+    draw_tape(img, W - 168, hm_y0 + 2, w=94, h=20, angle=3.2)
     d = ImageDraw.Draw(img)
-    d.text((82, hm_y0 + 40), "二、日收益相关性热力图（越红越容易同涨同跌）", font=get_font(26, bold=True), fill=C_INK, anchor="lm")
+    d.text((104, hm_y0 + 40), "二、日收益相关性热力图（越红越容易同涨同跌）", font=get_font(26, bold=True), fill=C_INK, anchor="lm")
     texts.append("二、日收益相关性热力图")
 
     ckeys = prim["corr_keys"][:7]
     corr = prim["correlations"]
     n = len(ckeys)
-    grid_x0, grid_y0 = 200, hm_y0 + 126
-    grid_x1, grid_y1 = W - 84, hm_y1 - 54
+    grid_x0, grid_y0 = 216, hm_y0 + 126
+    grid_x1, grid_y1 = W - 104, hm_y1 - 54
     cell_w = (grid_x1 - grid_x0) / max(n, 1)
     cell_h = (grid_y1 - grid_y0) / max(n, 1)
-    lbl_f = get_font(18 if n <= 6 else 16, bold=True)
     val_f = get_font(22 if n <= 6 else 19, bold=True)
 
     for idx, k in enumerate(ckeys):
@@ -631,7 +633,7 @@ def _render_card_02(result: dict[str, Any], platform: str, disclaimer: str, sour
         cx = grid_x0 + cell_w * (idx + 0.5)
         cy = grid_y0 + cell_h * (idx + 0.5)
         d.text((cx, grid_y0 - 24), name, font=fit_font(d, name, cell_w - 6, 18, 13, True), fill=C_INK, anchor="mm")
-        d.text((grid_x0 - 14, cy), name, font=fit_font(d, name, 128, 18, 14, True), fill=C_INK, anchor="rm")
+        d.text((grid_x0 - 14, cy), name, font=fit_font(d, name, 120, 18, 14, True), fill=C_INK, anchor="rm")
 
     for r_i, rk in enumerate(ckeys):
         for c_i, ck in enumerate(ckeys):
@@ -654,7 +656,7 @@ def _render_card_02(result: dict[str, Any], platform: str, disclaimer: str, sour
             d.rounded_rectangle((cx0, cy0, cx1, cy1), radius=8, fill=bg, outline=C_BORDER, width=1)
             d.text(((cx0 + cx1) / 2, (cy0 + cy1) / 2), f"{val:+.2f}" if r_i != c_i else "1.00", font=val_f, fill=fg, anchor="mm")
 
-    d.text((W // 2, hm_y1 - 26), "图例：深红 ≥ +0.6（高度联动） ｜ 浅米 ≈ 0（低相关） ｜ 深绿 ≤ 0（负相关对冲）", font=get_font(17, bold=False), fill=C_MUTED, anchor="mm")
+    d.text((W // 2, hm_y1 - 26), "图例：深红 ≥ +0.6（联动） ｜ 浅米 ≈ 0（低相关） ｜ 深绿 ≤ 0（对冲）", font=get_font(18, bold=False), fill=C_MUTED, anchor="mm")
 
     # Coach conclusion box
     best_pair = None
@@ -667,15 +669,15 @@ def _render_card_02(result: dict[str, Any], platform: str, disclaimer: str, sour
             if best_pair is None or v < best_pair[2]:
                 best_pair = (ckeys[i], ckeys[j], v)
 
-    draw_round_card(img, (186, 1220, W - 52, 1348), radius=18, fill=C_RED_SOFT, outline=C_RED, outline_w=2, shadow=False)
-    mascot = load_mascot("sloth_pointing.png", 128, 128)
+    draw_round_card(img, (206, 1220, W - 76, 1348), radius=18, fill=C_RED_SOFT, outline=C_RED, outline_w=2, shadow=False)
+    mascot = load_mascot("sloth_pointing.png", 112, 112)
     if mascot:
-        img.paste(mascot, (48, 1218), mascot)
+        img.paste(mascot, (72, 1230), mascot)
     d = ImageDraw.Draw(img)
-    line1 = f"阿慢划重点：{labels.get(worst_pair[0], '')} 与 {labels.get(worst_pair[1], '')} 相关性高达 {worst_pair[2]:+.2f}，回调易同步起伏；" if worst_pair else "阿慢划重点：高相关资产叠加并不是真分散。"
-    line2 = f"而 {labels.get(best_pair[0], '')} 与 {labels.get(best_pair[1], '')} 相关性仅 {best_pair[2]:+.2f}，更适合做互补缓冲垫。" if best_pair else ""
-    d.text((212, 1264), line1, font=fit_font(d, line1, 780, 21, 16, True), fill=C_RED, anchor="lm")
-    d.text((212, 1308), line2, font=fit_font(d, line2, 780, 21, 16, True), fill=C_GREEN, anchor="lm")
+    line1 = f"重点：{labels.get(worst_pair[0], '')} 与 {labels.get(worst_pair[1], '')} 相关性高达 {worst_pair[2]:+.2f}，回调易同步起伏；" if worst_pair else "重点：高相关资产叠加并不是真分散。"
+    line2 = f"而 {labels.get(best_pair[0], '')} 与 {labels.get(best_pair[1], '')} 相关性仅 {best_pair[2]:+.2f}，更适合做互补缓冲。" if best_pair else ""
+    d.text((228, 1264), line1, font=fit_font(d, line1, 750, 22, 16, True), fill=C_RED, anchor="lm")
+    d.text((228, 1308), line2, font=fit_font(d, line2, 750, 22, 16, True), fill=C_GREEN, anchor="lm")
     texts.extend([line1, line2])
     return img, texts
 
@@ -752,7 +754,7 @@ def _render_card_03(result: dict[str, Any], platform: str, disclaimer: str, sour
     hero_vol = metrics["hero"]["annual_vol_pct"]
     vol_drop = (1.0 - hero_vol / max_vol) * 100.0
     _draw_hbar_card(
-        img, (52, 246, W - 52, 650),
+        img, (76, 246, W - 76, 650),
         "年化波动率对比（越短越稳）", f"较最高降 {vol_drop:.1f}%", C_GREEN,
         vol_items, is_negative=False,
     )
@@ -762,36 +764,35 @@ def _render_card_03(result: dict[str, Any], platform: str, disclaimer: str, sour
         key=lambda x: abs(x[1]), reverse=True,
     )
     _draw_hbar_card(
-        img, (52, 676, W - 52, 1080),
+        img, (76, 676, W - 76, 1080),
         "最大回撤对比（越短越抗跌）", f"组合仅 {r1(metrics['hero']['max_drawdown_pct']):.1f}%", C_RED,
         mdd_items, is_negative=True,
     )
     texts.extend([x[0] for x in vol_items])
 
     # Calendar year ledger card
-    draw_round_card(img, (52, 1106, W - 52, 1348), radius=20, fill=C_CARD, outline=C_BORDER, outline_w=2)
+    draw_round_card(img, (76, 1106, W - 76, 1348), radius=20, fill=C_CARD, outline=C_BORDER, outline_w=2)
     d = ImageDraw.Draw(img)
-    d.text((82, 1142), "三、逐年收益账本（含最大回撤）", font=get_font(24, bold=True), fill=C_INK, anchor="lm")
+    d.text((104, 1142), "三、逐年收益账本（含最大回撤）", font=get_font(25, bold=True), fill=C_INK, anchor="lm")
     years = [y["year"] for y in metrics["hero"]["calendar_years"]][-5:]
     row_keys = ["hero"] + (["benchmark"] if "benchmark" in metrics else []) + [k for k in pick if k not in ("hero", "benchmark")][:1]
     if len(row_keys) < 3 and "hero_bh" in metrics:
         row_keys.append("hero_bh")
-    # Header row
-    col_x_lbl = 82
-    data_x0, data_x1 = 278, W - 82
+    col_x_lbl = 104
+    data_x0, data_x1 = 290, W - 104
     cw = (data_x1 - data_x0) / max(len(years), 1)
     hy = 1184
-    d.line([(82, hy - 18), (W - 82, hy - 18)], fill=C_INK, width=2)
-    d.text((col_x_lbl, hy), "标的 / 组合", font=get_font(19, bold=True), fill=C_MUTED, anchor="lm")
+    d.line([(104, hy - 18), (W - 104, hy - 18)], fill=C_INK, width=2)
+    d.text((col_x_lbl, hy), "标的 / 组合", font=get_font(20, bold=True), fill=C_MUTED, anchor="lm")
     for yi, yr in enumerate(years):
-        d.text((data_x0 + cw * (yi + 0.5), hy), f"{yr}年", font=get_font(19, bold=True), fill=C_MUTED, anchor="mm")
-    d.line([(82, hy + 18), (W - 82, hy + 18)], fill=C_BORDER, width=1)
+        d.text((data_x0 + cw * (yi + 0.5), hy), f"{yr}年", font=get_font(20, bold=True), fill=C_MUTED, anchor="mm")
+    d.line([(104, hy + 18), (W - 104, hy + 18)], fill=C_BORDER, width=1)
 
     for ri, rk in enumerate(row_keys):
         ry = 1226 + ri * 40
         yr_map = {it["year"]: it for it in metrics[rk]["calendar_years"]}
         is_h = rk == "hero"
-        d.text((col_x_lbl, ry), labels.get(rk, rk), font=fit_font(d, labels.get(rk, rk), 184, 20, 15, bold=is_h), fill=C_GREEN if is_h else C_INK, anchor="lm")
+        d.text((col_x_lbl, ry), labels.get(rk, rk), font=fit_font(d, labels.get(rk, rk), 178, 21, 15, bold=is_h), fill=C_GREEN if is_h else C_INK, anchor="lm")
         for yi, yr in enumerate(years):
             it = yr_map.get(yr)
             if not it:
@@ -800,7 +801,7 @@ def _render_card_03(result: dict[str, Any], platform: str, disclaimer: str, sour
             col = C_GREEN if it["return_pct"] >= 0 else C_RED
             d.text((data_x0 + cw * (yi + 0.5), ry), txt, font=fit_font(d, txt, cw - 8, 18, 13, bold=is_h), fill=col, anchor="mm")
         if ri < len(row_keys) - 1:
-            d.line([(82, ry + 20), (W - 82, ry + 20)], fill=C_GRID, width=1)
+            d.line([(104, ry + 20), (W - 104, ry + 20)], fill=C_GRID, width=1)
 
     texts.append("逐年收益账本")
     return img, texts
@@ -817,7 +818,6 @@ def _render_card_04(
     img = make_paper_bg()
     cfg = result["config"]
     extra_keys = list(result.get("extra_summaries", {}).keys())
-    # Prefer longest extra window (e.g. y2025_2026) if available for richer rebalance reveal
     use_sm = result["primary"]
     use_ser = result["primary_series"]
     win_label = "主回测窗口"
@@ -867,19 +867,19 @@ def _render_card_04(
     })
 
     render_line_chart_card(
-        img, (52, 246, W - 52, 868),
+        img, (76, 246, W - 76, 868),
         dates=use_ser["dates"],
         series_cfg=series_cfg,
         chart_title="金色圆点 = 再平衡触发日（自动卖出涨多资产）",
         rebalance_events=use_sm["rebalance_events"],
         recorded_texts=texts,
     )
-    draw_tape(img, 146, 248, w=96, h=20, angle=-2.8)
+    draw_tape(img, 168, 248, w=96, h=20, angle=-2.8)
 
     # 4 mini comparison cards
-    draw_round_card(img, (52, 892, W - 52, 1074), radius=20, fill=C_GOLD_SOFT, outline=C_AMBER, outline_w=2)
+    draw_round_card(img, (76, 892, W - 76, 1074), radius=20, fill=C_GOLD_SOFT, outline=C_AMBER, outline_w=2)
     d = ImageDraw.Draw(img)
-    d.text((84, 926), f"● {win_label} · 再平衡 vs 不调仓", font=get_font(23, bold=True), fill=(116, 78, 18), anchor="lm")
+    d.text((104, 926), f"● {win_label} · 再平衡 vs 不调仓", font=get_font(24, bold=True), fill=(116, 78, 18), anchor="lm")
     hm = use_sm["metrics"]["hero"]
     bm = use_sm["metrics"]["hero_bh"]
     bonus = use_sm["rebalance_bonus_pct"]
@@ -890,41 +890,41 @@ def _render_card_04(
         ("收益差值", f"{bonus:+.2f}%", C_GREEN if bonus >= 0 else C_RED),
         ("回撤减少", f"{dd_save:+.2f}个点", C_GREEN if dd_save >= 0 else C_RED),
     ]
-    mc_w = 216
+    mc_w = 204
     for i, (lab, val, col) in enumerate(mini_cards):
-        mx0 = 78 + i * (mc_w + 18)
+        mx0 = 100 + i * (mc_w + 20)
         draw_round_card(img, (mx0, 956, mx0 + mc_w, 1050), radius=14, fill=C_CARD, outline=C_GREEN if i == 1 else C_BORDER, outline_w=3 if i == 1 else 1, shadow=False)
         d = ImageDraw.Draw(img)
-        d.text((mx0 + mc_w // 2, 984), lab, font=get_font(18, bold=False), fill=C_MUTED, anchor="mm")
-        d.text((mx0 + mc_w // 2, 1022), val, font=fit_font(d, val, mc_w - 18, 29, 20, True), fill=col, anchor="mm")
+        d.text((mx0 + mc_w // 2, 984), lab, font=get_font(19, bold=False), fill=C_MUTED, anchor="mm")
+        d.text((mx0 + mc_w // 2, 1022), val, font=fit_font(d, val, mc_w - 16, 30, 20, True), fill=col, anchor="mm")
 
     # Bottom ticket card (XHS pure checklist vs optional WeChat QR)
-    draw_round_card(img, (52, 1098, W - 52, 1348), radius=20, fill=C_CARD, outline=C_GREEN, outline_w=3)
+    draw_round_card(img, (76, 1098, W - 76, 1348), radius=20, fill=C_CARD, outline=C_GREEN, outline_w=3)
     d = ImageDraw.Draw(img)
-    ticket_mascot = load_mascot("sloth_ticket_guide.png", 172, 205)
+    ticket_mascot = load_mascot("sloth_ticket_guide.png", 148, 180)
     if ticket_mascot:
-        img.paste(ticket_mascot, (76, 1128), ticket_mascot)
+        img.paste(ticket_mascot, (96, 1140), ticket_mascot)
 
-    right_edge = W - 84
+    right_edge = W - 104
     if platform == "wechat" and with_qr:
         qr_path = ASSETS_DIR / "brand" / "webapp-qrcode.png"
         if qr_path.exists():
             qr = Image.open(qr_path).convert("RGB").resize((172, 172), Image.Resampling.LANCZOS)
-            d.rounded_rectangle((W - 266, 1130, W - 78, 1318), radius=12, fill=(255, 255, 255), outline=C_BORDER, width=1)
-            img.paste(qr, (W - 258, 1138))
-            right_edge = W - 284
+            d.rounded_rectangle((W - 284, 1130, W - 96, 1318), radius=12, fill=(255, 255, 255), outline=C_BORDER, width=1)
+            img.paste(qr, (W - 276, 1138))
+            right_edge = W - 300
 
     d = ImageDraw.Draw(img)
-    tx0 = 266
-    d.text((tx0, 1142), "80号慢巴士 · 本期三步行动清单", font=get_font(26, bold=True), fill=C_GREEN, anchor="lm")
+    tx0 = 264
+    d.text((tx0, 1142), "本期三步行动清单", font=get_font(27, bold=True), fill=C_GREEN, anchor="lm")
     rules = [
-        "①  先留足固收压舱，把回撤控制在你睡得着觉的范围",
-        "②  买前先看相关性，别把同涨同跌误当成真分散",
-        "③  设好再平衡周期，用规则替代情绪追涨杀跌",
+        "①  先留足固收压舱，控制回撤在承受线内",
+        "②  买前先看相关性，别把同涨同跌当分散",
+        "③  设好再平衡周期，用规则管住追涨杀跌",
     ]
     for ri, r_txt in enumerate(rules):
-        d.text((tx0, 1200 + ri * 46), r_txt, font=fit_font(d, r_txt, right_edge - tx0, 21, 16, False), fill=C_INK, anchor="lm")
-    texts.extend(["80号慢巴士 · 本期三步行动清单"] + rules)
+        d.text((tx0, 1200 + ri * 46), r_txt, font=fit_font(d, r_txt, right_edge - tx0, 22, 16, False), fill=C_INK, anchor="lm")
+    texts.extend(["本期三步行动清单"] + rules)
     return img, texts
 
 

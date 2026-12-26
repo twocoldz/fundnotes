@@ -42,7 +42,7 @@ DOCS_DIR = REPO_ROOT / "docs"
 README_PATH = REPO_ROOT / "README.md"
 
 VALID_SLIDE_TYPES = {"cover", "spectrum", "cards", "grid_notes", "table", "formula_calc", "cta"}
-VALID_MASCOTS = {"bus_hero", "sloth_pointing", "sloth_tea_calm", "sloth_ticket_guide"}
+VALID_MASCOTS = {"bus_hero", "sloth_pointing", "sloth_tea_calm", "sloth_ticket_guide", "none"}
 XHS_FORBIDDEN_TERMS = [
     "微信",
     "扫码",
@@ -473,9 +473,9 @@ def build_generation_prompts(
     existing_specials: list[tuple[int, str, str]] | None = None,
 ) -> tuple[str, str]:
     style_guide = (DOCS_DIR / "style-guide.md").read_text(encoding="utf-8")
-    sample_slides = (POSTS_DIR / "002-fund-class-a-vs-c" / "slides.json").read_text(encoding="utf-8")
-    sample_xhs = (POSTS_DIR / "002-fund-class-a-vs-c" / "copy-xhs.md").read_text(encoding="utf-8")
-    sample_wechat = (POSTS_DIR / "002-fund-class-a-vs-c" / "copy-wechat.md").read_text(encoding="utf-8")
+    sample_slides = (POSTS_DIR / "015-risk-metrics-mdd-sharpe-vol" / "slides.json").read_text(encoding="utf-8")
+    sample_xhs = (POSTS_DIR / "015-risk-metrics-mdd-sharpe-vol" / "copy-xhs.md").read_text(encoding="utf-8")
+    sample_wechat = (POSTS_DIR / "015-risk-metrics-mdd-sharpe-vol" / "copy-wechat.md").read_text(encoding="utf-8")
 
     existing_summary = "\n".join(f"- Vol.{v:02d} ({slug}): {title}" for v, slug, title in existing_posts)
     if existing_specials:
@@ -486,7 +486,7 @@ def build_generation_prompts(
         main_next = next_main_vol or ((existing_posts[-1][0] + 1) if existing_posts else 1)
         weekend_rule = (
             "\n  - **周末闲聊风格要求**：整体采用轻松、有共鸣的「周末茶话会」口吻，突出正反两派观点碰撞，"
-            "多用阿慢车长喝茶淡定视角（`sloth_tea_calm`），结尾抛出清晰的评论区站队/投票问题，但仍严守事实严谨、不荐基、不限流及双平台 20/1000 字数红线。"
+            "结尾抛出清晰的评论区站队/投票问题，但仍严守事实严谨、不荐基、不限流、V2 大白话减法及双平台 20/1000 字数红线。"
             if badge == "周末闲聊"
             else ""
         )
@@ -494,9 +494,9 @@ def build_generation_prompts(
 - 本篇属于 **「80号慢巴士 · 特别篇 SP.{next_vol:02d}（{badge}）」**，用于快速拆解市场规则变化、热点事件、周末闲聊或读者点菜。
 - **严禁占用主线期号**：主线 `Vol.01`–`Vol.30` 依然按 `docs/content-plan.md` 顺延，主线下一期为 **Vol.{main_next:02d}**。
 - `slides.json` 字段规范：
-  - `meta.seriesTag` 必须为 `"特别篇 SP.{next_vol:02d} · {badge}"`；
-  - 封面 `eyebrow` 必须包含 `"特别篇 SP.{next_vol:02d}（{badge}）"`（例如 `"🚌 80号慢巴士 · 特别篇 SP.{next_vol:02d}（{badge}）"`）；
-  - 第 7 页 `cta.nextEpisode` 写作 `"🚌 特别加更完毕 · 主线系列下一站：**Vol.{main_next:02d}** 持续按期发车"`（切勿把本篇写成 Vol 期号）；
+  - `meta.seriesTag` 必须为 `"特别篇 SP.{next_vol:02d} · {badge}"`（精简，勿重复「80号慢巴士」）；
+  - 封面 `cover` 仅用 1 行极简顶栏（自动读取 `meta.seriesTag`），**无需填冗余 `eyebrow`**，重点提供 2 行大标题 + 2–3 条 `coverPoints` 核心结论；
+  - 第 7 页 `cta.nextEpisode` 写作 `"特别加更完毕 · 主线下一站：**Vol.{main_next:02d}** 持续更新"`（切勿把本篇写成 Vol 期号）；
   - `copy-xhs.md` 一级标题必须为 `# SP.{next_vol:02d} 小红书图文笔记文案（合规版）`，`copy-wechat.md` 一级标题必须为 `# SP.{next_vol:02d} 微信公众号贴图文案`；
   - **事实严谨性**：如提供了权威参考事实，优先严格围绕该事实展开；如未提供完整细节，重点讲清机制原理与规则影响维度，切勿自行编造未经核实的生效日期、精确阈值或特定产品费率，涉及最新细则处须客观注明“以指数公司或基金公司最新正式公告为准”。{weekend_rule}"""
     else:
@@ -512,13 +512,20 @@ def build_generation_prompts(
 
 {plan_section}
 
-3. `slides.json` 必须严格兼容模板 `templates/style-c-notebook.html`：
+3. `slides.json` 必须严格兼容模板 `templates/style-c-notebook.html`（V2 大字号 + 76×88px 安全边距）：
    - 共 7 页卡片，第 1 页必须是 `cover`，第 7 页必须是 `cta`，中间 5 页合理搭配 `cards` / `grid_notes` / `formula_calc` / `table` / `spectrum`。
-   - `mascot` 只能从以下 4 个值中选择：`bus_hero`（封面）、`sloth_pointing`、`sloth_tea_calm`、`sloth_ticket_guide`。
-   - 为避免 1080×1440px 溢出，每页文案必须精炼克制：卡片 bullets 每条 ≤ 34 字，`grid_notes` 便签 body ≤ 45 字，`spectrum` 建议 4 项、`table` 建议 4~5 行。
+   - `mascot` 只能从以下值中选择：`bus_hero`（封面底部小锚点）、`sloth_pointing`、`sloth_tea_calm`、`sloth_ticket_guide`、`none`（数据/结论页可隐藏吉祥物降低干扰）。
+   - **V2 大白话减法 & 硬性字数预算**（防止 1080×1440px 大字号溢出、一眼看懂）：
+     - 先说人话再放术语；用金额/体感举例子，少堆专业黑话；**禁止副标题 + summary + callout + 底部批注四层重复复读**（不需要的 `subtitle` / `roleBadge` / `callout` / `conductorNote` 可直接留空）。
+     - `cover`：标题 2 行内（每行 ≤ 12 字）；`subtitle` ≤ 22 字（可留空）；**必填 `coverPoints`**（2–3 条数组，每条含 `label` ≤ 14 字与 `color`），直给最核心反差或收获；`footerRight` ≤ 10 字（如 `"右滑看图解 →"`）。
+     - `cards`：每张卡最多 3 条 bullet，**每条 ≤ 22 字**；`callout` 可省略或 ≤ 22 字。
+     - `grid_notes`：4 张便签每张 `body` **≤ 30 字**，`footTag` ≤ 10 字。
+     - `table`：**严格 3–4 列**（禁止 5 列挤窄），每格 **≤ 12 字**，`goldenRule` ≤ 34 字。
+     - `spectrum`：最多 4 项，`desc` **≤ 24 字**。
+     - `conductorNote`：可选；如填写须 **≤ 26 字**（优先 `compactNote: true` 或 `mascot: "none"`）。
    - **小红书防限流双平台隔离红线**：
      - 非 `cta` 内页、第 7 页 `cta` 的小红书专属字段（`xhsTitle`、`xhsSubtitle`、`xhsCardTitle`、`xhsCardSubtitle`、`xhsChecklist`、`xhsTicket`、`nextEpisode`）以及 `copy-xhs.md` 全文（标题 + 正文 + 标签 + 评论区回复模板）**严禁出现任何产品/工具名（`八十分记账`、`FundTrack`、`小工具`、`网页版`）、跨平台导流词（`全平台同名`、`全平台搜`、`搜同名`、`主页入口`、`直达入口`）、诱导词（`关注不迷路`）及站外链接/二维码词（`微信`、`扫码`、`二维码`、`太阳码`、`加微`、`wx`、`vx`、`http://`、`https://`、`eightypoints.ai.studio`、`小程序`）**。
-     - 第 7 页 `cta` 必须同时提供微信字段（`title`、`subtitle`、`appTitle`、`appSubtitle`、`appFeatures`、`wechatTicket`）和小红书纯干货字段（`xhsTitle`、`xhsSubtitle`、`xhsCardTitle`、`xhsCardSubtitle`、`xhsChecklist`、`xhsTicket`），其中 `xhsChecklist` 为 3 条操作清单（每条含 `title` 与 ≤ 28 字的 `desc`）。
+     - 第 7 页 `cta` 必须同时提供微信字段（`title`、`subtitle`、`appTitle`、`appSubtitle`、`appFeatures`、`wechatTicket`）和小红书纯干货字段（`xhsTitle`、`xhsSubtitle`、`xhsCardTitle`、`xhsCardSubtitle`、`xhsChecklist`、`xhsTicket`），其中 `xhsChecklist` 为 3 条操作清单（每条含 `title` 与 ≤ 22 字的 `desc`）。`xhsCardSubtitle` 可留空减少噪音，`xhsTicket` 可设 `hideMascot: true` 让版面更干净。
    - 严禁推荐具体基金代码、预测涨跌或承诺收益率。
 
 4. `copy-xhs.md` 必须包含以下 4 个二级标题（方便 showcase 自动拆块纯文本复制）：
@@ -563,7 +570,7 @@ def build_generation_prompts(
 
 {topic_instruction}{extra_notes}{source_block}
 
-以下是 Vol.02 的标准结构样例，请保持完全一致的字段名、信息密度与温暖克制的「阿慢车长」口吻：
+以下是 **Vol.15（V2 大白话极简版）** 的标准结构样例，请保持一致的字段名、简洁克制的字数预算与清晰好懂的表达风格：
 
 === SAMPLE slides.json ===
 {sample_slides}

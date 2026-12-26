@@ -139,9 +139,9 @@ def build_revision_prompts(
 1. 风格与合规红线：
 {style_guide}
 
-2. `slides.json` 模板兼容规范（`templates/style-c-notebook.html`）：
-   - 保持合法的 `type`（`cover` / `spectrum` / `cards` / `grid_notes` / `table` / `formula_calc` / `cta`）和 `mascot`（`bus_hero` / `sloth_pointing` / `sloth_tea_calm` / `sloth_ticket_guide`）。
-   - 控制字数防止 1080×1440px 溢出：卡片 bullets 每条 ≤ 34 字，`grid_notes` 便签 body ≤ 45 字，`spectrum` 建议 4 项、`table` 建议 4~5 行。
+2. `slides.json` 模板兼容规范（`templates/style-c-notebook.html`，V2 大字号 + 76×88px 安全边距）：
+   - 保持合法的 `type`（`cover` / `spectrum` / `cards` / `grid_notes` / `table` / `formula_calc` / `cta`）和 `mascot`（`bus_hero` / `sloth_pointing` / `sloth_tea_calm` / `sloth_ticket_guide` / `none`）。
+   - **V2 大白话减法 & 字数预算**：先说人话再放术语，避免重复复读（无需 `subtitle`/`roleBadge`/`callout`/`conductorNote` 时可直接留空）；`cover` 用 `coverPoints`（2–3 条，≤ 14 字）；`cards` bullets 每条 ≤ 22 字，`grid_notes` 便签 body ≤ 30 字，`table` **严格 3–4 列**且每格 ≤ 12 字，`spectrum` 最多 4 项且 desc ≤ 24 字，`conductorNote` ≤ 26 字（可用 `mascot: "none"`）。
    - **小红书防限流双平台隔离红线**：非 `cta` 内页、`cta` 页的小红书专属字段（`xhsTitle`、`xhsSubtitle`、`xhsCardTitle`、`xhsCardSubtitle`、`xhsChecklist`、`xhsTicket`、`nextEpisode`）以及 `copy-xhs.md`（标题 + 正文 + 标签 + 评论区回复模板）中**严禁出现任何产品/工具名（`八十分记账`、`FundTrack`、`小工具`、`网页版`）、跨平台导流词（`全平台同名`、`全平台搜`、`搜同名`、`主页入口`、`直达入口`）、诱导词（`关注不迷路`）及站外链接/二维码词（`微信`/`扫码`/`二维码`/`太阳码`/`加微`/`wx`/`vx`/`http://`/`https://`/`eightypoints.ai.studio`/`小程序`）**；仅 `cta` 页微信字段（`title`、`subtitle`、`appTitle`、`appSubtitle`、`appFeatures`、`wechatTicket`）及 `copy-wechat.md` 可展示「八十分记账」与网页版二维码。
    - 严禁推荐具体基金代码、预测涨跌或承诺收益率。
 

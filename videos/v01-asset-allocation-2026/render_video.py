@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 """
-Render 1080x1920 30fps Style C vertical video for「80号慢巴士」V01:
+Render 1080x1920 30fps Style C V2 vertical video for「80号慢巴士」V01:
 2026 Asset Allocation Real Backtest & 2-Year Rebalance Reveal.
 
+V2 highlights:
+  - 80px L/R safe margins (content inside x = 80..1000)
+  - Minimal single-line header (no redundant chrome)
+  - Data-first 0-4s opening hook with contrast KPIs + live dual-curve teaser
+  - Drastically reduced mascot usage so data & conclusions take center stage
+  - Larger typography across titles, charts, and subtitles
+
 Usage:
-    python3 render_video.py --preview-only    # Render 7 keyframe PNGs into preview/
-    python3 render_video.py                   # Render full 30fps dual MP4 outputs into dist/
+    python3 render_video.py --preview-only    # Render preview keyframes into preview/
+    python3 render_video.py                   # Render full 30fps dual MP4 outputs + poster.jpg
 """
 
 from __future__ import annotations
@@ -13,53 +20,45 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import subprocess
 from decimal import Decimal, ROUND_HALF_UP
-import sys
-
-
-def r1(val: float) -> float:
-    return float(Decimal(str(val)).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP))
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+
+def r1(val: float) -> float:
+    return float(Decimal(str(val)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
+
 BASE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BASE_DIR.parent.parent
-if str(REPO_ROOT / "scripts") not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT / "scripts"))
-
-from flow_clip_loader import (
-    AnimatedMascotLoop,
-    FullFrameFlowClip,
-    draw_bottom_scrim,
-    draw_translucent_card,
-)
 
 DATA_DIR = BASE_DIR / "data"
 AUDIO_DIR = BASE_DIR / "audio"
 PREVIEW_DIR = BASE_DIR / "preview"
 DIST_DIR = BASE_DIR / "dist"
 ASSETS_DIR = REPO_ROOT / "assets"
-FLOW_DIR = ASSETS_DIR / "flow"
 
 W, H = 1080, 1920
+MARGIN_X = 80
+INNER_W = W - MARGIN_X * 2  # 920px safe column
 FPS = 30
 TRANSITION_SEC = 0.32
 SPLIT_FADE_SEC = 0.42
 
-# ---- Style C Palette (warm grid notebook + low-saturation inks) ----
+# ---- Style C V2 Palette ----
 C_PAPER = (247, 243, 234)
 C_GRID = (233, 226, 210)
 C_CARD = (252, 249, 242)
 C_CARD_ALT = (245, 240, 228)
 C_BORDER = (206, 196, 178)
-C_SHADOW = (82, 70, 52, 24)
 
-C_INK = (35, 43, 39)
-C_MUTED = (92, 103, 98)
-C_FAINT = (138, 147, 142)
+C_INK = (32, 39, 35)
+C_MUTED = (84, 92, 87)
+C_FAINT = (130, 136, 131)
 
 C_GREEN = (44, 85, 69)        # balanced_q (hero)
 C_GREEN_SOFT = (231, 240, 235)
@@ -73,7 +72,7 @@ C_GOLD = (194, 139, 44)       # gold
 C_GOLD_SOFT = (252, 242, 218)
 C_BOND = (94, 107, 100)       # gov_bond
 C_BH = (136, 148, 142)        # balanced_bh dashed
-C_HIGHLIGHT = (242, 224, 174) # marker pen highlight
+C_HIGHLIGHT = (242, 221, 162) # marker pen highlight
 
 FONT_REG_PATH = ASSETS_DIR / "fonts" / "LXGWWenKai-Regular.ttf"
 FONT_BOLD_PATH = ASSETS_DIR / "fonts" / "LXGWWenKai-Bold.ttf"
@@ -87,6 +86,21 @@ def get_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
         path = FONT_BOLD_PATH if bold else FONT_REG_PATH
         _FONT_CACHE[key] = ImageFont.truetype(str(path), size=size)
     return _FONT_CACHE[key]
+
+
+def fit_font(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    max_w: float,
+    start_size: int,
+    min_size: int = 18,
+    bold: bool = True,
+) -> ImageFont.FreeTypeFont:
+    for sz in range(start_size, min_size - 1, -1):
+        f = get_font(sz, bold=bold)
+        if draw.textlength(text, font=f) <= max_w:
+            return f
+    return get_font(min_size, bold=bold)
 
 
 def ease_out_cubic(x: float) -> float:
@@ -112,30 +126,17 @@ def make_paper_background() -> Image.Image:
         draw.line([(x, 0), (x, H)], fill=C_GRID, width=1)
     for y in range(0, H, step):
         draw.line([(0, y), (W, y)], fill=C_GRID, width=1)
-    # Subtle grain
     rng = np.random.default_rng(80)
     arr = np.array(img, dtype=np.int16)
     noise = rng.integers(-4, 5, size=(H, W, 1))
     arr = np.clip(arr + noise, 0, 255).astype(np.uint8)
-    bg = Image.fromarray(arr, mode="RGB")
-    # Faint top & bottom edge warmth vignette
-    d = ImageDraw.Draw(bg)
-    d.line([(56, 178), (W - 56, 178)], fill=(198, 189, 172), width=2)
-    return bg
-
-
-def load_mascot(name: str, max_w: int, max_h: int) -> Image.Image:
-    path = ASSETS_DIR / "mascot" / f"{name}.png"
-    im = Image.open(path).convert("RGBA")
-    ratio = min(max_w / im.width, max_h / im.height)
-    nw, nh = max(1, int(im.width * ratio)), max(1, int(im.height * ratio))
-    return im.resize((nw, nh), Image.Resampling.LANCZOS)
+    return Image.fromarray(arr, mode="RGB")
 
 
 def draw_round_card(
     base: Image.Image,
     box: tuple[int, int, int, int],
-    radius: int = 20,
+    radius: int = 22,
     fill: tuple[int, int, int] = C_CARD,
     outline: tuple[int, int, int] = C_BORDER,
     outline_w: int = 2,
@@ -148,15 +149,13 @@ def draw_round_card(
     d.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=outline_w)
 
 
-def draw_tape(draw: ImageDraw.ImageDraw, cx: int, cy: int, w: int = 110, h: int = 24, fill=(224, 211, 182)) -> None:
+def draw_tape(draw: ImageDraw.ImageDraw, cx: int, cy: int, w: int = 104, h: int = 20, fill=(224, 211, 182)) -> None:
     draw.rectangle((cx - w // 2, cy - h // 2, cx + w // 2, cy + h // 2), fill=fill, outline=(202, 188, 158), width=1)
 
 
 def wrap_cn_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_w: int) -> list[str]:
-    import re
     if draw.textlength(text, font=font) <= max_w:
         return [text]
-    # Prefer balanced 2-line split at natural Chinese punctuation
     candidates = []
     for m in re.finditer(r"[，；：？。！]", text[:-1]):
         idx = m.end()
@@ -167,7 +166,6 @@ def wrap_cn_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeF
     if candidates:
         candidates.sort(key=lambda x: x[0])
         return [candidates[0][1], candidates[0][2]]
-    # Fallback: token-safe greedy wrap (never splits decimals/percent)
     tokens = re.findall(r"[A-Za-z0-9.+%-]+|.", text)
     lines: list[str] = []
     cur_toks: list[str] = []
@@ -189,52 +187,44 @@ def wrap_cn_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeF
 
 
 def draw_header(base: Image.Image, scene_idx: int, total_scenes: int, tag_text: str) -> None:
+    """V2 minimal single-line header strictly inside 80px safe margins."""
     d = ImageDraw.Draw(base)
-    f_brand = get_font(26, bold=True)
-    f_tag = get_font(23, bold=False)
-    f_idx = get_font(24, bold=True)
-    # Minimal hand-drawn bus badge circle
-    d.ellipse((56, 122, 92, 158), fill=C_GREEN)
-    d.text((74, 140), "80", font=get_font(18, bold=True), fill=(252, 249, 242), anchor="mm")
-    d.text((104, 140), "80号慢巴士", font=f_brand, fill=C_INK, anchor="lm")
-    d.text((254, 140), f"/  {tag_text}", font=f_tag, fill=C_MUTED, anchor="lm")
-    # Scene indicator pill
-    px0, py0, px1, py1 = W - 156, 120, W - 56, 160
-    d.rounded_rectangle((px0, py0, px1, py1), radius=20, fill=C_CARD_ALT, outline=C_BORDER, width=2)
-    d.text(((px0 + px1) // 2, (py0 + py1) // 2), f"{scene_idx + 1:02d} / {total_scenes:02d}", font=f_idx, fill=C_GREEN, anchor="mm")
+    d.ellipse((MARGIN_X, 114, MARGIN_X + 32, 146), fill=C_GREEN)
+    d.text((MARGIN_X + 16, 130), "80", font=get_font(16, bold=True), fill=C_CARD, anchor="mm")
+    d.text((MARGIN_X + 44, 130), tag_text, font=get_font(26, bold=True), fill=C_MUTED, anchor="lm")
+    d.text((W - MARGIN_X, 130), f"{scene_idx + 1:02d} / {total_scenes:02d}", font=get_font(24, bold=True), fill=C_FAINT, anchor="rm")
+    d.line([(MARGIN_X, 164), (W - MARGIN_X, 164)], fill=(202, 193, 176), width=2)
 
 
 def draw_scene_heading(base: Image.Image, title: str, highlight_word: str, subtitle: str) -> None:
     d = ImageDraw.Draw(base)
-    f_title = get_font(50, bold=True)
-    f_sub = get_font(26, bold=False)
-
-    # Marker highlight behind target substring
+    f_title = fit_font(d, title, INNER_W, start_size=58, min_size=40, bold=True)
     if highlight_word and highlight_word in title:
         pre, _ = title.split(highlight_word, 1)
-        hx0 = 58 + d.textlength(pre, font=f_title)
+        hx0 = MARGIN_X + d.textlength(pre, font=f_title)
         hw = d.textlength(highlight_word, font=f_title)
-        d.rounded_rectangle((hx0 - 4, 246, hx0 + hw + 6, 266), radius=6, fill=C_HIGHLIGHT)
-
-    d.text((58, 206), title, font=f_title, fill=C_INK)
-    d.text((58, 276), subtitle, font=f_sub, fill=C_MUTED)
+        d.rounded_rectangle((hx0 - 4, 232, hx0 + hw + 6, 256), radius=7, fill=C_HIGHLIGHT)
+    d.text((MARGIN_X, 190), title, font=f_title, fill=C_INK)
+    if subtitle:
+        f_sub = fit_font(d, subtitle, INNER_W, start_size=29, min_size=21, bold=False)
+        d.text((MARGIN_X, 270), subtitle, font=f_sub, fill=C_MUTED)
 
 
 def draw_subtitle_bar(base: Image.Image, text: str) -> None:
     if not text:
         return
     d = ImageDraw.Draw(base)
-    f_sub = get_font(29, bold=True)
-    max_w = 900
+    f_sub = get_font(34, bold=True)
+    max_w = 820
     lines = wrap_cn_text(d, text, f_sub, max_w)[:2]
-    line_h = 46
+    line_h = 50
     box_h = 34 + len(lines) * line_h
-    cy = 1585
+    cy = 1582
     y0 = cy - box_h // 2
     y1 = cy + box_h // 2
-    x0, x1 = 62, W - 62
+    x0, x1 = MARGIN_X, W - MARGIN_X
 
-    draw_round_card(base, (x0, y0, x1, y1), radius=24, fill=(252, 249, 242), outline=(188, 178, 158), outline_w=2, shadow=True)
+    draw_round_card(base, (x0, y0, x1, y1), radius=24, fill=C_CARD, outline=(182, 172, 152), outline_w=2, shadow=True)
     d = ImageDraw.Draw(base)
     ty = y0 + 18
     for ln in lines:
@@ -244,10 +234,8 @@ def draw_subtitle_bar(base: Image.Image, text: str) -> None:
 
 def draw_footer(base: Image.Image, progress: float) -> None:
     d = ImageDraw.Draw(base)
-    f_disc = get_font(20, bold=False)
-    d.text((W // 2, 1712), "本视频仅作资产配置通识科普，不构成任何投资建议，历史回测不代表未来表现", font=f_disc, fill=C_FAINT, anchor="mm")
-    # Thin progress bar
-    bx0, bx1, by0, by1 = 72, W - 72, 1744, 1752
+    d.text((W // 2, 1712), "仅作资产配置科普，不构成投资建议，回测不代表未来", font=get_font(22, bold=False), fill=C_FAINT, anchor="mm")
+    bx0, bx1, by0, by1 = MARGIN_X + 8, W - MARGIN_X - 8, 1744, 1752
     d.rounded_rectangle((bx0, by0, bx1, by1), radius=4, fill=(224, 217, 203))
     pw = int((bx1 - bx0) * max(0.0, min(1.0, progress)))
     if pw > 6:
@@ -255,14 +243,12 @@ def draw_footer(base: Image.Image, progress: float) -> None:
 
 
 def solve_label_positions(targets: list[dict], y_min: float, y_max: float, min_gap: float) -> list[dict]:
-    """Repel floating right-side chart labels vertically so they never collide."""
     if not targets:
         return []
     items = sorted([dict(t) for t in targets], key=lambda x: x["target_y"])
     for it in items:
         it["label_y"] = max(y_min, min(y_max, it["target_y"]))
-    # Multiple relaxation passes
-    for _ in range(18):
+    for _ in range(20):
         for i in range(1, len(items)):
             diff = items[i]["label_y"] - items[i - 1]["label_y"]
             if diff < min_gap:
@@ -322,17 +308,17 @@ def render_line_chart_card(
     rebalance_events: list[dict] | None = None,
     chart_title: str = "",
 ) -> None:
-    """Render a 2x supersampled anti-aliased dynamic line chart inside a notebook card."""
+    """Render a 2x supersampled anti-aliased dynamic line chart cleanly inside 920px safe card."""
     x0, y0, x1, y1 = card_box
     draw_round_card(base, card_box, radius=22, fill=C_CARD, outline=C_BORDER, outline_w=2, shadow=True)
     cw, ch = x1 - x0, y1 - y0
 
-    S = 2  # 2x supersampling for crisp smooth curves
+    S = 2
     hi = Image.new("RGBA", (cw * S, ch * S), (0, 0, 0, 0))
     d = ImageDraw.Draw(hi)
 
-    px0, px1 = 82 * S, (cw - 252) * S
-    py0, py1 = 92 * S, (ch - 66) * S
+    px0, px1 = 76 * S, (cw - 252) * S
+    py0, py1 = 92 * S, (ch - 68) * S
     ymin, ymax = y_bounds
 
     def tx(idx: int) -> float:
@@ -341,30 +327,28 @@ def render_line_chart_card(
     def ty(val: float) -> float:
         return py1 - (py1 - py0) * ((val - ymin) / (ymax - ymin))
 
-    # Top bar inside card: title & rolling date capsule
     if chart_title:
-        d.text((34 * S, 42 * S), chart_title, font=get_font(24 * S, bold=True), fill=C_INK, anchor="lm")
+        f_ct = fit_font(d, chart_title, (cw - 310) * S, 26 * S, 20 * S, bold=True)
+        d.text((28 * S, 42 * S), chart_title, font=f_ct, fill=C_INK, anchor="lm")
 
     max_idx = max(1, int(round((len(dates) - 1) * max(0.01, min(1.0, draw_progress)))))
     cur_date = dates[max_idx]
-    date_str = f"起点 {dates[0][:7].replace('-', '.')} → {cur_date[:7].replace('-', '.')}"
-    pill_w = 276 * S
-    rx1, rx0 = (cw - 32) * S, (cw - 32) * S - pill_w
+    date_str = f"{dates[0][:7].replace('-', '.')} → {cur_date[:7].replace('-', '.')}"
+    pill_w = 236 * S
+    rx1, rx0 = (cw - 26) * S, (cw - 26) * S - pill_w
     d.rounded_rectangle((rx0, 22 * S, rx1, 62 * S), radius=20 * S, fill=C_GREEN_SOFT, outline=C_BORDER, width=2)
-    d.text(((rx0 + rx1) // 2, 42 * S), date_str, font=get_font(20 * S, bold=True), fill=C_GREEN, anchor="mm")
+    d.text(((rx0 + rx1) // 2, 42 * S), date_str, font=get_font(21 * S, bold=True), fill=C_GREEN, anchor="mm")
 
-    # Y grid & labels
-    f_axis = get_font(20 * S, bold=False)
+    f_axis = get_font(22 * S, bold=False)
     for tick in y_ticks:
         yy = ty(tick)
         if tick == 100:
             draw_dashed_line(d, [(px0, yy), (px1, yy)], fill=(140, 148, 142, 180), width=3, dash=14, gap=10)
-            d.text((px0 - 12 * S, yy), "100", font=get_font(21 * S, bold=True), fill=C_INK, anchor="rm")
+            d.text((px0 - 10 * S, yy), "100", font=get_font(23 * S, bold=True), fill=C_INK, anchor="rm")
         else:
             d.line([(px0, yy), (px1, yy)], fill=(224, 218, 206, 220), width=2)
-            d.text((px0 - 12 * S, yy), f"{int(tick)}", font=f_axis, fill=C_FAINT, anchor="rm")
+            d.text((px0 - 10 * S, yy), f"{int(tick)}", font=f_axis, fill=C_FAINT, anchor="rm")
 
-    # X axis ticks
     if date_label_mode == "2026":
         month_marks = ["2026-01", "2026-03", "2026-06", "2026-09", "2026-12"]
         label_map = {"2026-01": "1月", "2026-03": "3月", "2026-06": "6月", "2026-09": "9月", "2026-12": "12月"}
@@ -377,9 +361,8 @@ def render_line_chart_card(
             xi = hits[0] if mm != "2026-12" else hits[-1]
             xx = tx(xi)
             d.line([(xx, py1), (xx, py1 + 8 * S)], fill=C_BORDER, width=2)
-            d.text((xx, py1 + 30 * S), label_map[mm], font=f_axis, fill=C_MUTED, anchor="mm")
+            d.text((xx, py1 + 32 * S), label_map[mm], font=f_axis, fill=C_MUTED, anchor="mm")
 
-    # Optional Gold MDD shaded zone (Scene 2)
     if highlight_gold_mdd:
         g_vals = highlight_gold_mdd["vals"]
         p_dt = highlight_gold_mdd["peak_date"]
@@ -391,17 +374,14 @@ def render_line_chart_card(
             peak_y = ty(g_vals[p_idx])
             poly = [(tx(p_idx), peak_y)] + [(tx(i), ty(g_vals[i])) for i in range(p_idx, end_i + 1)] + [(tx(end_i), peak_y)]
             d.polygon(poly, fill=(194, 139, 44, 34))
-            # Draw peak-to-trough drop arrow once trough reached
             if max_idx >= t_idx:
-                ax_x = tx(p_idx) + 22 * S
+                ax_x = tx(p_idx) + 20 * S
                 d.line([(tx(p_idx), peak_y), (tx(end_i), peak_y)], fill=(176, 78, 62, 160), width=2)
                 d.line([(ax_x, peak_y + 4 * S), (ax_x, ty(g_vals[t_idx]) - 4 * S)], fill=C_RED + (220,), width=4)
-                # Label pill
-                bx, by = (tx(p_idx) + tx(end_i)) * 0.5 - 20 * S, peak_y - 26 * S
-                d.rounded_rectangle((bx - 102 * S, by - 18 * S, bx + 102 * S, by + 18 * S), radius=10 * S, fill=C_RED_SOFT, outline=C_RED, width=2)
-                d.text((bx, by), f"黄金回撤 {highlight_gold_mdd['mdd_pct']:.1f}%", font=get_font(19 * S, bold=True), fill=C_RED, anchor="mm")
+                bx, by = (tx(p_idx) + tx(end_i)) * 0.5 - 10 * S, peak_y - 26 * S
+                d.rounded_rectangle((bx - 108 * S, by - 20 * S, bx + 108 * S, by + 20 * S), radius=10 * S, fill=C_RED_SOFT, outline=C_RED, width=2)
+                d.text((bx, by), f"黄金回撤 {highlight_gold_mdd['mdd_pct']:.1f}%", font=get_font(21 * S, bold=True), fill=C_RED, anchor="mm")
 
-    # Plot curves (draw background/faded first, hero last)
     label_targets: list[dict] = []
     for cfg in series_cfg:
         vals = cfg["vals"]
@@ -417,8 +397,7 @@ def render_line_chart_card(
 
         if cfg.get("show_label", True):
             ex, ey = pts[-1]
-            cur_v = vals[max_idx]
-            pct = cur_v - 100.0
+            pct = vals[max_idx] - 100.0
             dot_r = (8 if cfg.get("hero") else 6) * S
             d.ellipse((ex - dot_r, ey - dot_r, ex + dot_r, ey + dot_r), fill=col + (255,), outline=(252, 249, 242, 255), width=3)
             label_targets.append({
@@ -430,7 +409,6 @@ def render_line_chart_card(
                 "hero": cfg.get("hero", False),
             })
 
-    # Optional quarterly rebalance golden nodes (Scene 6)
     if rebalance_events:
         for ev in rebalance_events:
             ei = ev["index"]
@@ -439,28 +417,24 @@ def render_line_chart_card(
                 d.ellipse((ex - 11 * S, ey - 11 * S, ex + 11 * S, ey + 11 * S), fill=(252, 242, 218, 240), outline=C_GOLD + (255,), width=4)
                 d.ellipse((ex - 5 * S, ey - 5 * S, ex + 5 * S, ey + 5 * S), fill=C_GOLD + (255,))
 
-    # Anti-collision floating right labels
-    resolved = solve_label_positions(label_targets, py0 + 18 * S, py1 - 14 * S, min_gap=44 * S)
-    lx_start = px1 + 18 * S
+    resolved = solve_label_positions(label_targets, py0 + 22 * S, py1 - 18 * S, min_gap=48 * S)
+    lx_start = px1 + 14 * S
+    pill_w_r = 220 * S  # strictly stays inside cw - 18px safe edge
     for it in resolved:
         col = it["color"]
         ly = it["label_y"]
-        # Connector hairline
-        d.line([(it["end_x"] + 6 * S, it["target_y"]), (px1 + 12 * S, ly), (lx_start, ly)], fill=col + (150,), width=2)
+        d.line([(it["end_x"] + 6 * S, it["target_y"]), (px1 + 8 * S, ly), (lx_start, ly)], fill=col + (150,), width=2)
         bg = col if it["hero"] else blend_rgba(col, C_CARD, 0.12)
         txt_col = (255, 255, 255) if it["hero"] else C_INK
         pct_col = (255, 244, 214) if it["hero"] else col
-        pill_h = 38 * S if it["hero"] else 34 * S
-        pill_w_r = 218 * S
+        pill_h = 42 * S if it["hero"] else 38 * S
         d.rounded_rectangle((lx_start, ly - pill_h // 2, lx_start + pill_w_r, ly + pill_h // 2), radius=10 * S, fill=bg, outline=col, width=2 if it["hero"] else 1)
-        f_lbl = get_font(18 * S, bold=True)
+        f_lbl = fit_font(d, it["name"], 118 * S, 21 * S, 16 * S, bold=True)
         d.text((lx_start + 10 * S, ly), it["name"], font=f_lbl, fill=txt_col, anchor="lm")
-        d.text((lx_start + pill_w_r - 10 * S, ly), it["pct_str"], font=f_lbl, fill=pct_col, anchor="rm")
+        d.text((lx_start + pill_w_r - 9 * S, ly), it["pct_str"], font=get_font(21 * S, bold=True), fill=pct_col, anchor="rm")
 
-    # Axis frame
     d.line([(px0, py0), (px0, py1), (px1, py1)], fill=(140, 148, 142, 210), width=3)
 
-    # Downsample back to 1x smoothly & composite strictly within card_box
     smooth = hi.resize((cw, ch), Image.Resampling.LANCZOS)
     patch = base.crop((x0, y0, x1, y1)).convert("RGBA")
     patch.alpha_composite(smooth)
@@ -475,122 +449,123 @@ class VideoRenderer:
         self.bg = make_paper_background()
         self._frame_cache: dict[tuple, Image.Image] = {}
 
-        # Compute split points aligned to narration cues
         sc1 = self.timeline["scenes"][0]
         self.s1_split = float(sc1["subtitles"][1]["start"] - sc1["start"])
         sc6 = self.timeline["scenes"][5]
         self.s6_split = float(sc6["subtitles"][1]["start"] - sc6["start"])
 
-        print("Loading Google Flow clips & matting mascot loops...")
-        self.flow_opening = FullFrameFlowClip(FLOW_DIR / "slow_bus_opening.mp4")
-        self.flow_opening_card = FullFrameFlowClip(
-            FLOW_DIR / "slow_bus_opening.mp4",
-            crop_box=(0, 500, 1080, 1500),
-            max_size=(690, 504),
-        )
-        pw, ph = self.flow_opening_card.width, self.flow_opening_card.height
-        self.polaroid_photo_x0 = (W - pw) // 2
-        self.polaroid_photo_y0 = 768
-        self.flow_seasons = FullFrameFlowClip(FLOW_DIR / "slow_bus_seasons.mp4")
-        self.anim_tea = AnimatedMascotLoop(
-            FLOW_DIR / "aman_tea_loop.mp4", (30, 320, 1045, 1580), max_w=192, max_h=212
-        )
-        self.anim_point = AnimatedMascotLoop(
-            FLOW_DIR / "aman_point_loop.mp4", (20, 220, 1080, 1745), max_w=120, max_h=120
-        )
-        self.anim_guide = AnimatedMascotLoop(
-            FLOW_DIR / "aman_guide_loop.mp4", (10, 240, 1070, 1690), max_w=246, max_h=276
-        )
-
-    @staticmethod
-    def _paste_centered(base: Image.Image, sprite: Image.Image, box: tuple[int, int, int, int]) -> None:
-        x0, y0, x1, y1 = box
-        px = x0 + ((x1 - x0) - sprite.width) // 2
-        py = y0 + ((y1 - y0) - sprite.height) // 2
-        base.paste(sprite, (px, py), sprite)
-
-    def _draw_sky_header_card(
-        self,
-        img: Image.Image,
-        box: tuple[int, int, int, int],
-        scene_idx: int,
-        total_scenes: int,
-        tag_text: str,
-        title_line1: str,
-        title_line2: str | None,
-        highlight_word: str,
-        subtitle: str,
-    ) -> None:
-        draw_translucent_card(img, box, radius=26, fill_rgba=(252, 249, 242, 226), outline_rgb=(196, 186, 166), outline_w=2)
-        x0, y0, x1, y1 = box
+    def _scene_01_intro(self, img: Image.Image, sidx: int, n_sc: int, lt: float, m26: dict) -> None:
+        """V2 Data-First 0-4s Opening Hook: big headline + contrast KPI cards + live dual-curve teaser."""
         d = ImageDraw.Draw(img)
-        # Top eyebrow brand row
-        cy_top = y0 + 44
-        d.ellipse((x0 + 34, cy_top - 17, x0 + 68, cy_top + 17), fill=C_GREEN)
-        d.text((x0 + 51, cy_top), "80", font=get_font(17, bold=True), fill=(252, 249, 242), anchor="mm")
-        d.text((x0 + 80, cy_top), "80号慢巴士", font=get_font(25, bold=True), fill=C_INK, anchor="lm")
-        d.text((x0 + 224, cy_top), f"/  {tag_text}", font=get_font(22, bold=False), fill=C_MUTED, anchor="lm")
-        # Scene pill
-        px0, py0, px1, py1 = x1 - 134, cy_top - 19, x1 - 34, cy_top + 19
-        d.rounded_rectangle((px0, py0, px1, py1), radius=19, fill=C_CARD_ALT, outline=C_BORDER, width=2)
-        d.text(((px0 + px1) // 2, cy_top), f"{scene_idx + 1:02d} / {total_scenes:02d}", font=get_font(22, bold=True), fill=C_GREEN, anchor="mm")
-        d.line([(x0 + 34, y0 + 80), (x1 - 34, y0 + 80)], fill=(214, 206, 190), width=2)
+        # Minimal single top line (zero bulky pill box)
+        d.ellipse((MARGIN_X, 118, MARGIN_X + 30, 148), fill=C_GREEN)
+        d.text((MARGIN_X + 15, 133), "80", font=get_font(15, bold=True), fill=C_CARD, anchor="mm")
+        d.text((MARGIN_X + 42, 133), "2026 真实日线回测", font=get_font(28, bold=True), fill=C_GREEN, anchor="lm")
+        d.text((W - MARGIN_X, 133), "01 / 07", font=get_font(24, bold=True), fill=C_FAINT, anchor="rm")
+        d.line([(MARGIN_X, 166), (W - MARGIN_X, 166)], fill=(202, 193, 176), width=2)
 
-        if title_line2:
-            f_title = get_font(56, bold=True)
-            d.text((x0 + 34, y0 + 100), title_line1, font=f_title, fill=C_INK)
-            if highlight_word and highlight_word in title_line2:
-                pre, _ = title_line2.split(highlight_word, 1)
-                hx0 = x0 + 34 + d.textlength(pre, font=f_title)
-                hw = d.textlength(highlight_word, font=f_title)
-                d.rounded_rectangle((hx0 - 4, y0 + 206, hx0 + hw + 6, y0 + 234), radius=8, fill=C_HIGHLIGHT)
-            d.text((x0 + 34, y0 + 170), title_line2, font=f_title, fill=C_INK)
-            d.text((x0 + 34, y0 + 248), subtitle, font=get_font(23, bold=False), fill=C_MUTED)
-        else:
-            f_title = get_font(52, bold=True)
-            if highlight_word and highlight_word in title_line1:
-                pre, _ = title_line1.split(highlight_word, 1)
-                hx0 = x0 + 34 + d.textlength(pre, font=f_title)
-                hw = d.textlength(highlight_word, font=f_title)
-                d.rounded_rectangle((hx0 - 4, y0 + 138, hx0 + hw + 6, y0 + 162), radius=7, fill=C_HIGHLIGHT)
-            d.text((x0 + 34, y0 + 102), title_line1, font=f_title, fill=C_INK)
-            d.text((x0 + 34, y0 + 190), subtitle, font=get_font(25, bold=False), fill=C_MUTED)
+        # Giant 2-line hero headline
+        f_h = get_font(72, bold=True)
+        d.text((MARGIN_X, 196), "2026 实测：", font=f_h, fill=C_INK)
+        hl_txt = "怎么把波动降掉 75%？"
+        f_h2 = fit_font(d, hl_txt, INNER_W, 72, 56, bold=True)
+        hw = d.textlength(hl_txt, font=f_h2)
+        d.rounded_rectangle((MARGIN_X - 4, 336, MARGIN_X + hw + 6, 368), radius=10, fill=C_HIGHLIGHT)
+        d.text((MARGIN_X, 290), hl_txt, font=f_h2, fill=C_INK)
 
-    def _scene_01_intro(self, sidx: int, n_sc: int, lt: float) -> Image.Image:
-        img = self.flow_opening.frame_at_time(lt)
-        self._draw_sky_header_card(
+        # Side-by-side contrast KPI cards
+        vol_drop = (1.0 - m26["balanced_q"]["annual_vol_pct"] / m26["gold"]["annual_vol_pct"]) * 100.0
+        t_card = ease_out_cubic(min(1.0, lt / 0.45))
+        y_off = int((1.0 - t_card) * 28)
+        cw = 448
+        y0, y1 = 424 + y_off, 738 + y_off
+
+        # Left coral card: single hot asset
+        lx0, lx1 = MARGIN_X, MARGIN_X + cw
+        draw_round_card(img, (lx0, y0, lx1, y1), radius=24, fill=C_RED_SOFT, outline=C_RED, outline_w=3)
+        d = ImageDraw.Draw(img)
+        draw_tape(d, (lx0 + lx1) // 2, y0, w=104, h=20, fill=(238, 206, 198))
+        d.text(((lx0 + lx1) // 2, y0 + 54), "单押热门资产", font=get_font(30, bold=True), fill=C_RED, anchor="mm")
+        d.text(((lx0 + lx1) // 2, y0 + 136), f"{r1(m26['gold']['max_drawdown_pct']):.1f}%", font=get_font(72, bold=True), fill=C_RED, anchor="mm")
+        d.text(((lx0 + lx1) // 2, y0 + 210), "国内黄金最大回撤", font=get_font(25, bold=True), fill=C_INK, anchor="mm")
+        d.text(((lx0 + lx1) // 2, y0 + 258), f"恒生科技全年 {r1(m26['hstech']['return_pct']):+.1f}%", font=get_font(24, bold=False), fill=C_MUTED, anchor="mm")
+
+        # Right deep-green hero card: balanced portfolio
+        rx0, rx1 = W - MARGIN_X - cw, W - MARGIN_X
+        draw_round_card(img, (rx0, y0, rx1, y1), radius=24, fill=C_GREEN_SOFT, outline=C_GREEN, outline_w=4)
+        d = ImageDraw.Draw(img)
+        draw_tape(d, (rx0 + rx1) // 2, y0, w=104, h=20, fill=(196, 220, 208))
+        d.text(((rx0 + rx1) // 2, y0 + 54), "均衡配置组合", font=get_font(30, bold=True), fill=C_GREEN, anchor="mm")
+        d.text(((rx0 + rx1) // 2, y0 + 136), f"{r1(m26['balanced_q']['max_drawdown_pct']):.1f}%", font=get_font(72, bold=True), fill=C_GREEN, anchor="mm")
+        d.text(((rx0 + rx1) // 2, y0 + 210), "2026 最大回撤锁在", font=get_font(25, bold=True), fill=C_INK, anchor="mm")
+        d.text(((rx0 + rx1) // 2, y0 + 258), f"年化波动直降 {vol_drop:.0f}%", font=get_font(25, bold=True), fill=C_GREEN, anchor="mm")
+
+        # Live dual-curve teaser sparkline right inside the first 4 seconds
+        navs = self.market["y2026"]["nav100"]
+        dates = self.market["y2026"]["dates"]
+        draw_p = ease_in_out(min(1.0, max(0.08, lt / max(self.s1_split * 0.72, 1.0))))
+        render_line_chart_card(
             img,
-            (48, 86, W - 48, 394),
-            scene_idx=sidx,
-            total_scenes=n_sc,
-            tag_text="2026 年度实测",
-            title_line1="跌宕 2026 年",
-            title_line2="如何把波动降掉 75%？",
-            highlight_word="如何把波动降掉 75%？",
-            subtitle="沪深300 · 中证红利 · 恒生 · 国债 · 国内黄金 真实曲线实测",
+            (MARGIN_X, 788, W - MARGIN_X, 1438),
+            dates=dates,
+            series_cfg=[
+                {"label": "国内黄金", "vals": navs["gold"], "color": C_GOLD, "width": 5, "alpha": 0.9},
+                {"label": "恒生科技", "vals": navs["hstech"], "color": C_PURPLE, "width": 3, "alpha": 0.55},
+                {"label": "均衡组合", "vals": navs["balanced_q"], "color": C_GREEN, "width": 7, "hero": True},
+            ],
+            y_bounds=(58, 134),
+            y_ticks=[60, 80, 100, 120],
+            draw_progress=draw_p,
+            date_label_mode="2026",
+            chart_title="2026 过山车 vs 均衡稳步曲线（起点=100）",
         )
-        draw_bottom_scrim(img, y0=1660, y1=1790)
-        return img
 
-    def _scene_06_seasons(self, sidx: int, n_sc: int, lt: float) -> Image.Image:
-        prog = min(1.0, max(0.0, lt / max(self.s6_split, 0.01)))
-        img = self.flow_seasons.frame_at_progress(prog)
-        self._draw_sky_header_card(
-            img,
-            (48, 92, W - 48, 366),
-            scene_idx=sidx,
-            total_scenes=n_sc,
-            tag_text="两年周期反转彩蛋",
-            title_line1="拉长两年看：穿越四季震荡",
-            title_line2=None,
-            highlight_word="穿越四季",
-            subtitle="2025 — 2026 完整周期 · 8 次季度再平衡实测",
-        )
-        draw_bottom_scrim(img, y0=1660, y1=1790)
-        return img
+    def _scene_06_seasons(self, img: Image.Image, sidx: int, n_sc: int, lt: float, m2y: dict) -> None:
+        """V2 Data Chapter Transition Card (replaces full-screen cartoon clip)."""
+        draw_header(img, sidx, n_sc, "两年周期反转")
+        d = ImageDraw.Draw(img)
+        d.text((MARGIN_X, 240), "拉长到 2 年看：", font=get_font(68, bold=True), fill=C_INK)
+        hl_txt = "配债会拖后腿吗？"
+        f_h2 = get_font(68, bold=True)
+        hw = d.textlength(hl_txt, font=f_h2)
+        d.rounded_rectangle((MARGIN_X - 4, 384, MARGIN_X + hw + 6, 414), radius=10, fill=C_HIGHLIGHT)
+        d.text((MARGIN_X, 338), hl_txt, font=f_h2, fill=C_INK)
+        d.text((MARGIN_X, 444), "2025—2026 完整周期 · 8 次季度再平衡实测", font=get_font(30, bold=False), fill=C_MUTED)
+
+        bq = m2y["balanced_q"]
+        bb = m2y["balanced_bh"]
+        bonus = r1(bq["return_pct"] - bb["return_pct"])
+        dd_save = r1(abs(bb["max_drawdown_pct"]) - abs(bq["max_drawdown_pct"]))
+        t_in = ease_out_cubic(min(1.0, lt / 0.55))
+        yo = int((1.0 - t_in) * 32)
+
+        cards = [
+            ("沪深 300（2年）", f"{r1(m2y['csi300']['return_pct']):+.1f}%", f"回撤 {r1(m2y['csi300']['max_drawdown_pct']):.1f}%", C_CSI, C_CARD),
+            ("上证国债（2年）", f"{r1(m2y['gov_bond']['return_pct']):+.1f}%", f"回撤 {r1(m2y['gov_bond']['max_drawdown_pct']):.1f}%", C_BOND, C_CARD),
+            ("均衡 · 不调仓", f"{r1(bb['return_pct']):+.1f}%", f"回撤 {r1(bb['max_drawdown_pct']):.1f}%", C_MUTED, C_CARD_ALT),
+            ("均衡 · 季调", f"{r1(bq['return_pct']):+.1f}%", f"回撤 {r1(bq['max_drawdown_pct']):.1f}%", C_GREEN, C_GREEN_SOFT),
+        ]
+        cw = 448
+        gap = 24
+        for idx, (lab, val, sub, col, bg) in enumerate(cards):
+            row, col_i = divmod(idx, 2)
+            x0 = MARGIN_X + col_i * (cw + gap)
+            y0 = 560 + row * 290 + yo
+            draw_round_card(img, (x0, y0, x0 + cw, y0 + 256), radius=24, fill=bg, outline=col if idx == 3 else C_BORDER, outline_w=4 if idx == 3 else 2)
+            d = ImageDraw.Draw(img)
+            d.text((x0 + cw // 2, y0 + 58), lab, font=get_font(29, bold=True), fill=C_INK, anchor="mm")
+            d.text((x0 + cw // 2, y0 + 140), val, font=get_font(68, bold=True), fill=col, anchor="mm")
+            d.text((x0 + cw // 2, y0 + 210), sub, font=get_font(26, bold=False), fill=C_MUTED, anchor="mm")
+
+        draw_round_card(img, (MARGIN_X, 1188 + yo, W - MARGIN_X, 1384 + yo), radius=24, fill=C_GOLD_SOFT, outline=C_GOLD, outline_w=3)
+        d = ImageDraw.Draw(img)
+        d.text((W // 2, 1254 + yo), "季度再平衡的意外惊喜", font=get_font(30, bold=True), fill=(122, 82, 16), anchor="mm")
+        d.text((W // 2, 1322 + yo), f"多留 +{bonus:.1f}% 收益，回撤再少 {dd_save:.1f} 个百分点", font=get_font(36, bold=True), fill=C_GREEN, anchor="mm")
 
     def _cache_key(self, scene_id: str, lt: float, dur: float) -> tuple | None:
         if scene_id == "scene_01":
+            if lt < self.s1_split:
+                return ("s1_a", round(lt * 10) / 10)
             bt = max(0.0, lt - self.s1_split)
             return ("s1_b", round(bt, 2)) if bt < 1.6 else ("s1_b_done",)
         if scene_id == "scene_02":
@@ -611,6 +586,8 @@ class VideoRenderer:
             p2 = ease_out_cubic(min(1.0, max(0.0, (lt - 0.75) / 1.3)))
             return ("s5", round(p1, 2), round(p2, 2))
         if scene_id == "scene_06":
+            if lt < self.s6_split:
+                return ("s6_a", round(min(lt, 0.7), 2))
             bt = max(0.0, lt - self.s6_split)
             n = len(self.market["y2025_2026"]["dates"]) - 1
             dp = ease_in_out(min(1.0, max(0.0, (bt - 0.15) / max((dur - self.s6_split) * 0.65, 1.0))))
@@ -631,7 +608,10 @@ class VideoRenderer:
         n_sc = len(self.timeline["scenes"])
 
         if scene_id == "scene_01":
-            self._scene_01(img, scene_idx, n_sc, max(0.0, local_t - self.s1_split), prog, m26)
+            if local_t < self.s1_split:
+                self._scene_01_intro(img, scene_idx, n_sc, local_t, m26)
+            else:
+                self._scene_01(img, scene_idx, n_sc, max(0.0, local_t - self.s1_split), prog, m26)
         elif scene_id == "scene_02":
             self._scene_02(img, scene_idx, n_sc, local_t, sc_dur, m26)
         elif scene_id == "scene_03":
@@ -641,117 +621,92 @@ class VideoRenderer:
         elif scene_id == "scene_05":
             self._scene_05(img, scene_idx, n_sc, local_t, sc_dur, m26)
         elif scene_id == "scene_06":
-            self._scene_06(img, scene_idx, n_sc, max(0.0, local_t - self.s6_split), max(sc_dur - self.s6_split, 1.0), m2y)
+            if local_t < self.s6_split:
+                self._scene_06_seasons(img, scene_idx, n_sc, local_t, m2y)
+            else:
+                self._scene_06(img, scene_idx, n_sc, max(0.0, local_t - self.s6_split), max(sc_dur - self.s6_split, 1.0), m2y)
         elif scene_id == "scene_07":
             self._scene_07(img, scene_idx, n_sc, local_t, prog)
 
         if ck is not None:
-            if len(self._frame_cache) > 120:
+            if len(self._frame_cache) > 160:
                 self._frame_cache.clear()
             self._frame_cache[ck] = img.copy()
         return img
 
     def render_scene_frame(self, scene_id: str, scene_idx: int, local_t: float, sc_dur: float) -> Image.Image:
-        n_sc = len(self.timeline["scenes"])
-
-        if scene_id == "scene_01":
-            if local_t < self.s1_split:
-                return self._scene_01_intro(scene_idx, n_sc, local_t)
+        if scene_id == "scene_01" and self.s1_split <= local_t < self.s1_split + SPLIT_FADE_SEC:
+            alpha = ease_in_out((local_t - self.s1_split) / SPLIT_FADE_SEC)
+            part_a = self._render_base_cached(scene_id, scene_idx, self.s1_split - 0.01, sc_dur)
             part_b = self._render_base_cached(scene_id, scene_idx, local_t, sc_dur)
-            live_bus = self.flow_opening_card.frame_at_loop(local_t)
-            part_b.paste(live_bus, (self.polaroid_photo_x0, self.polaroid_photo_y0))
-            if local_t < self.s1_split + SPLIT_FADE_SEC:
-                alpha = ease_in_out((local_t - self.s1_split) / SPLIT_FADE_SEC)
-                part_a = self._scene_01_intro(scene_idx, n_sc, local_t)
-                return Image.blend(part_a, part_b, alpha)
-            return part_b
-
-        if scene_id == "scene_06":
-            if local_t < self.s6_split:
-                return self._scene_06_seasons(scene_idx, n_sc, local_t)
+            return Image.blend(part_a, part_b, alpha)
+        if scene_id == "scene_06" and self.s6_split <= local_t < self.s6_split + SPLIT_FADE_SEC:
+            alpha = ease_in_out((local_t - self.s6_split) / SPLIT_FADE_SEC)
+            part_a = self._render_base_cached(scene_id, scene_idx, self.s6_split - 0.01, sc_dur)
             part_b = self._render_base_cached(scene_id, scene_idx, local_t, sc_dur)
-            if local_t < self.s6_split + SPLIT_FADE_SEC:
-                alpha = ease_in_out((local_t - self.s6_split) / SPLIT_FADE_SEC)
-                part_a = self._scene_06_seasons(scene_idx, n_sc, self.s6_split)
-                return Image.blend(part_a, part_b, alpha)
-            return part_b
-
-        img = self._render_base_cached(scene_id, scene_idx, local_t, sc_dur)
-        if scene_id == "scene_02":
-            self._paste_centered(img, self.anim_tea.frame_at(local_t), (72, 1252, 264, 1462))
-        elif scene_id == "scene_03":
-            self._paste_centered(img, self.anim_point.frame_at(local_t), (78, 1334, 198, 1454))
-        elif scene_id == "scene_07":
-            self._paste_centered(img, self.anim_guide.frame_at(local_t), (88, 1022, 334, 1298))
-        return img
+            return Image.blend(part_a, part_b, alpha)
+        return self._render_base_cached(scene_id, scene_idx, local_t, sc_dur)
 
     def _scene_01(self, img: Image.Image, sidx: int, n_sc: int, lt: float, prog: float, m26: dict) -> None:
-        draw_header(img, sidx, n_sc, "资产配置实测 · 2026年度回测")
-        d = ImageDraw.Draw(img)
-        # Eyebrow pill
-        d.rounded_rectangle((58, 212, 376, 258), radius=23, fill=C_GREEN_SOFT, outline=C_GREEN, width=2)
-        d.text((217, 235), "● 真实日线回测 · 含2年彩蛋", font=get_font(22, bold=True), fill=C_GREEN, anchor="mm")
+        draw_header(img, sidx, n_sc, "2026 三大震荡")
+        draw_scene_heading(
+            img,
+            "只买单一资产，有多难熬？",
+            "有多难熬",
+            "沪深300 · 红利 · 恒生 · 国债 · 黄金 实测",
+        )
 
-        # Main hero title
-        d.text((58, 286), "跌宕 2026 年", font=get_font(62, bold=True), fill=C_INK)
-        d.rounded_rectangle((56, 404, 718, 434), radius=8, fill=C_HIGHLIGHT)
-        d.text((58, 368), "如何把波动降掉 75%？", font=get_font(62, bold=True), fill=C_INK)
-        d.text((58, 458), "沪深300 · 中证红利 · 恒生 · 国债 · 国内黄金 真实曲线实测", font=get_font(26, bold=False), fill=C_MUTED)
-
-        # 3 staggered shock KPI cards (relative to Part B start)
+        # 3 big shock KPI cards cleanly inside 80..1000
         cards = [
-            ("国内黄金", "2026 年内最大回撤", f"{m26['gold']['max_drawdown_pct']:.1f}%", C_GOLD, C_GOLD_SOFT, 0.05),
-            ("恒生科技", "2026 全年累计涨跌", f"{m26['hstech']['return_pct']:.1f}%", C_PURPLE, (240, 236, 244), 0.45),
-            ("沪深 300", "2026 全年累计涨跌", f"{m26['csi300']['return_pct']:.1f}%", C_RED, C_RED_SOFT, 0.85),
+            ("国内黄金", "年内最大回撤", f"{r1(m26['gold']['max_drawdown_pct']):.1f}%", C_GOLD, C_GOLD_SOFT, 0.05),
+            ("恒生科技", "全年累计涨跌", f"{r1(m26['hstech']['return_pct']):+.1f}%", C_PURPLE, (240, 236, 244), 0.35),
+            ("沪深 300", "全年累计涨跌", f"{r1(m26['csi300']['return_pct']):+.1f}%", C_RED, C_RED_SOFT, 0.65),
         ]
-        card_w = 304
-        gap = 24
-        start_x = 58
+        card_w = 292
+        gap = 22
         for i, (name, sub, val, col, soft, delay) in enumerate(cards):
-            t_in = ease_out_cubic((lt - delay) / 0.55)
+            t_in = ease_out_cubic((lt - delay) / 0.5)
             if t_in <= 0.01:
                 continue
-            x0 = start_x + i * (card_w + gap)
-            y_off = int((1.0 - t_in) * 55)
-            y0, y1 = 522 + y_off, 726 + y_off
-            draw_round_card(img, (x0, y0, x0 + card_w, y1), radius=20, fill=C_CARD, outline=col, outline_w=3)
+            x0 = MARGIN_X + i * (card_w + gap)
+            y_off = int((1.0 - t_in) * 44)
+            y0, y1 = 410 + y_off, 706 + y_off
+            draw_round_card(img, (x0, y0, x0 + card_w, y1), radius=22, fill=C_CARD, outline=col, outline_w=3)
             d = ImageDraw.Draw(img)
-            draw_tape(d, x0 + card_w // 2, y0, w=88, h=18, fill=soft)
-            d.text((x0 + card_w // 2, y0 + 48), name, font=get_font(29, bold=True), fill=C_INK, anchor="mm")
-            d.text((x0 + card_w // 2, y0 + 90), sub, font=get_font(20, bold=False), fill=C_MUTED, anchor="mm")
-            d.text((x0 + card_w // 2, y0 + 146), val, font=get_font(48, bold=True), fill=col, anchor="mm")
+            draw_tape(d, x0 + card_w // 2, y0, w=86, h=18, fill=soft)
+            d.text((x0 + card_w // 2, y0 + 62), name, font=get_font(31, bold=True), fill=C_INK, anchor="mm")
+            d.text((x0 + card_w // 2, y0 + 114), sub, font=get_font(23, bold=False), fill=C_MUTED, anchor="mm")
+            d.text((x0 + card_w // 2, y0 + 206), val, font=fit_font(d, val, card_w - 24, 58, 44, bold=True), fill=col, anchor="mm")
 
-        # Taped Style C Polaroid frame (live Flow bus clip pasted dynamically after cache)
-        pw, ph = self.flow_opening_card.width, self.flow_opening_card.height
-        pad_x, pad_top, pad_bottom = 14, 14, 48
-        card_x0 = self.polaroid_photo_x0 - pad_x
-        card_y0 = self.polaroid_photo_y0 - pad_top
-        card_x1 = self.polaroid_photo_x0 + pw + pad_x
-        card_y1 = self.polaroid_photo_y0 + ph + pad_bottom
-        draw_round_card(img, (card_x0, card_y0, card_x1, card_y1), radius=18, fill=C_CARD, outline=C_BORDER, outline_w=2, shadow=True)
+        # Clean visual thesis roadmap card (replaces giant sloth Polaroid!)
+        draw_round_card(img, (MARGIN_X, 780, W - MARGIN_X, 1344), radius=24, fill=C_CARD, outline=C_BORDER, outline_w=2)
         d = ImageDraw.Draw(img)
-        d.rectangle(
-            (self.polaroid_photo_x0 - 1, self.polaroid_photo_y0 - 1, self.polaroid_photo_x0 + pw, self.polaroid_photo_y0 + ph),
-            outline=(218, 210, 194),
-            width=1,
-        )
-        draw_tape(d, card_x0 + 84, card_y0, w=88, h=20, fill=(224, 211, 182))
-        draw_tape(d, card_x1 - 84, card_y0, w=88, h=20, fill=(224, 211, 182))
-        d.text((W // 2, self.polaroid_photo_y0 + ph + 25), "80号慢巴士 · 穿越震荡，稳步前行", font=get_font(19, bold=True), fill=C_MUTED, anchor="mm")
+        draw_tape(d, MARGIN_X + 110, 780, w=110, h=22, fill=(224, 211, 182))
+        d.text((MARGIN_X + 44, 846), "接下来 2 分钟，用真实日线验证 3 件事：", font=get_font(33, bold=True), fill=C_GREEN)
+        d.line([(MARGIN_X + 44, 898), (W - MARGIN_X - 44, 898)], fill=C_GRID, width=2)
 
-        # Bottom summary sticker strip
-        draw_round_card(img, (118, 1352, W - 118, 1464), radius=22, fill=C_CARD_ALT, outline=C_BORDER, outline_w=2)
-        d = ImageDraw.Draw(img)
-        d.text((W // 2, 1392), "实测数据：2024.12.31 — 2026.12.24（腾讯前复权日线）", font=get_font(24, bold=True), fill=C_GREEN, anchor="mm")
-        d.text((W // 2, 1432), "含：等权伪分散反面教材  ·  季度再平衡两年反转彩蛋", font=get_font(22, bold=False), fill=C_MUTED, anchor="mm")
+        roadmap = [
+            ("1", "为什么「各买 25%」依然很颠簸？", "揭开恒生与 A 股高相关的伪分散真相", C_RED),
+            ("2", "怎么配比，才能把波动压降 75%？", "5 成国债压舱 + 股债红利黄金各司其职", C_GREEN),
+            ("3", "拉长到 2 年看，配债会不会少赚？", "8 次季度再平衡，顺手锁住高位利润", C_GOLD),
+        ]
+        ry = 950
+        for num, head, desc, col in roadmap:
+            d.ellipse((MARGIN_X + 44, ry + 8, MARGIN_X + 104, ry + 68), fill=blend_rgba(col, C_CARD, 0.14), outline=col, width=3)
+            d.text((MARGIN_X + 74, ry + 38), num, font=get_font(30, bold=True), fill=col, anchor="mm")
+            d.text((MARGIN_X + 128, ry + 10), head, font=fit_font(d, head, 690, 32, 24, bold=True), fill=C_INK)
+            d.text((MARGIN_X + 128, ry + 58), desc, font=fit_font(d, desc, 690, 26, 20, bold=False), fill=C_MUTED)
+            ry += 126
+
+        d.text((W // 2, 1418), "数据区间：2024.12.31 — 2026.12.24（前复权日线）", font=get_font(24, bold=False), fill=C_MUTED, anchor="mm")
 
     def _scene_02(self, img: Image.Image, sidx: int, n_sc: int, lt: float, dur: float, m26: dict) -> None:
-        draw_header(img, sidx, n_sc, "2026 单资产走势回放")
+        draw_header(img, sidx, n_sc, "单资产走势")
         draw_scene_heading(
             img,
             "同一片市场，冰火两重天",
             "冰火两重天",
-            "起点 2025.12.31 统一设为 100，逐日回放 6 类代表资产",
+            "2025 年底统一设为 100，逐日回放 6 类资产",
         )
         navs = self.market["y2026"]["nav100"]
         dates = self.market["y2026"]["dates"]
@@ -767,7 +722,7 @@ class VideoRenderer:
         ]
         render_line_chart_card(
             img,
-            (50, 344, W - 50, 1210),
+            (MARGIN_X, 344, W - MARGIN_X, 1184),
             dates=dates,
             series_cfg=series,
             y_bounds=(56, 136),
@@ -783,21 +738,27 @@ class VideoRenderer:
             chart_title="2026 净值曲线（起点=100）",
         )
 
-        # Bottom insight strip (animated aman_tea overlaid after cache)
-        draw_round_card(img, (50, 1244, W - 50, 1456), radius=22, fill=C_CARD, outline=C_BORDER, outline_w=2)
+        # Full-width clean takeaway card (no sloth crowding the left!)
+        draw_round_card(img, (MARGIN_X, 1218, W - MARGIN_X, 1452), radius=22, fill=C_CARD, outline=C_BORDER, outline_w=2)
         d = ImageDraw.Draw(img)
-        d.text((284, 1280), "车长观察：*中证红利采用含息回报代理口径", font=get_font(22, bold=True), fill=C_GREEN)
-        d.text((284, 1324), f"● 国内黄金：1月29日冲高 +{m26['gold']['high_ret_pct']:.1f}%，随后深撤 {m26['gold']['max_drawdown_pct']:.1f}%", font=get_font(25, bold=True), fill=C_GOLD)
-        d.text((284, 1368), f"● 上证国债：全年慢涨 +{m26['gov_bond']['return_pct']:.1f}%，最大回撤仅 {m26['gov_bond']['max_drawdown_pct']:.1f}%", font=get_font(25, bold=True), fill=C_BOND)
-        d.text((284, 1410), f"● 恒生科技：全年 {m26['hstech']['return_pct']:.1f}%，高弹性背后同样藏着深坑", font=get_font(23, bold=False), fill=C_MUTED)
+        lines = [
+            (f"● 黄金：冲高 +{r1(m26['gold']['high_ret_pct']):.1f}% 后深撤 {r1(m26['gold']['max_drawdown_pct']):.1f}%", C_GOLD, True),
+            (f"● 国债：慢涨 +{r1(m26['gov_bond']['return_pct']):.1f}%，最大回撤仅 {r1(m26['gov_bond']['max_drawdown_pct']):.1f}%", C_BOND, True),
+            (f"● 红利* {r1(m26['div_tr']['return_pct']):+.1f}% 稳住 ｜ 恒生科技 {r1(m26['hstech']['return_pct']):+.1f}%", C_MUTED, False),
+        ]
+        ly = 1266
+        for txt, col, bold in lines:
+            d.text((MARGIN_X + 34, ly), txt, font=fit_font(d, txt, INNER_W - 68, 30, 22, bold=bold), fill=col, anchor="lm")
+            ly += 58
+        d.text((MARGIN_X + 34, 1426), "*中证红利采用含息全收益代理口径", font=get_font(21, bold=False), fill=C_FAINT, anchor="lm")
 
     def _scene_03(self, img: Image.Image, sidx: int, n_sc: int, lt: float, dur: float, m26: dict) -> None:
-        draw_header(img, sidx, n_sc, "反面教材 · 伪分散")
+        draw_header(img, sidx, n_sc, "伪分散拆解")
         draw_scene_heading(
             img,
-            "各买 25%，为什么还是很颠簸？",
-            "还是很颠簸",
-            "资金各占 1/4，但港股与 A 股相关性偏高，且风险集中在高波资产",
+            "各买 25%，为啥还是颠簸？",
+            "还是颠簸",
+            "钱分了 4 份，风险却扎堆在高波动资产",
         )
         navs = self.market["y2026"]["nav100"]
         dates = self.market["y2026"]["dates"]
@@ -807,91 +768,93 @@ class VideoRenderer:
             {"label": "上证国债", "vals": navs["gov_bond"], "color": C_BOND, "width": 2, "alpha": 0.26, "show_label": False},
             {"label": "恒生指数", "vals": navs["hsi"], "color": C_BLUE, "width": 2, "alpha": 0.26, "show_label": False},
             {"label": "沪深300", "vals": navs["csi300"], "color": C_CSI, "width": 2, "alpha": 0.26, "show_label": False},
-            {"label": "国内黄金", "vals": navs["gold"], "color": C_GOLD, "width": 3, "alpha": 0.34, "show_label": True},
+            {"label": "国内黄金", "vals": navs["gold"], "color": C_GOLD, "width": 3, "alpha": 0.36, "show_label": True},
             {"label": "等权25%×4", "vals": navs["equal_25"], "color": C_RED, "width": 6, "dashed": True, "hero": True},
         ]
         render_line_chart_card(
             img,
-            (50, 344, W - 50, 1054),
+            (MARGIN_X, 344, W - MARGIN_X, 1028),
             dates=dates,
             series_cfg=series,
             y_bounds=(68, 134),
             y_ticks=[70, 85, 100, 115, 130],
             draw_progress=draw_p,
             date_label_mode="2026",
-            chart_title="各买 25% 等权组合（红虚线）仍剧烈起伏",
+            chart_title="各买 25% 等权组合（红虚线）仍大起大落",
         )
 
-        # Risk contribution stacked bar + correlation insight card
         rc = self.summary["y2026"]["risk_contribution_pct"]["equal_25"]
         corr2y = self.summary["y2025_2026"]["correlations"]
         corr_hsi_csi = corr2y["csi300"]["hsi"]
         corr_bond_csi = corr2y["csi300"]["gov_bond"]
 
-        draw_round_card(img, (50, 1084, W - 50, 1456), radius=22, fill=C_CARD, outline=C_RED, outline_w=2)
+        draw_round_card(img, (MARGIN_X, 1060, W - MARGIN_X, 1456), radius=22, fill=C_CARD, outline=C_RED, outline_w=2)
         d = ImageDraw.Draw(img)
-        d.text((84, 1118), "真相揭秘：2026 等权组合「波动风险占比」", font=get_font(27, bold=True), fill=C_INK)
-        d.text((W - 84, 1122), f"最大回撤 {m26['equal_25']['max_drawdown_pct']:.1f}%", font=get_font(24, bold=True), fill=C_RED, anchor="rm")
+        d.text((MARGIN_X + 30, 1102), "实际「波动风险占比」", font=get_font(31, bold=True), fill=C_INK, anchor="lm")
+        d.text((W - MARGIN_X - 30, 1102), f"回撤 {r1(m26['equal_25']['max_drawdown_pct']):.1f}%", font=get_font(28, bold=True), fill=C_RED, anchor="rm")
 
-        bar_x0, bar_x1, bar_y0, bar_y1 = 84, W - 84, 1168, 1230
+        bar_x0, bar_x1, bar_y0, bar_y1 = MARGIN_X + 30, W - MARGIN_X - 30, 1144, 1212
         total_w = bar_x1 - bar_x0
         bar_prog = ease_out_cubic((lt - 0.5) / 0.85)
         segs = [
-            ("国内黄金", rc["gold"], C_GOLD),
-            ("恒生指数", rc["hsi"], C_BLUE),
+            ("黄金", rc["gold"], C_GOLD),
+            ("恒生", rc["hsi"], C_BLUE),
             ("沪深300", rc["csi300"], C_CSI),
-            ("上证国债", rc["gov_bond"], C_BOND),
+            ("国债", rc["gov_bond"], C_BOND),
         ]
         cx = bar_x0
         for name, pct, col in segs:
             sw = int(round(total_w * (pct / 100.0) * bar_prog))
             if sw > 2:
                 d.rectangle((cx, bar_y0, cx + sw, bar_y1), fill=col)
-                if sw >= 100:
-                    d.text((cx + sw // 2, (bar_y0 + bar_y1) // 2), f"{name} {pct:.1f}%", font=get_font(21, bold=True), fill=(255, 255, 255), anchor="mm")
+                if sw >= 96:
+                    lbl = f"{name} {pct:.0f}%"
+                    d.text((cx + sw // 2, (bar_y0 + bar_y1) // 2), lbl, font=fit_font(d, lbl, sw - 10, 23, 17, True), fill=(255, 255, 255), anchor="mm")
                 cx += sw
         d.rectangle((bar_x0, bar_y0, bar_x1, bar_y1), outline=C_INK, width=2)
 
-        d.text((84, 1248), f"● 资金各占 25%  →  风险占比：黄金 {rc['gold']:.1f}% | 港股 {rc['hsi']:.1f}% | 300 {rc['csi300']:.1f}% | 国债 {rc['gov_bond']:.1f}%", font=get_font(20, bold=True), fill=C_MUTED)
+        rc_txt = f"黄金 {rc['gold']:.1f}% ｜ 港股 {rc['hsi']:.1f}% ｜ 300 {rc['csi300']:.1f}% ｜ 国债仅 {rc['gov_bond']:.1f}%"
+        d.text((W // 2, 1246), rc_txt, font=fit_font(d, rc_txt, INNER_W - 60, 24, 18, True), fill=C_MUTED, anchor="mm")
 
-        # Correlation comparison pill row (HSI vs CSI300 high vs GovBond negative)
-        d.rounded_rectangle((84, 1286, W - 84, 1334), radius=12, fill=C_CARD_ALT, outline=C_BORDER, width=1)
-        d.text(
-            (W // 2, 1310),
-            f"近两年日收益相关性：沪深300 vs 恒生 {corr_hsi_csi:.2f}（易同步）   |   vs 上证国债 {corr_bond_csi:.2f}（真低相关）",
-            font=get_font(21, bold=True),
-            fill=C_BLUE,
-            anchor="mm",
-        )
+        d.rounded_rectangle((MARGIN_X + 30, 1280, W - MARGIN_X - 30, 1336), radius=12, fill=C_CARD_ALT, outline=C_BORDER, width=1)
+        corr_txt = f"近两年相关性：沪深300 vs 恒生 {corr_hsi_csi:.2f}（同跌）｜ vs 国债 {corr_bond_csi:.2f}"
+        d.text((W // 2, 1308), corr_txt, font=fit_font(d, corr_txt, INNER_W - 84, 24, 18, True), fill=C_BLUE, anchor="mm")
 
-        d = ImageDraw.Draw(img)
-        d.rounded_rectangle((216, 1356, W - 84, 1432), radius=16, fill=C_RED_SOFT, outline=C_RED, width=2)
-        d.text(((216 + W - 84) // 2, 1394), "车长划重点：港股难避 A 股波动，要给国债留够压舱比例。", font=get_font(23, bold=True), fill=C_RED, anchor="mm")
+        d.rounded_rectangle((MARGIN_X + 30, 1358, W - MARGIN_X - 30, 1430), radius=16, fill=C_RED_SOFT, outline=C_RED, width=2)
+        tip_txt = "结论：港股难避 A 股波动，国债要留够压舱比例。"
+        d.text((W // 2, 1394), tip_txt, font=fit_font(d, tip_txt, INNER_W - 84, 28, 21, True), fill=C_RED, anchor="mm")
 
     def _scene_04(self, img: Image.Image, sidx: int, n_sc: int, lt: float, dur: float, m26: dict) -> None:
         draw_header(img, sidx, n_sc, "均衡组合登场")
         draw_scene_heading(
             img,
-            "均衡示范组合：平稳穿越风暴",
-            "平稳穿越风暴",
-            "按风险分工配比 + 每季度再平衡，把情绪拉回舒服区间",
+            "均衡组合：稳稳穿过风暴",
+            "稳稳穿过风暴",
+            "按风险分工配比 + 每季度再平衡",
         )
-        # Weight pills strip
         pills = [
-            ("上证国债 50%", C_BOND),
+            ("国债 50%", C_BOND),
             ("沪深300 15%", C_CSI),
-            ("中证红利 15%", C_DIV),
+            ("红利 15%", C_DIV),
             ("恒生 10%", C_BLUE),
             ("黄金 10%", C_GOLD),
         ]
         d = ImageDraw.Draw(img)
-        px = 50
+        f_pill = get_font(24, bold=True)
+        # Auto-wrap neatly centered inside 80..1000
+        total_pw = sum(int(d.textlength(lbl, font=f_pill)) + 30 for lbl, _ in pills) + 12 * (len(pills) - 1)
+        px = max(MARGIN_X, (W - total_pw) // 2)
+        py = 336
         for label, col in pills:
-            pw = int(d.textlength(label, font=get_font(22, bold=True))) + 34
-            d.rounded_rectangle((px, 336, px + pw, 382), radius=23, fill=blend_rgba(col, C_CARD, 0.14), outline=col, width=2)
-            d.text((px + pw // 2, 359), label, font=get_font(22, bold=True), fill=col, anchor="mm")
+            pw = int(d.textlength(label, font=f_pill)) + 30
+            if px + pw > W - MARGIN_X:
+                px = MARGIN_X
+                py += 50
+            d.rounded_rectangle((px, py, px + pw, py + 44), radius=22, fill=blend_rgba(col, C_CARD, 0.14), outline=col, width=2)
+            d.text((px + pw // 2, py + 22), label, font=f_pill, fill=col, anchor="mm")
             px += pw + 12
 
+        chart_top = py + 62
         navs = self.market["y2026"]["nav100"]
         dates = self.market["y2026"]["dates"]
         draw_p = ease_in_out(min(1.0, (lt - 0.2) / max(dur * 0.55, 1.0)))
@@ -906,28 +869,29 @@ class VideoRenderer:
         ]
         render_line_chart_card(
             img,
-            (50, 404, W - 50, 1180),
+            (MARGIN_X, chart_top, W - MARGIN_X, 1172),
             dates=dates,
             series_cfg=series,
             y_bounds=(56, 132),
             y_ticks=[60, 80, 100, 120],
             draw_progress=draw_p,
             date_label_mode="2026",
-            chart_title="2026 实测：森林绿粗线 = 均衡组合（季度再平衡）",
+            chart_title="2026 绿粗线 = 均衡组合（季度再平衡）",
         )
 
-        # Bottom twin KPI highlight cards
         bal = m26["balanced_q"]
-        draw_round_card(img, (50, 1212, 524, 1456), radius=22, fill=C_GREEN_SOFT, outline=C_GREEN, outline_w=3)
-        draw_round_card(img, (556, 1212, W - 50, 1456), radius=22, fill=C_CARD, outline=C_GREEN, outline_w=3)
+        draw_round_card(img, (MARGIN_X, 1204, 528, 1456), radius=22, fill=C_GREEN_SOFT, outline=C_GREEN, outline_w=3)
+        draw_round_card(img, (552, 1204, W - MARGIN_X, 1456), radius=22, fill=C_CARD, outline=C_GREEN, outline_w=3)
         d = ImageDraw.Draw(img)
-        d.text((287, 1262), "均衡组合 · 2026 收益", font=get_font(25, bold=True), fill=C_GREEN, anchor="mm")
-        d.text((287, 1344), f"{r1(bal['return_pct']):+.1f}%", font=get_font(62, bold=True), fill=C_GREEN, anchor="mm")
-        d.text((287, 1412), f"同期沪深300 {r1(m26['csi300']['return_pct']):+.1f}% / 黄金 {r1(m26['gold']['return_pct']):+.1f}%", font=get_font(21, bold=False), fill=C_MUTED, anchor="mm")
+        d.text((304, 1256), "2026 收益", font=get_font(28, bold=True), fill=C_GREEN, anchor="mm")
+        d.text((304, 1338), f"{r1(bal['return_pct']):+.1f}%", font=get_font(68, bold=True), fill=C_GREEN, anchor="mm")
+        s1 = f"沪深300 {r1(m26['csi300']['return_pct']):+.1f}% / 黄金 {r1(m26['gold']['return_pct']):+.1f}%"
+        d.text((304, 1412), s1, font=fit_font(d, s1, 412, 23, 18, False), fill=C_MUTED, anchor="mm")
 
-        d.text((793, 1262), "均衡组合 · 2026 最大回撤", font=get_font(25, bold=True), fill=C_INK, anchor="mm")
-        d.text((793, 1344), f"{r1(bal['max_drawdown_pct']):.1f}%", font=get_font(62, bold=True), fill=C_GREEN, anchor="mm")
-        d.text((793, 1412), f"年化波动率仅 {bal['annual_vol_pct']:.1f}%（低波体验）", font=get_font(21, bold=False), fill=C_MUTED, anchor="mm")
+        d.text((776, 1256), "2026 最大回撤", font=get_font(28, bold=True), fill=C_INK, anchor="mm")
+        d.text((776, 1338), f"{r1(bal['max_drawdown_pct']):.1f}%", font=get_font(68, bold=True), fill=C_GREEN, anchor="mm")
+        s2 = f"年化波动仅 {r1(bal['annual_vol_pct']):.1f}%"
+        d.text((776, 1412), s2, font=get_font(24, bold=False), fill=C_MUTED, anchor="mm")
 
     def _draw_hbar_card(
         self,
@@ -944,23 +908,20 @@ class VideoRenderer:
         x0, y0, x1, y1 = box
         draw_round_card(base, box, radius=22, fill=C_CARD, outline=C_BORDER, outline_w=2)
         d = ImageDraw.Draw(base)
-        d.text((x0 + 34, y0 + 44), title, font=get_font(30, bold=True), fill=C_INK, anchor="lm")
-        # Badge pill
-        bw = int(d.textlength(badge, font=get_font(21, bold=True))) + 34
-        d.rounded_rectangle((x1 - 34 - bw, y0 + 24, x1 - 34, y0 + 64), radius=20, fill=blend_rgba(badge_col, C_CARD, 0.14), outline=badge_col, width=2)
-        d.text((x1 - 34 - bw // 2, y0 + 44), badge, font=get_font(21, bold=True), fill=badge_col, anchor="mm")
-        d.line([(x0 + 34, y0 + 82), (x1 - 34, y0 + 82)], fill=C_GRID, width=2)
+        d.text((x0 + 30, y0 + 44), title, font=get_font(31, bold=True), fill=C_INK, anchor="lm")
+        bw = int(d.textlength(badge, font=get_font(22, bold=True))) + 30
+        d.rounded_rectangle((x1 - 30 - bw, y0 + 24, x1 - 30, y0 + 64), radius=20, fill=blend_rgba(badge_col, C_CARD, 0.14), outline=badge_col, width=2)
+        d.text((x1 - 30 - bw // 2, y0 + 44), badge, font=get_font(22, bold=True), fill=badge_col, anchor="mm")
+        d.line([(x0 + 30, y0 + 82), (x1 - 30, y0 + 82)], fill=C_GRID, width=2)
 
         row_y = y0 + 114
         row_step = 76
-        lbl_x = x0 + 228
-        bar_x0 = x0 + 248
-        bar_max_w = (x1 - 34) - bar_x0 - 118
+        lbl_x = x0 + 220
+        bar_x0 = x0 + 238
+        bar_max_w = (x1 - 30) - bar_x0 - 120
         for name, val, col, hero in items:
             cy = row_y + 22
-            f_lbl = get_font(26, bold=hero)
-            d.text((lbl_x, cy), name, font=f_lbl, fill=C_GREEN if hero else C_INK, anchor="rm")
-            # Track
+            d.text((lbl_x, cy), name, font=fit_font(d, name, 192, 27, 20, bold=hero), fill=C_GREEN if hero else C_INK, anchor="rm")
             d.rounded_rectangle((bar_x0, cy - 18, bar_x0 + bar_max_w, cy + 18), radius=10, fill=(238, 232, 220))
             frac = min(1.0, abs(val) / max_abs) * anim_p
             bw_cur = max(12, int(round(bar_max_w * frac)))
@@ -969,16 +930,16 @@ class VideoRenderer:
                 d.rounded_rectangle((bar_x0 - 3, cy - 21, bar_x0 + bw_cur + 3, cy + 21), radius=12, outline=C_GREEN, width=3)
             disp_v = abs(val) * anim_p
             v_str = f"-{r1(disp_v):.1f}%" if is_negative else f"{r1(disp_v):.1f}%"
-            d.text((bar_x0 + bw_cur + 16, cy), v_str, font=get_font(26, bold=True), fill=col, anchor="lm")
+            d.text((bar_x0 + bw_cur + 14, cy), v_str, font=get_font(27, bold=True), fill=col, anchor="lm")
             row_y += row_step
 
     def _scene_05(self, img: Image.Image, sidx: int, n_sc: int, lt: float, dur: float, m26: dict) -> None:
-        draw_header(img, sidx, n_sc, "波动率与回撤对比")
+        draw_header(img, sidx, n_sc, "波动与回撤对比")
         draw_scene_heading(
             img,
-            "把数字摊在桌上，差距一目了然",
+            "摊在桌上，差距一目了然",
             "一目了然",
-            "2026 年单资产 vs 组合：波动降幅最高超七成",
+            "2026 单资产 vs 组合：波动降超七成",
         )
         p1 = ease_out_cubic(min(1.0, (lt - 0.15) / 1.3))
         p2 = ease_out_cubic(min(1.0, (lt - 0.75) / 1.3))
@@ -989,13 +950,13 @@ class VideoRenderer:
             ("恒生科技", m26["hstech"]["annual_vol_pct"], C_PURPLE, False),
             ("沪深 300", m26["csi300"]["annual_vol_pct"], C_CSI, False),
             ("等权 25%×4", m26["equal_25"]["annual_vol_pct"], C_RED, False),
-            ("均衡组合(季调)", m26["balanced_q"]["annual_vol_pct"], C_GREEN, True),
+            ("均衡(季调)", m26["balanced_q"]["annual_vol_pct"], C_GREEN, True),
         ]
         self._draw_hbar_card(
             img,
-            (50, 356, W - 50, 868),
-            "2026 年化波动率（越短越稳）",
-            f"较黄金降 {vol_drop:.1f}%",
+            (MARGIN_X, 356, W - MARGIN_X, 868),
+            "年化波动率（越短越稳）",
+            f"降 {vol_drop:.1f}%",
             C_GREEN,
             vol_items,
             max_abs=35.0,
@@ -1008,12 +969,12 @@ class VideoRenderer:
             ("国内黄金", m26["gold"]["max_drawdown_pct"], C_GOLD, False),
             ("沪深 300", m26["csi300"]["max_drawdown_pct"], C_CSI, False),
             ("等权 25%×4", m26["equal_25"]["max_drawdown_pct"], C_RED, False),
-            ("均衡组合(季调)", m26["balanced_q"]["max_drawdown_pct"], C_GREEN, True),
+            ("均衡(季调)", m26["balanced_q"]["max_drawdown_pct"], C_GREEN, True),
         ]
         self._draw_hbar_card(
             img,
-            (50, 902, W - 50, 1414),
-            "2026 最大回撤（越短越抗跌）",
+            (MARGIN_X, 902, W - MARGIN_X, 1414),
+            "最大回撤（越短越抗跌）",
             "锁进个位数",
             C_RED,
             mdd_items,
@@ -1023,15 +984,16 @@ class VideoRenderer:
         )
 
         d = ImageDraw.Draw(img)
-        d.text((W // 2, 1446), "注：2026 上证国债年化波动率 0.6%、最大回撤 -0.2%，与股票低相关互补", font=get_font(22, bold=False), fill=C_MUTED, anchor="mm")
+        note_txt = f"注：国债波动 {r1(m26['gov_bond']['annual_vol_pct']):.1f}%、回撤 {r1(m26['gov_bond']['max_drawdown_pct']):.1f}%，低相关互补"
+        d.text((W // 2, 1448), note_txt, font=fit_font(d, note_txt, INNER_W, 24, 19, False), fill=C_MUTED, anchor="mm")
 
     def _scene_06(self, img: Image.Image, sidx: int, n_sc: int, lt: float, dur: float, m2y: dict) -> None:
-        draw_header(img, sidx, n_sc, "两年周期反转彩蛋")
+        draw_header(img, sidx, n_sc, "两年周期反转")
         draw_scene_heading(
             img,
-            "拉长两年看：配债没耽误赚钱",
+            "拉长两年：配债没耽误赚钱",
             "没耽误赚钱",
-            "2025—2026 完整周期 + 8 个金色季度再平衡节点",
+            "2025—2026 + 8 次金色季度再平衡节点",
         )
         navs = self.market["y2025_2026"]["nav100"]
         dates = self.market["y2025_2026"]["dates"]
@@ -1048,7 +1010,7 @@ class VideoRenderer:
         ]
         render_line_chart_card(
             img,
-            (50, 344, W - 50, 1188),
+            (MARGIN_X, 344, W - MARGIN_X, 1180),
             dates=dates,
             series_cfg=series,
             y_bounds=(68, 210),
@@ -1056,88 +1018,90 @@ class VideoRenderer:
             draw_progress=draw_p,
             date_label_mode="2Y",
             rebalance_events=rebal,
-            chart_title="2025–2026 两年周期（金色圆点=季度再平衡）",
+            chart_title="2025–2026（金点=季度再平衡）",
         )
 
-        # Bottom summary comparison cards
         bq = m2y["balanced_q"]
         bb = m2y["balanced_bh"]
         bonus = bq["return_pct"] - bb["return_pct"]
         dd_save = abs(bb["max_drawdown_pct"]) - abs(bq["max_drawdown_pct"])
 
-        draw_round_card(img, (50, 1220, W - 50, 1456), radius=22, fill=C_GOLD_SOFT, outline=C_GOLD, outline_w=2)
+        draw_round_card(img, (MARGIN_X, 1212, W - MARGIN_X, 1456), radius=22, fill=C_GOLD_SOFT, outline=C_GOLD, outline_w=2)
         d = ImageDraw.Draw(img)
-        d.text((84, 1254), "● 金色彩蛋：季度再平衡帮你在高位自动止盈", font=get_font(26, bold=True), fill=(122, 82, 16))
+        d.text((W // 2, 1252), "季度再平衡：高位自动止盈，低位纪律补回", font=get_font(27, bold=True), fill=(122, 82, 16), anchor="mm")
         cols = [
-            ("沪深300(2年)", f"{m2y['csi300']['return_pct']:+.1f}%", C_CSI),
-            ("上证国债(2年)", f"{m2y['gov_bond']['return_pct']:+.1f}%", C_BOND),
-            ("均衡·不调仓", f"{bb['return_pct']:+.1f}%", C_MUTED),
-            ("均衡·季调", f"{bq['return_pct']:+.1f}%", C_GREEN),
+            ("沪深300", f"{r1(m2y['csi300']['return_pct']):+.1f}%", C_CSI),
+            ("上证国债", f"{r1(m2y['gov_bond']['return_pct']):+.1f}%", C_BOND),
+            ("不调仓", f"{r1(bb['return_pct']):+.1f}%", C_MUTED),
+            ("季调组合", f"{r1(bq['return_pct']):+.1f}%", C_GREEN),
         ]
-        cw = 216
+        mc_w = 204
         for i, (lab, val, col) in enumerate(cols):
-            cx0 = 76 + i * (cw + 18)
-            draw_round_card(img, (cx0, 1296, cx0 + cw, 1396), radius=14, fill=C_CARD, outline=col if i == 3 else C_BORDER, outline_w=3 if i == 3 else 1, shadow=False)
+            cx0 = MARGIN_X + 24 + i * (mc_w + 18)
+            draw_round_card(img, (cx0, 1288, cx0 + mc_w, 1392), radius=14, fill=C_CARD, outline=col if i == 3 else C_BORDER, outline_w=3 if i == 3 else 1, shadow=False)
             d = ImageDraw.Draw(img)
-            d.text((cx0 + cw // 2, 1326), lab, font=get_font(20, bold=False), fill=C_MUTED, anchor="mm")
-            d.text((cx0 + cw // 2, 1366), val, font=get_font(34, bold=True), fill=col, anchor="mm")
-        d.text((W // 2, 1428), f"季度再平衡多留 +{r1(bonus):.1f}% 收益，最大回撤再少 {r1(dd_save):.1f} 个百分点（锁在 {r1(bq['max_drawdown_pct']):.1f}%）", font=get_font(22, bold=True), fill=C_GREEN, anchor="mm")
+            d.text((cx0 + mc_w // 2, 1318), lab, font=get_font(23, bold=False), fill=C_MUTED, anchor="mm")
+            d.text((cx0 + mc_w // 2, 1360), val, font=get_font(36, bold=True), fill=col, anchor="mm")
+        sum_txt = f"多留 +{r1(bonus):.1f}% 收益，回撤再少 {r1(dd_save):.1f} 个百分点（锁在 {r1(bq['max_drawdown_pct']):.1f}%）"
+        d.text((W // 2, 1426), sum_txt, font=fit_font(d, sum_txt, INNER_W - 48, 24, 19, True), fill=C_GREEN, anchor="mm")
 
     def _scene_07(self, img: Image.Image, sidx: int, n_sc: int, lt: float, prog: float) -> None:
-        draw_header(img, sidx, n_sc, "行动清单与收尾")
+        draw_header(img, sidx, n_sc, "3 句话总结")
         draw_scene_heading(
             img,
             "资产配置，记住这 3 句话",
             "这 3 句话",
-            "不赌明年谁涨第一，稳稳做 80 分投资者",
+            "不赌明年谁第一，稳稳睡得着",
         )
 
-        # 3 checklist cards
         items = [
-            ("1", "纯债压舱稳心态", "给低波动纯债留够核心比例，遇股市回调才能睡得着、拿得住。", C_BOND),
-            ("2", "认清相关性做真分散", "恒生与 A 股相关性达 0.60，需靠纯债、红利与黄金真正互补。", C_BLUE),
-            ("3", "定期再平衡管住手", "涨多自动止盈、跌深纪律补回，用规则对抗追涨杀跌的人性。", C_GREEN),
+            ("1", "纯债压舱稳心态", "给低波动纯债留足核心比例，回调拿得住。", C_BOND),
+            ("2", "认清相关做真分散", "恒生与 A 股相关性 0.60，需债与黄金互补。", C_BLUE),
+            ("3", "定期再平衡管住手", "涨多止盈、跌深补回，用规则对抗追涨杀跌。", C_GREEN),
         ]
         y = 356
         for idx, (num, title, desc, col) in enumerate(items):
             ti = ease_out_cubic((lt - idx * 0.25) / 0.5)
             yo = int((1.0 - ti) * 30)
-            draw_round_card(img, (54, y + yo, W - 54, y + 158 + yo), radius=20, fill=C_CARD, outline=C_BORDER, outline_w=2)
+            draw_round_card(img, (MARGIN_X, y + yo, W - MARGIN_X, y + 162 + yo), radius=20, fill=C_CARD, outline=C_BORDER, outline_w=2)
             d = ImageDraw.Draw(img)
-            d.ellipse((86, y + 46 + yo, 152, y + 112 + yo), fill=blend_rgba(col, C_CARD, 0.14), outline=col, width=3)
-            d.text((119, y + 79 + yo), num, font=get_font(34, bold=True), fill=col, anchor="mm")
-            d.text((178, y + 42 + yo), title, font=get_font(32, bold=True), fill=col)
-            d.text((178, y + 96 + yo), desc, font=get_font(23, bold=False), fill=C_MUTED)
-            y += 182
+            d.ellipse((MARGIN_X + 32, y + 48 + yo, MARGIN_X + 98, y + 114 + yo), fill=blend_rgba(col, C_CARD, 0.14), outline=col, width=3)
+            d.text((MARGIN_X + 65, y + 81 + yo), num, font=get_font(36, bold=True), fill=col, anchor="mm")
+            d.text((MARGIN_X + 124, y + 40 + yo), title, font=get_font(34, bold=True), fill=col)
+            d.text((MARGIN_X + 124, y + 98 + yo), desc, font=fit_font(d, desc, INNER_W - 156, 27, 21, False), fill=C_MUTED)
+            y += 188
 
-        # Vintage bus ticket closing card (zero forbidden terms)
-        tx0, ty0, tx1, ty1 = 54, 938, W - 54, 1424
+        # Clean full-width poll ticket (NO giant waving sloth!)
+        tx0, ty0, tx1, ty1 = MARGIN_X, 956, W - MARGIN_X, 1418
         d = ImageDraw.Draw(img)
         d.rounded_rectangle((tx0, ty0, tx1, ty1), radius=26, fill=(251, 247, 236), outline=C_GREEN, width=3)
-        # Ticket side notches
         for nx in (tx0, tx1):
-            d.ellipse((nx - 20, (ty0 + ty1) // 2 - 20, nx + 20, (ty0 + ty1) // 2 + 20), fill=C_PAPER, outline=C_GREEN, width=3)
-        # Animated aman_guide overlaid post-cache
-        d = ImageDraw.Draw(img)
-        d.text((366, 1002), "80号慢巴士 · 车厢投票", font=get_font(24, bold=True), fill=C_GOLD)
-        d.line([(366, 1040), (636, 1040)], fill=C_GOLD, width=2)
-        d.text((366, 1068), "给你 10 万做 2027 配置", font=get_font(38, bold=True), fill=C_INK)
-        d.text((366, 1122), "你会把几成放进债券里？", font=get_font(38, bold=True), fill=C_GREEN)
+            d.ellipse((nx - 18, (ty0 + ty1) // 2 - 18, nx + 18, (ty0 + ty1) // 2 + 18), fill=C_PAPER, outline=C_GREEN, width=3)
+
+        # Tiny subtle 80 brand seal
+        d.ellipse((tx0 + 46, ty0 + 42, tx0 + 92, ty0 + 88), fill=C_GREEN)
+        d.text((tx0 + 69, ty0 + 65), "80", font=get_font(22, bold=True), fill=C_CARD, anchor="mm")
+        d.text((tx0 + 108, ty0 + 65), "互动投票", font=get_font(26, bold=True), fill=C_GOLD, anchor="lm")
+        d.line([(tx0 + 46, ty0 + 104), (tx1 - 46, ty0 + 104)], fill=C_GRID, width=2)
+
+        d.text((W // 2, ty0 + 162), "给你 10 万做 2027 配置", font=get_font(44, bold=True), fill=C_INK, anchor="mm")
+        d.text((W // 2, ty0 + 226), "你会把几成放进债券里？", font=get_font(44, bold=True), fill=C_GREEN, anchor="mm")
 
         opts = [
             ("① 5 成稳健派", C_GREEN),
             ("② 3 成均衡派", C_BLUE),
             ("③ 全仓进攻派", C_RED),
         ]
-        ox = 366
-        for label, col in opts:
-            ow = int(d.textlength(label, font=get_font(23, bold=True))) + 32
-            d.rounded_rectangle((ox, 1200, ox + ow, 1254), radius=12, fill=blend_rgba(col, C_CARD, 0.14), outline=col, width=2)
-            d.text((ox + ow // 2, 1227), label, font=get_font(23, bold=True), fill=col, anchor="mm")
-            ox += ow + 14
+        f_opt = get_font(27, bold=True)
+        opt_ws = [int(d.textlength(lbl, font=f_opt)) + 36 for lbl, _ in opts]
+        total_ow = sum(opt_ws) + 20 * (len(opts) - 1)
+        ox = (W - total_ow) // 2
+        for (label, col), ow in zip(opts, opt_ws):
+            d.rounded_rectangle((ox, ty0 + 286, ox + ow, ty0 + 348), radius=14, fill=blend_rgba(col, C_CARD, 0.14), outline=col, width=2)
+            d.text((ox + ow // 2, ty0 + 317), label, font=f_opt, fill=col, anchor="mm")
+            ox += ow + 20
 
-        d.text((366, 1298), "评论区敲数字聊聊你的配置想法 →", font=get_font(25, bold=True), fill=C_MUTED)
-        d.text((366, 1348), "做 80 分投资者，过满分生活", font=get_font(24, bold=False), fill=C_FAINT)
+        d.text((W // 2, ty0 + 404), "评论区敲数字聊聊你的想法 →", font=get_font(27, bold=True), fill=C_MUTED, anchor="mm")
 
     def get_active_subtitle(self, t: float) -> str:
         for sc in self.timeline["scenes"]:
@@ -1149,7 +1113,6 @@ class VideoRenderer:
     def render_at_time(self, t: float) -> Image.Image:
         scenes = self.timeline["scenes"]
         total_dur = self.timeline["total_duration"]
-        # Find active scene
         sidx = len(scenes) - 1
         for i, sc in enumerate(scenes):
             if sc["start"] <= t < sc["end"]:
@@ -1158,14 +1121,12 @@ class VideoRenderer:
         sc = scenes[sidx]
         frame = self.render_scene_frame(sc["id"], sidx, t - sc["start"], sc["duration"])
 
-        # Smooth cross-fade transition with previous scene
         if sidx > 0 and (t - sc["start"]) < TRANSITION_SEC:
             prev_sc = scenes[sidx - 1]
             alpha = ease_in_out((t - sc["start"]) / TRANSITION_SEC)
             prev_frame = self.render_scene_frame(prev_sc["id"], sidx - 1, prev_sc["duration"], prev_sc["duration"])
             frame = Image.blend(prev_frame, frame, alpha)
 
-        # Draw subtitle & footer on top so they remain razor sharp across fades
         draw_subtitle_bar(frame, self.get_active_subtitle(t))
         draw_footer(frame, t / max(total_dur, 0.01))
         return frame
@@ -1175,9 +1136,8 @@ def render_previews(vr: VideoRenderer) -> None:
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
     scenes = vr.timeline["scenes"]
 
-    # Extra Flow full-bleed hook & seasons bridge previews
     extra_shots = [
-        ("scene_01_intro", 3.5),
+        ("scene_01_intro", 3.2),
         ("scene_06_seasons", scenes[5]["start"] + vr.s6_split * 0.78),
     ]
     for name, t in extra_shots:
@@ -1199,34 +1159,6 @@ def render_previews(vr: VideoRenderer) -> None:
         print(f"  Preview saved -> {out} (t={t:.2f}s)")
 
 
-def encode_mp4(vr: VideoRenderer, audio_path: Path, out_mp4: Path, total_frames: int) -> None:
-    cmd = [
-        "ffmpeg", "-y", "-loglevel", "error",
-        "-f", "rawvideo", "-vcodec", "rawvideo",
-        "-s", f"{W}x{H}", "-pix_fmt", "rgb24", "-r", str(FPS),
-        "-i", "-",
-        "-i", str(audio_path),
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-        "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-        "-c:a", "copy", "-shortest",
-        str(out_mp4),
-    ]
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    assert proc.stdin is not None
-    try:
-        for f in range(total_frames):
-            t = f / FPS
-            frame = vr.render_at_time(t)
-            proc.stdin.write(frame.tobytes())
-            if f % 300 == 0 or f == total_frames - 1:
-                print(f"    Frame {f + 1}/{total_frames} ({(f + 1) / total_frames * 100:.1f}%)")
-        proc.stdin.close()
-    finally:
-        ret = proc.wait()
-        if ret != 0:
-            raise RuntimeError(f"ffmpeg failed with code {ret}")
-
-
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--preview-only", action="store_true")
@@ -1234,16 +1166,20 @@ def main() -> None:
 
     vr = VideoRenderer()
     if args.preview_only:
-        print("Rendering 7 preview keyframes...")
+        print("Rendering V2 preview keyframes...")
         render_previews(vr)
         return
 
     DIST_DIR.mkdir(parents=True, exist_ok=True)
+    # Save synced poster directly from the new Data-First opening hook (t=3.2s)
+    poster_path = DIST_DIR / "poster.jpg"
+    vr.render_at_time(3.2).save(poster_path, format="JPEG", quality=92)
+    print(f"Saved poster -> {poster_path}")
+
     total_dur = vr.timeline["total_duration"]
     total_frames = int(math.ceil(total_dur * FPS))
-    print(f"Rendering full video: {W}x{H} @ {FPS}fps, {total_dur:.2f}s ({total_frames} frames)")
+    print(f"Rendering full V2 video: {W}x{H} @ {FPS}fps, {total_dur:.2f}s ({total_frames} frames)")
 
-    # Render main video once as silent H.264 stream, then fast-mux both audio masters!
     video_only = DIST_DIR / "_video_silent.mp4"
     cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
@@ -1266,7 +1202,6 @@ def main() -> None:
     if proc.wait() != 0:
         raise RuntimeError("Video encoding failed")
 
-    # Fast-mux two deliverables (stream copy video -> instantaneous & lossless)
     main_mp4 = DIST_DIR / "asset-allocation-2026-vertical.mp4"
     bgm_mp4 = DIST_DIR / "asset-allocation-2026-bgm-only.mp4"
     for audio_file, out_mp4 in [
@@ -1285,7 +1220,7 @@ def main() -> None:
         print(f"Muxed -> {out_mp4} ({size_mb:.2f} MB)")
 
     video_only.unlink(missing_ok=True)
-    print("ALL VIDEO DELIVERABLES DONE.")
+    print("ALL V01 V2 VIDEO DELIVERABLES DONE.")
 
 
 if __name__ == "__main__":
