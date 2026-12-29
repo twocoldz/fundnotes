@@ -512,8 +512,8 @@ def build_generation_prompts(
 
 {plan_section}
 
-3. `slides.json` 必须严格兼容模板 `templates/style-c-notebook.html`（V2.1 默认 5 页精华版 + 上下居中聚焦 + 76×88px 安全边距）：
-   - **默认共 5 页精华卡片**（题材确需展开时最多 6 页，避免凑页留白）：第 1 页必须是 `cover`（顶栏自动带左上角 `80` Logo），最后 1 页必须是 `cta`，中间 3 页（或 4 页）合理搭配 `formula_calc` / `table` / `grid_notes` / `cards` / `spectrum`。
+3. `slides.json` 必须严格兼容模板 `templates/style-c-notebook.html`（V2.1 标准 7 页版 + 上下居中聚焦 + 76×88px 安全边距）：
+   - **默认共 7 页标准卡片**（题材偏轻时可为 6 页，确保干货完整不缺失）：第 1 页必须是 `cover`（顶栏自动带左上角 `80` Logo），最后 1 页必须是 `cta`，中间 5 页（或 4 页）合理搭配 `formula_calc` / `cards` / `table` / `grid_notes` / `spectrum`。
    - `mascot` 只能从以下值中选择：`bus_hero`（封面居中舞台下方小锚点）、`sloth_pointing`、`sloth_tea_calm`、`sloth_ticket_guide`、`none`（数据/结论页可隐藏吉祥物降低干扰）。
    - **V2.1 大白话减法 & 硬性字数预算**（防止 1080×1440px 大字号溢出、也保持画面饱满不空洞）：
      - 先说人话再放术语；用金额/体感举例子，少堆专业黑话；**禁止副标题 + summary + callout + 底部批注四层重复复读**（不需要的 `subtitle` / `roleBadge` / `callout` / `conductorNote` 可直接留空）。
