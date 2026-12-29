@@ -1,0 +1,281 @@
+{
+  "meta": {
+    "brandName": "80号慢巴士",
+    "seriesTag": "Vol.20 · 持仓体检"
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "title": "经理离任、漂移咋办？\n半年体检 ==红黄绿== 清单",
+      "subtitle": "Season 3 收官 · 学会科学决定“留还是换”",
+      "mascot": "bus_hero",
+      "coverPoints": [
+        { "label": "先分清“市场跌”还是“基金变质”", "color": "#B04E3E" },
+        { "label": "1 张红黄绿表，决定留还是换", "color": "#2C5545" },
+        { "label": "指数基换经理无妨，别慌着卖", "color": "#4A657A" }
+      ],
+      "footerRight": "右滑看图解 →"
+    },
+    {
+      "type": "cards",
+      "title": "==正常波动== vs [[基金变质]]",
+      "subtitle": "跌了不可怕，可怕的是在低谷卖错了好资产",
+      "cards": [
+        {
+          "title": "正常波动（逻辑未破）",
+          "roleBadge": "绿灯 · 继续持有",
+          "color": "#2C5545",
+          "summary": "大盘和同类一起回调，基金本身仍守着纪律。",
+          "bullets": [
+            "**随市同跌**：跌幅与跟踪基准或同类接近。",
+            "**人稳风稳**：经理没换，重仓行业未漂移。",
+            "**规模健康**：远离 5000 万线，费率透明合理。"
+          ]
+        },
+        {
+          "title": "基金变质（底层变了）",
+          "roleBadge": "红灯 · 冷静评估",
+          "color": "#B04E3E",
+          "summary": "当初买入的理由消失，不再匹配原来的定位。",
+          "bullets": [
+            "**核心换人**：主动基主力离任，新手接手待验。",
+            "**严重漂移**：说好红利稳健，跑去追热点题材。",
+            "**触发预警**：规模连破红线，或长期掉队同类。"
+          ]
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "管住手的第一步：**只在“变质”时动刀，不在“波动”时割肉**。"
+      }
+    },
+    {
+      "type": "formula_calc",
+      "title": "3 个高频纠结：==留还是换==？",
+      "subtitle": "遇到突发消息先别急着点赎回，套进规则判一遍",
+      "formulaLabel": "换仓决策前提",
+      "formula": "换仓前提 = 基金变质 + 算清赎回摩擦",
+      "scenarioNote": "结合持有天数与赎回费台阶（见 Vol.02）综合评估。",
+      "comparisons": [
+        {
+          "horizon": "经理离任",
+          "days": "公告人员变更",
+          "aLabel": "主动权益基",
+          "aValue": "黄 / 红灯",
+          "aDetail": "看接任者过往风格",
+          "aColor": "#B04E3E",
+          "cLabel": "纯宽基指数",
+          "cValue": "基本绿灯",
+          "cDetail": "按规则买，影响极小",
+          "cColor": "#2C5545",
+          "winner": "c",
+          "verdict": "先看品类",
+          "verdictColor": "#2C5545"
+        },
+        {
+          "horizon": "半年跌 15%",
+          "days": "账面浮亏变大",
+          "aLabel": "随大盘同跌",
+          "aValue": "正常绿灯",
+          "aDetail": "与基准偏离不大",
+          "aColor": "#2C5545",
+          "cLabel": "逆市持续大跌",
+          "cValue": "红灯排查",
+          "cDetail": "查漂移与重仓踩雷",
+          "cColor": "#B04E3E",
+          "winner": "a",
+          "verdict": "别瞎割肉",
+          "verdictColor": "#8B6220"
+        },
+        {
+          "horizon": "规模缩水",
+          "days": "资金持续流出",
+          "aLabel": "连破 5,000 万",
+          "aValue": "红灯预警",
+          "aDetail": "面临清盘与费摊薄",
+          "aColor": "#B04E3E",
+          "cLabel": "宽基 > 10 亿",
+          "cValue": "绿灯安心",
+          "cDetail": "流动性充裕无妨",
+          "cColor": "#2C5545",
+          "winner": "c",
+          "verdict": "防清盘坑",
+          "verdictColor": "#B04E3E"
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "纯指数基金换经理就跟**地铁换司机**一样，轨道不会改。"
+      }
+    },
+    {
+      "type": "table",
+      "title": "[[一表体检]]：半年红黄绿处置表",
+      "subtitle": "对照这 4 项打灯，不再靠涨跌情绪做决定",
+      "headers": [
+        { "label": "体检项", "width": "19%" },
+        { "label": "绿灯 · 继续拿", "width": "27%" },
+        { "label": "黄灯 · 放观察", "width": "27%" },
+        { "label": "红灯 · 评估换", "width": "27%" }
+      ],
+      "rows": [
+        {
+          "cells": [
+            { "pill": "基金经理", "pillStyle": "solid", "bg": "#4A657A" },
+            { "strong": "未变 / 指数基", "sub": "策略保持延续", "color": "#2C5545" },
+            { "strong": "增聘新经理", "sub": "观察 1~2 季" },
+            { "strong": "主力彻底离任", "sub": "新任风格不符" }
+          ]
+        },
+        {
+          "cells": [
+            { "pill": "持仓风格", "pillStyle": "solid", "bg": "#2C5545" },
+            { "strong": "言行一致", "sub": "贴合基准定位", "color": "#2C5545" },
+            { "strong": "轻度跨行业", "sub": "持续跟踪季报" },
+            { "strong": "严重风格漂移", "sub": "变相押注题材" }
+          ]
+        },
+        {
+          "cells": [
+            { "pill": "基金规模", "pillStyle": "solid", "bg": "#A97A32" },
+            { "strong": "处在甜点区", "sub": "远离清盘红线", "color": "#2C5545" },
+            { "strong": "逼近 2 亿或膨胀", "sub": "留意净申赎趋势" },
+            { "strong": "连破 5,000 万", "sub": "或发起式未达标" }
+          ]
+        },
+        {
+          "cells": [
+            { "pill": "费率业绩", "pillStyle": "solid", "bg": "#B04E3E" },
+            { "strong": "费低紧跟基准", "sub": "同类表现靠前", "color": "#2C5545" },
+            { "strong": "短期略微落后", "sub": "看 1~2 季修复" },
+            { "strong": "长年大幅跑输", "sub": "高费且无真超额" }
+          ]
+        }
+      ],
+      "goldenRule": "换仓前必查 **持有天数与赎回费台阶**（如 7 天 1.5%、满 180 天/1 年），少交冤枉费。",
+      "conductorNote": {
+        "mascot": "sloth_pointing",
+        "speaker": "阿慢车长",
+        "text": "黄灯不是立刻卖，先记下来**等下份季报再复核**。"
+      }
+    },
+    {
+      "type": "grid_notes",
+      "title": "半年体检最易踩的 ==4 个坑==",
+      "notes": [
+        {
+          "title": "把正常回调当基金变质",
+          "body": "大盘普跌时跟着跌 15%，**这是市场贝塔不是变质**，情绪割肉最易卖在低点。",
+          "footTag": "先对比同类基准",
+          "color": "#B04E3E"
+        },
+        {
+          "title": "纯指数换经理急着清仓",
+          "body": "被动指数严格按编制买股票，**经理离任几乎不影响跟踪**，别白交一笔赎回费。",
+          "footTag": "被动基看跟踪差",
+          "color": "#4A657A"
+        },
+        {
+          "title": "差几天免赎就急着换",
+          "body": "没核对持有天数，**差几天满免赎台阶就下单**，白白把收益交给交易费用。",
+          "footTag": "先查赎回费台阶",
+          "color": "#A97A32"
+        },
+        {
+          "title": "卖旧基立刻追当红冠军",
+          "body": "刚把冷门基砍在地板，**转身冲进近 1 年涨幅榜第一**，极易两头挨巴掌。",
+          "footTag": "换去定位清晰基",
+          "color": "#2C5545"
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "定期体检的意义是**减少临时冲动**，不是找借口频繁换仓。"
+      }
+    },
+    {
+      "type": "spectrum",
+      "title": "30 秒抄作业：半年体检 ==4 步流程==",
+      "items": [
+        {
+          "name": "定好体检日（3 月 / 8 月底）",
+          "tag": "年报与中报披露完后",
+          "color": "#2C5545",
+          "desc": "一年只做 2 次深度体检，平时少盯盘。",
+          "decisionStamp": "定好闹钟",
+          "stampColor": "#2C5545"
+        },
+        {
+          "name": "逐只对照红黄绿打灯",
+          "tag": "经理 / 风格 / 规模 / 业绩",
+          "color": "#4A657A",
+          "desc": "绿灯继续拿，黄灯进观察，红灯重点评。",
+          "decisionStamp": "理性打灯",
+          "stampColor": "#4A657A"
+        },
+        {
+          "name": "算清持有天数与费率",
+          "tag": "查免赎台阶与替代标的",
+          "color": "#A97A32",
+          "desc": "差几天免赎先等等，确认新标的更好再换。",
+          "decisionStamp": "算清摩擦",
+          "stampColor": "#8B6220"
+        },
+        {
+          "name": "写下一句话留换理由",
+          "tag": "记录初心，方便半年后回看",
+          "color": "#B04E3E",
+          "desc": "写清楚为什么留或换，帮自己戒掉情绪。",
+          "decisionStamp": "留档复盘",
+          "stampColor": "#B04E3E"
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "Season 3 指标体检篇圆满收官——**下一站开启资产配置实战**。"
+      }
+    },
+    {
+      "type": "cta",
+      "title": "按规则留或换，告别 ==情绪化调仓==",
+      "subtitle": "一年体检 2 次，把时间留给真正重要的生活",
+      "appTitle": "八十分记账 · 半年体检备忘",
+      "appSubtitle": "纯本地记账优先 · 支持一键隐藏金额",
+      "appFeatures": [
+        { "title": "买入初心回溯", "desc": "体检时对照最初为何买下它" },
+        { "title": "持有天数提醒", "desc": "卖出前冷静核对赎回费台阶" },
+        { "title": "操作动机胶囊", "desc": "记录留换理由防冲动反复" }
+      ],
+      "nextEpisode": "下期预告：**Vol.21《“四笔钱”家庭资产桶实操：3 套模板横评》**",
+      "xhsTitle": "按规则留或换，告别 ==情绪化调仓==",
+      "xhsSubtitle": "一年体检 2 次，把时间留给真正重要的生活",
+      "xhsCardTitle": "半年体检 3 步",
+      "xhsCardSubtitle": "",
+      "xhsChecklist": [
+        { "title": "① 一年固定查 2 次", "desc": "年报（3 月底）与中报（8 月底）后" },
+        { "title": "② 红黄绿分档处理", "desc": "只给变质亮红灯，别把波动当变质" },
+        { "title": "③ 算清费率写理由", "desc": "先看免赎天数，留档记录不追冠军" }
+      ],
+      "wechatTicket": {
+        "subtleLabel": "附：八十分记账 · 免费网页版",
+        "qrCaption": "eightypoints.ai.studio"
+      },
+      "xhsTicket": {
+        "hideMascot": true,
+        "kicker": "存下备用",
+        "headline": "你多久给持仓做一次全面体检？",
+        "bullets": [
+          "① 每天盯盘，总忍不住想操作",
+          "② 每季或半年定时复盘一次",
+          "③ 买完就放着，几乎从不体检"
+        ],
+        "question": "评论区敲 1 / 2 / 3 聊聊你的节奏～"
+      },
+      "disclaimer": "仅作基金通识科普，不构成任何投资建议，市场有风险，投资需谨慎。"
+    }
+  ]
+}

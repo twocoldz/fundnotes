@@ -8,7 +8,7 @@
 
 **80号慢巴士** 是一套以 **霞鹜文楷（LXGW WenKai）轻手绘方格手账** 为视觉载体的基金通识与理性养基分享项目，与网页版记账工具 **八十分记账（[`https://eightypoints.ai.studio/`](https://eightypoints.ai.studio/)）** 深度咬合：
 
-1. **内容反哺工具**：规划全 **30 期** 系列科普，目前已上线/完成样稿 **`Vol.01`–`Vol.15`** 与特别篇 **`SP.01`–`SP.05`**（其中 **`Vol.01`–`Vol.12`**、特别篇 **`SP.01`–`SP.02` / `SP.05`** 及视频 **`V01`–`V02`** 已发布），每期拆解一个真实的养基认知误区或最新监管规则，自然对应到「八十分记账」的**四笔钱分桶、7 大类资产视图、费率成本汇总（`R = A + B - C`）、XIRR 真实年化**与**买入初心记录**。
+1. **内容反哺工具**：规划全 **30 期** 系列科普，目前已上线/完成样稿 **`Vol.01`–`Vol.20`** 与特别篇 **`SP.01`–`SP.05`**（其中 **`Vol.01`–`Vol.12`**、特别篇 **`SP.01`–`SP.02` / `SP.05`** 及视频 **`V01`–`V02`** 已发布），每期拆解一个真实的养基认知误区或最新监管规则，自然对应到「八十分记账」的**四笔钱分桶、7 大类资产视图、费率成本汇总（`R = A + B - C`）、XIRR 真实年化**与**买入初心记录**。
 2. **双平台合规隔离**：
    - **微信贴图（`dist/wechat/`）**：尾页展示「八十分记账」网页版功能介绍、Logo 与高清二维码（直达 `https://eightypoints.ai.studio/`），读者扫码或浏览器打开即可使用（纯本地存储优先、无需下载安装）。
    - **小红书图文（`dist/xhs/`）**：彻底剥离产品名（「八十分记账」/ Logo 文字）、二维码、外部网址及跨平台导流词，P7 尾页自动切换为纯干货 **「80号慢巴士 · 本期行动清单」**，`copy-xhs.md` 仅分享纯方法论与手工复盘思路，规避平台软广与导流限流。
@@ -56,6 +56,11 @@ fundnotes/
     ├── 013-etf-vs-feeder-fund/            # Vol.13：场内 ETF vs 场外联接基金 1 万元实算
     ├── 014-enhanced-index-vs-plain-index/ # Vol.14：指数增强 vs 纯宽基 5 年复利实算
     ├── 015-risk-metrics-mdd-sharpe-vol/   # Vol.15：最大回撤 / 夏普 / 波动率说人话横评
+    ├── 016-fund-scale-sweet-spot/         # Vol.16：基金规模甜点区红绿灯（5000万 vs 百亿）
+    ├── 017-read-quarterly-report/         # Vol.17：3 分钟读懂基金季报 4 大必看模块
+    ├── 018-valuation-pe-pb-erp/           # Vol.18：PE / PB / 股债性价比与低 PE 陷阱
+    ├── 019-spot-fake-diversification/     # Vol.19：3 招揪出伪分散与实仓体检表
+    ├── 020-portfolio-health-checkup/      # Vol.20：半年持仓体检红黄绿清单（Season 3 收官）
     ├── sp01-dividend-index-rule-update/   # SP.01：上证红利 2026.12.14 规则修订（已发布）
     ├── sp02-personal-pension-year-end/    # SP.02：个人养老金年底闲聊（已发布 · 高表现）
     ├── sp03-morningstar-2026-investor-experience/ # SP.03：晨星 2026 报告精读（上）
@@ -106,7 +111,11 @@ python3 scripts/build_showcase.py
 | [Vol.13](posts/013-etf-vs-feeder-fund/notes.md) | 场内 ETF vs 场外联接基金：1 万元实算差多少钱？渠道、溢价与定投二选一 | 品类深潜与指数进阶 | **已完成 · 待发布** |
 | [Vol.14](posts/014-enhanced-index-vs-plain-index/notes.md) | 指数增强 vs 纯宽基：收更贵管理费，真能稳赚超额（Alpha）吗？ | 品类深潜与指数进阶 | **已完成 · 待发布** |
 | [Vol.15](posts/015-risk-metrics-mdd-sharpe-vol/notes.md) | 别只看近 1 年涨幅！3 个说人话风控指标横评（回撤 / 夏普 / 波动率） | 看懂指标与持仓体检 | **已完成 · 待发布** |
-| `Vol.16`–`Vol.20` | 基金规模甜点区 / 3 分钟读季报 / PE·PB 估值 / 识破伪分散 / 半年体检 | 看懂指标与持仓体检 | 规划中 |
+| [Vol.16](posts/016-fund-scale-sweet-spot/notes.md) | 基金规模“甜点区”红绿灯：5000 万清盘线 vs 百亿船大难掉头 | 看懂指标与持仓体检 | **已完成 · 待发布** |
+| [Vol.17](posts/017-read-quarterly-report/notes.md) | 3 分钟读懂基金季报：只看这 4 个模块就能避开 90% 的踩坑盲区 | 看懂指标与持仓体检 | **已完成 · 待发布** |
+| [Vol.18](posts/018-valuation-pe-pb-erp/notes.md) | 估值百分位（PE / PB / 股债性价比）横评：为什么周期股越低 PE 越危险？ | 看懂指标与持仓体检 | **已完成 · 待发布** |
+| [Vol.19](posts/019-spot-fake-diversification/notes.md) | 买了 10 只基金还是同涨同跌？3 招揪出“伪分散”（附 Vol.05 实仓体检表） | 看懂指标与持仓体检 | **已完成 · 待发布** |
+| [Vol.20](posts/020-portfolio-health-checkup/notes.md) | 经理离任、漂移与清盘预警：半年持仓体检 3 档红黄绿清单 | 看懂指标与持仓体检 | **已完成 · 待发布** |
 | `Vol.21`–`Vol.25` | 四笔钱实操 / 股债低相关性 / 黄金定位 / 养老金 Y 类与 FOF / 跨平台对账模板 | 组合配置与四笔钱 | 规划中 |
 | `Vol.26`–`Vol.30` | 微笑曲线与钝化 / 止盈与再平衡 / 亏 20% 体检法 / 正负 Gamma 行为税 / 年度复盘总索引 | 穿越牛熊与正 Gamma | 规划中 |
 

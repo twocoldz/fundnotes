@@ -1,0 +1,281 @@
+{
+  "meta": {
+    "brandName": "80号慢巴士",
+    "seriesTag": "Vol.18 · 持仓体检"
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "title": "估值别乱看：\n为何周期股 ==低 PE 更危险==？",
+      "subtitle": "选对温度计，才不会被“假便宜”骗上山顶",
+      "mascot": "bus_hero",
+      "coverPoints": [
+        { "label": "PE 看盈利速度，PB 看账面家底", "color": "#2C5545" },
+        { "label": "周期股 6 倍 PE 可能正在山顶", "color": "#B04E3E" },
+        { "label": "看 5~10 年分位，不预测短底", "color": "#4A657A" }
+      ],
+      "footerRight": "右滑看实算 →"
+    },
+    {
+      "type": "cards",
+      "title": "==PE 市盈率== vs [[PB 市净率]]",
+      "subtitle": "一个看今年赚多少钱，一个看账上有多少家底",
+      "cards": [
+        {
+          "title": "PE 市盈率（回本年数）",
+          "roleBadge": "适合盈利稳定宽基",
+          "color": "#2C5545",
+          "summary": "假设利润不变，按当前市值几年能赚回本。",
+          "bullets": [
+            "**怎么用**：适配沪深 300、消费等稳定行业。",
+            "**看分母**：利润波动剧烈时数字容易失真。",
+            "**大盲区**：亏损期无法计算，周期股反着来。"
+          ]
+        },
+        {
+          "title": "PB 市净率（家底倍数）",
+          "roleBadge": "适合重资产强周期",
+          "color": "#4A657A",
+          "summary": "总市值除以净资产，看你多花了几倍买账面家底。",
+          "bullets": [
+            "**怎么用**：适配银行、煤炭、券商、有色等。",
+            "**更抗抖**：净资产变化慢，不易被单年骗。",
+            "**大盲区**：不适合轻资产科技和高研发行业。"
+          ]
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "挑估值就像量体温：**口温表和额温表，得用在对应场景**。"
+      }
+    },
+    {
+      "type": "formula_calc",
+      "title": "低 PE 陷阱：==周期股== 3 阶段实算",
+      "subtitle": "某周期龙头示例：利润暴涨时，PE 反而显得最便宜",
+      "formulaLabel": "市盈率公式",
+      "formula": "PE（市盈率）= 公司总市值 ÷ 年度净利润",
+      "scenarioNote": "示例演示：强周期股股价与利润同起同落。",
+      "comparisons": [
+        {
+          "horizon": "寒冬低谷",
+          "days": "市值 100 亿",
+          "aLabel": "年度净利润",
+          "aValue": "2 亿元",
+          "aDetail": "全行业微利或亏本",
+          "aColor": "#59554C",
+          "cLabel": "算出 PE",
+          "cValue": "50 倍",
+          "cDetail": "看似贵，反在底部",
+          "cColor": "#2C5545",
+          "winner": "c",
+          "verdict": "反在低位",
+          "verdictColor": "#2C5545"
+        },
+        {
+          "horizon": "正常年份",
+          "days": "市值 150 亿",
+          "aLabel": "年度净利润",
+          "aValue": "10 亿元",
+          "aDetail": "供需回到均衡态",
+          "aColor": "#59554C",
+          "cLabel": "算出 PE",
+          "cValue": "15 倍",
+          "cDetail": "相对合理的常态区",
+          "cColor": "#4A657A",
+          "winner": "",
+          "verdict": "相对中性",
+          "verdictColor": "#4A657A"
+        },
+        {
+          "horizon": "景气顶点",
+          "days": "市值 300 亿",
+          "aLabel": "年度净利润",
+          "aValue": "50 亿元",
+          "aDetail": "涨价潮利润暴增",
+          "aColor": "#B04E3E",
+          "cLabel": "算出 PE",
+          "cValue": "6 倍",
+          "cDetail": "看似便宜，在山顶",
+          "cColor": "#B04E3E",
+          "winner": "",
+          "verdict": "谨防双杀",
+          "verdictColor": "#B04E3E"
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "顶点利润一旦回落，**股价与估值双杀**——这就是低 PE 陷阱。"
+      }
+    },
+    {
+      "type": "table",
+      "title": "[[一表速查]]：4 大估值温度计",
+      "subtitle": "不同行业配不同指标，别拿一把尺子量到底",
+      "headers": [
+        { "label": "指标", "width": "22%" },
+        { "label": "大白话", "width": "24%" },
+        { "label": "适合看谁", "width": "24%" },
+        { "label": "避坑提醒", "width": "30%" }
+      ],
+      "rows": [
+        {
+          "cells": [
+            { "pill": "PE 市盈率", "pillStyle": "solid", "bg": "#2C5545" },
+            { "strong": "几年赚回本", "sub": "市值 ÷ 净利润", "color": "#2C5545" },
+            { "strong": "宽基与消费", "sub": "盈利相对平稳" },
+            { "strong": "别抄强周期股底", "sub": "警惕高景气假便宜" }
+          ]
+        },
+        {
+          "cells": [
+            { "pill": "PB 市净率", "pillStyle": "solid", "bg": "#4A657A" },
+            { "strong": "账面家底倍数", "sub": "市值 ÷ 净资产", "color": "#4A657A" },
+            { "strong": "重资产强周期", "sub": "银行煤炭券商有色" },
+            { "strong": "难评轻资产科技", "sub": "品牌研发不入账面" }
+          ]
+        },
+        {
+          "cells": [
+            { "pill": "股债性价比", "pillStyle": "solid", "bg": "#A97A32" },
+            { "strong": "股比债多赚", "sub": "1÷PE − 国债利率", "color": "#8B6220" },
+            { "strong": "宽基仓位参考", "sub": "辅助定股债比例" },
+            { "strong": "只指方向不定天", "sub": "别当明日涨跌信号" }
+          ]
+        },
+        {
+          "cells": [
+            { "pill": "历史百分位", "pillStyle": "solid", "bg": "#B04E3E" },
+            { "strong": "对比过去贵吗", "sub": "至少拉长 5~10 年", "color": "#B04E3E" },
+            { "strong": "和自己历史比", "sub": "不跨行业硬比高低" },
+            { "strong": "防只看 1~3 年", "sub": "短窗口容易失真" }
+          ]
+        }
+      ],
+      "goldenRule": "估值只反映**赔率高不高**，不保明天必涨，**低估常会磨底**。",
+      "conductorNote": {
+        "mascot": "sloth_pointing",
+        "speaker": "阿慢车长",
+        "text": "跨行业比 PE 没意义，**只能拿它和自己的历史比**。"
+      }
+    },
+    {
+      "type": "grid_notes",
+      "title": "看估值最易踩的 ==4 个坑==",
+      "notes": [
+        {
+          "title": "拿 PE 抄强周期底",
+          "body": "煤炭、航运、化工等在**景气顶点 PE 最低**，看着便宜冲进去最容易吃利润回落双杀。",
+          "footTag": "强周期优先看 PB",
+          "color": "#B04E3E"
+        },
+        {
+          "title": "只看近 1~3 年短分位",
+          "body": "刚好碰上单边熊市或牛市时，**1 年分位全是假低估或假高估**，至少拉长 5~10 年。",
+          "footTag": "拉长 5~10 年看",
+          "color": "#A97A32"
+        },
+        {
+          "title": "把低估当明天必涨",
+          "body": "便宜资产完全可能**在底部磨上一两年**，所以要分批攒筹码，别一把梭哈借钱抄底。",
+          "footTag": "用分批留足耐心",
+          "color": "#4A657A"
+        },
+        {
+          "title": "硬套高研发早期成长",
+          "body": "不少早期科技与医药企业**利润少甚至亏损**，用静态 PE 去量往往得出离谱数字。",
+          "footTag": "区分盈利成熟度",
+          "color": "#2C5545"
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "估值是**辅助控情绪的刹车片**，不是预测精准底部的占卜球。"
+      }
+    },
+    {
+      "type": "spectrum",
+      "title": "30 秒抄作业：4 档 ==估值温度== 用法",
+      "items": [
+        {
+          "name": "历史分位 < 20%（极低）",
+          "tag": "比过去八成时间都便宜",
+          "color": "#2C5545",
+          "desc": "先验逻辑没变质，再按计划分批耐心攒。",
+          "decisionStamp": "耐心攒筹码",
+          "stampColor": "#2C5545"
+        },
+        {
+          "name": "历史分位 20% ~ 40%",
+          "tag": "偏低舒适区 · 赔率较友好",
+          "color": "#4A657A",
+          "desc": "按原节奏正常定投，少被短期波动吓跑。",
+          "decisionStamp": "正常定投",
+          "stampColor": "#4A657A"
+        },
+        {
+          "name": "历史分位 40% ~ 70%",
+          "tag": "正常温度 · 不算便宜也不贵",
+          "color": "#A97A32",
+          "desc": "老仓拿稳少折腾，新资金看目标比例配。",
+          "decisionStamp": "拿稳不动",
+          "stampColor": "#8B6220"
+        },
+        {
+          "name": "历史分位 > 80%（偏高）",
+          "tag": "情绪容易过热 · 容错变低",
+          "color": "#B04E3E",
+          "desc": "停追高并复核仓位，按纪律分批控风险。",
+          "decisionStamp": "停追高控仓",
+          "stampColor": "#B04E3E"
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "低估多一点耐心，高估少一点冲动——**估值专治追涨杀跌**。"
+      }
+    },
+    {
+      "type": "cta",
+      "title": "看对估值温度计，少被 ==情绪带跑==",
+      "subtitle": "记住 3 步核对，不预测短底、只管好仓位节奏",
+      "appTitle": "八十分记账 · 长期配置校准",
+      "appSubtitle": "纯本地记账优先 · 支持一键隐藏金额",
+      "appFeatures": [
+        { "title": "股债比例总览", "desc": "辅助对应股债性价比控制仓位" },
+        { "title": "定投节奏追踪", "desc": "记录低位分批攒筹码的成本线" },
+        { "title": "冷静期防追高", "desc": "高热期买入前先回看最初计划" }
+      ],
+      "nextEpisode": "下期预告：**Vol.19《买 10 只基金还齐跌？3 招揪出“伪分散”》**",
+      "xhsTitle": "看对估值温度计，少被 ==情绪带跑==",
+      "xhsSubtitle": "记住 3 步核对，不预测短底、只管好仓位节奏",
+      "xhsCardTitle": "看估值 3 步",
+      "xhsCardSubtitle": "",
+      "xhsChecklist": [
+        { "title": "① 先选对指标", "desc": "宽基消费看 PE，重资产强周期看 PB" },
+        { "title": "② 拉长 5~10 年", "desc": "避开 1~3 年短窗口造成的假低估" },
+        { "title": "③ 分批配不梭哈", "desc": "低估可能磨底很久，留足闲钱与耐心" }
+      ],
+      "wechatTicket": {
+        "subtleLabel": "附：八十分记账 · 免费网页版",
+        "qrCaption": "eightypoints.ai.studio"
+      },
+      "xhsTicket": {
+        "hideMascot": true,
+        "kicker": "存下备用",
+        "headline": "买指数前，你最常看哪个温度计？",
+        "bullets": [
+          "① PE / PB 历史百分位",
+          "② 股债性价比（ERP）",
+          "③ 只看涨跌感觉，从不看估值"
+        ],
+        "question": "评论区敲 1 / 2 / 3 聊聊你的习惯～"
+      },
+      "disclaimer": "仅作基金通识科普，不构成任何投资建议，市场有风险，投资需谨慎。"
+    }
+  ]
+}

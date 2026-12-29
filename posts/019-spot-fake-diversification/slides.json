@@ -1,0 +1,281 @@
+{
+  "meta": {
+    "brandName": "80号慢巴士",
+    "seriesTag": "Vol.19 · 持仓体检"
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "title": "买 10 只基金还齐跌？\n3 招揪出 ==伪分散==",
+      "subtitle": "分散靠“底层不重样”，不靠“名字买得多”",
+      "mascot": "bus_hero",
+      "coverPoints": [
+        { "label": "买齐 300+50+A500 本质一篮子", "color": "#B04E3E" },
+        { "label": "换马甲主动基，重仓照样撞车", "color": "#A97A32" },
+        { "label": "附体检表，精简到 4~6 只精兵", "color": "#2C5545" }
+      ],
+      "footerRight": "右滑看图解 →"
+    },
+    {
+      "type": "cards",
+      "title": "==伪分散== vs [[真分散]]",
+      "subtitle": "同样投 10 万块，涨跌体感差非常远",
+      "cards": [
+        {
+          "title": "伪分散（开基金超市）",
+          "roleBadge": "数量多但同涨同跌",
+          "color": "#B04E3E",
+          "summary": "买了七八只不同名字，底层押的同一批资产。",
+          "bullets": [
+            "**重复叠买**：同一指数跨平台买了好几份。",
+            "**隐形撞车**：不同主动基前十大高度重合。",
+            "**缺减震垫**：全是股票权益，熊市一起绿。"
+          ]
+        },
+        {
+          "title": "真分散（低相关互补）",
+          "roleBadge": "东边不亮西边稳",
+          "color": "#2C5545",
+          "summary": "少量精兵横跨低相关大类，彼此缓冲波动。",
+          "bullets": [
+            "**大类互补**：股、债、现金等各司其职。",
+            "**跨市场分**：境内权益搭配适度海外资产。",
+            "**好管好算**：精简到 4~6 只一眼看清仓位。"
+          ]
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "分散看的是**跌的时候谁能顶住**，不是账单有多长。"
+      }
+    },
+    {
+      "type": "formula_calc",
+      "title": "3 种常见 ==伪分散买法== 拆穿",
+      "subtitle": "对照检查一下，你持仓里是不是躺着同款",
+      "formulaLabel": "真分散铁律",
+      "formula": "真分散 = 跨大类低相关，而非基金数量多",
+      "scenarioNote": "结合 Vol.05 宽基规则与季报前十大交叉排查。",
+      "comparisons": [
+        {
+          "horizon": "大盘叠叠乐",
+          "days": "同时买 3 只宽基",
+          "aLabel": "常见买法",
+          "aValue": "300+50+A500",
+          "aDetail": "看似买 3 条指数",
+          "aColor": "#B04E3E",
+          "cLabel": "穿透真相",
+          "cValue": "高度重合",
+          "cDetail": "核心仍是 A 股大盘",
+          "cColor": "#59554C",
+          "winner": "",
+          "verdict": "留 1 只够",
+          "verdictColor": "#B04E3E"
+        },
+        {
+          "horizon": "主动换马甲",
+          "days": "买 3 只不同名基",
+          "aLabel": "常见买法",
+          "aValue": "成长+先锋+优选",
+          "aDetail": "觉得风格不一样",
+          "aColor": "#B04E3E",
+          "cLabel": "穿透真相",
+          "cValue": "重仓撞车",
+          "cDetail": "前十大常同押赛道",
+          "cColor": "#59554C",
+          "winner": "",
+          "verdict": "翻季报验",
+          "verdictColor": "#8B6220"
+        },
+        {
+          "horizon": "全仓押权益",
+          "days": "A/港/美科技",
+          "aLabel": "常见买法",
+          "aValue": "横跨三个市场",
+          "aDetail": "以为做到全球分散",
+          "aColor": "#8B6220",
+          "cLabel": "穿透真相",
+          "cValue": "缺减震垫",
+          "cDetail": "情绪急跌时常齐跌",
+          "cColor": "#59554C",
+          "winner": "",
+          "verdict": "补稳健桶",
+          "verdictColor": "#2C5545"
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "名字换了一百个，**只要底层相关性高，熊市照样一起摔**。"
+      }
+    },
+    {
+      "type": "table",
+      "title": "[[一表体检]]：实仓伪分散自查表",
+      "subtitle": "配合 Vol.05 宽基地图，逐项给持仓做个 X 光",
+      "headers": [
+        { "label": "检查项", "width": "21%" },
+        { "label": "伪分散特征", "width": "26%" },
+        { "label": "真分散特征", "width": "26%" },
+        { "label": "怎么优化", "width": "27%" }
+      ],
+      "rows": [
+        {
+          "cells": [
+            { "pill": "宽基底仓", "pillStyle": "solid", "bg": "#B04E3E" },
+            { "strong": "大盘宽基叠买", "sub": "300/50/A500全有", "color": "#B04E3E" },
+            { "strong": "定位清晰互补", "sub": "大盘搭中小或红利" },
+            { "strong": "同类留 1 只", "sub": "选费率低规模稳" }
+          ]
+        },
+        {
+          "cells": [
+            { "pill": "主动重仓", "pillStyle": "solid", "bg": "#A97A32" },
+            { "strong": "前十大反复撞车", "sub": "变相单押热门赛道", "color": "#8B6220" },
+            { "strong": "行业暴露错落", "sub": "少有高重合权重股" },
+            { "strong": "合并同质持仓", "sub": "核查季报前十大" }
+          ]
+        },
+        {
+          "cells": [
+            { "pill": "大类资产", "pillStyle": "solid", "bg": "#4A657A" },
+            { "strong": "100% 都是股票", "sub": "缺少债和现金缓冲", "color": "#4A657A" },
+            { "strong": "股债低相关搭配", "sub": "可配少量黄金分散" },
+            { "strong": "先补稳健底仓", "sub": "按四笔钱定比例" }
+          ]
+        },
+        {
+          "cells": [
+            { "pill": "持仓数量", "pillStyle": "solid", "bg": "#2C5545" },
+            { "strong": "15+ 只基金超市", "sub": "碎钱难管也难复盘", "color": "#2C5545" },
+            { "strong": "4~6 只精兵", "sub": "主次分明易再平衡" },
+            { "strong": "逐步瘦身归并", "sub": "留心免赎回费期" }
+          ]
+        }
+      ],
+      "goldenRule": "瘦身先看 **底层大类占比**，再并重复指数，**别差几天免赎急卖**。",
+      "conductorNote": {
+        "mascot": "sloth_pointing",
+        "speaker": "阿慢车长",
+        "text": "跨平台买同一宽基，合并记账时记得**算成一份仓位**。"
+      }
+    },
+    {
+      "type": "grid_notes",
+      "title": "做资产分散最易踩的 ==4 个坑==",
+      "notes": [
+        {
+          "title": "跨平台买同款当分散",
+          "body": "在两个平台各买一份沪深 300 联接，**底层一模一样**，只会让对账翻倍麻烦。",
+          "footTag": "底层合起来看",
+          "color": "#B04E3E"
+        },
+        {
+          "title": "只看名字不翻前十大",
+          "body": "名字带“价值”“均衡”“优选”的主动基，**翻开季报可能重仓同一批科技股**。",
+          "footTag": "穿透季报重仓",
+          "color": "#A97A32"
+        },
+        {
+          "title": "买 5 只细分科技窄基",
+          "body": "芯片、AI、软件、通信全买一遍，**宏观情绪一紧照样齐跌**，并不算分散。",
+          "footTag": "别把窄基叠一起",
+          "color": "#4A657A"
+        },
+        {
+          "title": "每只买几百块集邮式",
+          "body": "账上挂了二十只基金，涨了赚几块钱、跌了心烦意乱，**完全管不过来复盘**。",
+          "footTag": "精简到 4~6 只",
+          "color": "#2C5545"
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "真正的安全垫不是“再买一只股票基”，而是**配低相关大类**。"
+      }
+    },
+    {
+      "type": "spectrum",
+      "title": "30 秒抄作业：4 档 ==持仓数量== 参考",
+      "items": [
+        {
+          "name": "1 ~ 3 只（极简起步）",
+          "tag": "如 1 宽基 + 1 纯债（按比例）",
+          "color": "#2C5545",
+          "desc": "精力省到极致，新手练手稳住节奏很够用。",
+          "decisionStamp": "极简清晰",
+          "stampColor": "#2C5545"
+        },
+        {
+          "name": "4 ~ 6 只（多数人甜点）",
+          "tag": "核心底仓 + 债基 + 轻仓卫星",
+          "color": "#4A657A",
+          "desc": "兼顾分散与好管，半年体检十分钟搞定。",
+          "decisionStamp": "甜点区间",
+          "stampColor": "#4A657A"
+        },
+        {
+          "name": "7 ~ 10 只（进阶留意）",
+          "tag": "需要定期核查重合度",
+          "color": "#A97A32",
+          "desc": "确认每只都有独立角色，别沦为重复叠买。",
+          "decisionStamp": "定期体检",
+          "stampColor": "#8B6220"
+        },
+        {
+          "name": "超过 10 只（基金超市）",
+          "tag": "高度易撞车、难复盘调仓",
+          "color": "#B04E3E",
+          "desc": "趁免赎回费窗口逐步合并，给持仓做减法。",
+          "decisionStamp": "建议瘦身",
+          "stampColor": "#B04E3E"
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "把“买多”改成“配对”，**4~6 只就能搭出很稳的组合**。"
+      }
+    },
+    {
+      "type": "cta",
+      "title": "看透底层重合度，持仓 ==精简更稳==",
+      "subtitle": "3 步揪出伪分散，让每一份仓位各司其职",
+      "appTitle": "八十分记账 · 底层资产穿透",
+      "appSubtitle": "纯本地记账优先 · 支持一键隐藏金额",
+      "appFeatures": [
+        { "title": "7 大类资产归因", "desc": "自动归并跨平台同类权益与债基" },
+        { "title": "集中度提醒", "desc": "排查单一板块与重仓股过度叠买" },
+        { "title": "四笔钱分桶视图", "desc": "一眼看清稳健减震垫够不够厚" }
+      ],
+      "nextEpisode": "下期预告：**Vol.20《经理离任、漂移咋办？半年体检红黄绿》**",
+      "xhsTitle": "看透底层重合度，持仓 ==精简更稳==",
+      "xhsSubtitle": "3 步揪出伪分散，让每一份仓位各司其职",
+      "xhsCardTitle": "持仓瘦身 3 步",
+      "xhsCardSubtitle": "",
+      "xhsChecklist": [
+        { "title": "① 穿透大类比例", "desc": "先算清股、债、现金各占多少" },
+        { "title": "② 核对前十与宽基", "desc": "合并高重合的大盘指数和撞车基" },
+        { "title": "③ 趁免赎期瘦身", "desc": "精简到 4~6 只，每只分工明确" }
+      ],
+      "wechatTicket": {
+        "subtleLabel": "附：八十分记账 · 免费网页版",
+        "qrCaption": "eightypoints.ai.studio"
+      },
+      "xhsTicket": {
+        "hideMascot": true,
+        "kicker": "存下备用",
+        "headline": "你现在的持仓里，一共拿着几只基金？",
+        "bullets": [
+          "① 1~3 只极简省心派",
+          "② 4~6 只均衡搭配派",
+          "③ 10 只以上“基金超市”派"
+        ],
+        "question": "评论区敲 1 / 2 / 3 聊聊你的现状～"
+      },
+      "disclaimer": "仅作基金通识科普，不构成任何投资建议，市场有风险，投资需谨慎。"
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "meta": {
+    "brandName": "80号慢巴士",
+    "seriesTag": "Vol.17 · 持仓体检"
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "title": "3 分钟读懂季报：\n只看 ==这 4 块== 就够了",
+      "subtitle": "不用硬啃上百页，抓准核心防漂移",
+      "mascot": "bus_hero",
+      "coverPoints": [
+        { "label": "每季结束 15 个工作日披露", "color": "#4A657A" },
+        { "label": "4 个模块揪出漂移与大户坑", "color": "#B04E3E" },
+        { "label": "全持仓明细要看中报与年报", "color": "#2C5545" }
+      ],
+      "footerRight": "右滑看图解 →"
+    },
+    {
+      "type": "cards",
+      "title": "==季报== vs [[中报 / 年报]]",
+      "subtitle": "先分清去哪翻数据，别找错报告",
+      "cards": [
+        {
+          "title": "基金季报（1/4/7/10 月）",
+          "roleBadge": "季末 15 个工作日内",
+          "color": "#2C5545",
+          "summary": "篇幅短、更新快，用来盯紧仓位与重仓变化。",
+          "bullets": [
+            "**只看前十大**：不披露全部股票持仓明细。",
+            "**看大户预警**：文末单列持仓 ≥20% 的单一户。",
+            "**滞后 2~3 周**：反映季末快照，非当下仓位。"
+          ]
+        },
+        {
+          "title": "中报 / 年报（8 月 / 3 月）",
+          "roleBadge": "年报次年 3 月底前",
+          "color": "#4A657A",
+          "summary": "信息最全的“全科体检表”，一年深读两次。",
+          "bullets": [
+            "**全部明细**：公开每一只股票和债券持仓。",
+            "**持有人结构**：看清个人与机构各自占比。",
+            "**真实换手**：算得出经理是不是频繁炒波段。"
+          ]
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "平时季度体检翻**季报**，查底细和全持仓等**中报 / 年报**。"
+      }
+    },
+    {
+      "type": "formula_calc",
+      "title": "看懂集中度：==前十大== 藏着波动",
+      "subtitle": "同一类别基金，前十大占比越高往往越刺激",
+      "formulaLabel": "重仓集中度速算",
+      "formula": "前十大集中度 = 前十大持仓市值 ÷ 基金净值",
+      "scenarioNote": "对比主动权益常见 3 档结构（宽基指数不适用）。",
+      "comparisons": [
+        {
+          "horizon": "高度集中",
+          "days": "前十大 > 65%",
+          "aLabel": "风格与弹性",
+          "aValue": "押注少而精",
+          "aDetail": "押对猛涨，踩雷痛",
+          "aColor": "#B04E3E",
+          "cLabel": "仓位定位",
+          "cValue": "轻仓卫星",
+          "cDetail": "先确认能否扛回撤",
+          "cColor": "#B04E3E",
+          "winner": "",
+          "verdict": "波动偏大",
+          "verdictColor": "#B04E3E"
+        },
+        {
+          "horizon": "均衡主流",
+          "days": "前十大 35%~55%",
+          "aLabel": "风格与弹性",
+          "aValue": "攻守较平衡",
+          "aDetail": "单股影响相对可控",
+          "aColor": "#2C5545",
+          "cLabel": "仓位定位",
+          "cValue": "常见主力",
+          "cDetail": "仍需核对行业分布",
+          "cColor": "#2C5545",
+          "winner": "a",
+          "verdict": "体验温和",
+          "verdictColor": "#2C5545"
+        },
+        {
+          "horizon": "极度分散",
+          "days": "前十大 < 25%",
+          "aLabel": "风格与弹性",
+          "aValue": "接近一篮子",
+          "aDetail": "多见量化或均衡基",
+          "aColor": "#4A657A",
+          "cLabel": "仓位定位",
+          "cValue": "省心核验",
+          "cDetail": "留意费率是否偏贵",
+          "cColor": "#59554C",
+          "winner": "",
+          "verdict": "防类指数",
+          "verdictColor": "#4A657A"
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "就算前十大分散，如果**全挤在同一个行业**照样高波动。"
+      }
+    },
+    {
+      "type": "table",
+      "title": "[[一表速查]]：季报必看 4 大模块",
+      "subtitle": "跳开冗长法律声明，直奔这 4 处抓重点",
+      "headers": [
+        { "label": "必看模块", "width": "22%" },
+        { "label": "看什么", "width": "24%" },
+        { "label": "核心意义", "width": "24%" },
+        { "label": "异常红灯", "width": "30%" }
+      ],
+      "rows": [
+        {
+          "cells": [
+            { "pill": "资产组合", "pillStyle": "solid", "bg": "#2C5545" },
+            { "strong": "股债现金仓位", "sub": "实际股票仓位", "color": "#2C5545" },
+            { "strong": "验明真底色", "sub": "看是否符合名字" },
+            { "strong": "灵活基骤变仓位", "sub": "猛加减仓难跟节奏" }
+          ]
+        },
+        {
+          "cells": [
+            { "pill": "前十大重仓", "pillStyle": "solid", "bg": "#4A657A" },
+            { "strong": "重仓股与行业", "sub": "对照前两季变化", "color": "#4A657A" },
+            { "strong": "防风格漂移", "sub": "核对集中与撞车" },
+            { "strong": "名字红利买成长", "sub": "言行偏离基准线" }
+          ]
+        },
+        {
+          "cells": [
+            { "pill": "份额与大户", "pillStyle": "solid", "bg": "#A97A32" },
+            { "strong": "份额与大户表", "sub": "单一户 ≥20% 表", "color": "#8B6220" },
+            { "strong": "防赎回踩踏", "sub": "避开清盘边缘基" },
+            { "strong": "大户占五成以上", "sub": "一撤出净值易抖" }
+          ]
+        },
+        {
+          "cells": [
+            { "pill": "经理小作文", "pillStyle": "solid", "bg": "#B04E3E" },
+            { "strong": "策略与复盘", "sub": "对照重仓验真伪", "color": "#B04E3E" },
+            { "strong": "看知行合一", "sub": "错判时敢不敢认" },
+            { "strong": "空喊口号甩锅", "sub": "嘴上稳健手里追高" }
+          ]
+        }
+      ],
+      "goldenRule": "先翻 **前十大与行业**，再看 **经理小作文**——用持仓数字给“故事”验真。",
+      "conductorNote": {
+        "mascot": "sloth_pointing",
+        "speaker": "阿慢车长",
+        "text": "文末「单一投资者占比」表，**九成新手都直接划过了**。"
+      }
+    },
+    {
+      "type": "grid_notes",
+      "title": "读基金季报最易踩的 ==4 个坑==",
+      "notes": [
+        {
+          "title": "照着季报抄实时作业",
+          "body": "季报在季末 15 个工作日内发，**已有 2~3 周滞后**，热门股可能早已调仓卖出。",
+          "footTag": "看思路不抄个股",
+          "color": "#B04E3E"
+        },
+        {
+          "title": "只读小作文不验重仓",
+          "body": "文字再诚恳也要**对照前十大与行业表**，嘴上说严控风险、重仓全在高波赛道就该警惕。",
+          "footTag": "持仓才是硬证据",
+          "color": "#4A657A"
+        },
+        {
+          "title": "跳过文末大户占比表",
+          "body": "报告最后一页藏着**单一持有人 ≥20%** 记录，若比例过高，大户一赎回容易引发波动。",
+          "footTag": "必翻最后两页",
+          "color": "#A97A32"
+        },
+        {
+          "title": "误把季报当全部持仓",
+          "body": "季报**只列前十大股票**，想看隐形重仓和换手率，必须等到 3 月年报与 8 月中报。",
+          "footTag": "查全明细看年报",
+          "color": "#2C5545"
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "把近两季季报**并排翻一遍**，漂移和换手立刻原形毕露。"
+      }
+    },
+    {
+      "type": "spectrum",
+      "title": "30 秒抄作业：季报 ==4 步速读==",
+      "items": [
+        {
+          "name": "第 1 分钟：查股债仓位",
+          "tag": "资产组合情况表",
+          "color": "#2C5545",
+          "desc": "确认股票、债券、现金比例没偷偷越线。",
+          "decisionStamp": "验真底色",
+          "stampColor": "#2C5545"
+        },
+        {
+          "name": "第 2 分钟：对前十与行业",
+          "tag": "对比上季和基金基准",
+          "color": "#4A657A",
+          "desc": "顺手算集中度，看有没有偏离承诺风格。",
+          "decisionStamp": "查漂移",
+          "stampColor": "#4A657A"
+        },
+        {
+          "name": "第 3 分钟：扫大户与份额",
+          "tag": "份额变动 + 报告文末",
+          "color": "#A97A32",
+          "desc": "盯紧净赎回与单一投资者占比 ≥20% 表。",
+          "decisionStamp": "防踩踏",
+          "stampColor": "#8B6220"
+        },
+        {
+          "name": "收尾对照：核经理言行",
+          "tag": "策略回顾交叉验证",
+          "color": "#B04E3E",
+          "desc": "说一套做一套、只甩锅不反思直接亮灯。",
+          "decisionStamp": "看知行",
+          "stampColor": "#B04E3E"
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "每年固定翻 **4 次季报 + 2 次中报年报**，比天天盯盘有用十倍。"
+      }
+    },
+    {
+      "type": "cta",
+      "title": "用持仓给故事验真，告别 ==盲买盲卖==",
+      "subtitle": "季报 3 步速读，买前花 3 分钟少踩半年坑",
+      "appTitle": "八十分记账 · 持仓体检账本",
+      "appSubtitle": "纯本地记账优先 · 支持一键隐藏金额",
+      "appFeatures": [
+        { "title": "集中度监测", "desc": "关注前三大重仓与仓位变化" },
+        { "title": "季报风格归类", "desc": "辅助核对是否发生风格漂移" },
+        { "title": "买入初心备忘", "desc": "季报期对照最初买入理由" }
+      ],
+      "nextEpisode": "下期预告：**Vol.18《PE / PB 估值横评：为何周期股低 PE 更危险？》**",
+      "xhsTitle": "用持仓给故事验真，告别 ==盲买盲卖==",
+      "xhsSubtitle": "季报 3 步速读，买前花 3 分钟少踩半年坑",
+      "xhsCardTitle": "季报速读 3 步",
+      "xhsCardSubtitle": "",
+      "xhsChecklist": [
+        { "title": "① 先查仓位与前十", "desc": "对比上季看风格漂移与行业集中" },
+        { "title": "② 必翻文末大户表", "desc": "留心单一投资者占比过高风险" },
+        { "title": "③ 言行交叉做验证", "desc": "小作文与重仓要对得上" }
+      ],
+      "wechatTicket": {
+        "subtleLabel": "附：八十分记账 · 免费网页版",
+        "qrCaption": "eightypoints.ai.studio"
+      },
+      "xhsTicket": {
+        "hideMascot": true,
+        "kicker": "存下备用",
+        "headline": "你买基金前，会自己翻季报吗？",
+        "bullets": [
+          "① 每次必看仓位和前十大",
+          "② 只看收益榜，很少翻季报",
+          "③ 准备从下季度开始翻 4 块"
+        ],
+        "question": "评论区敲 1 / 2 / 3 聊聊你的习惯～"
+      },
+      "disclaimer": "仅作基金通识科普，不构成任何投资建议，市场有风险，投资需谨慎。"
+    }
+  ]
+}

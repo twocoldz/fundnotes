@@ -1,0 +1,281 @@
+{
+  "meta": {
+    "brandName": "80号慢巴士",
+    "seriesTag": "Vol.16 · 持仓体检"
+  },
+  "slides": [
+    {
+      "type": "cover",
+      "title": "基金规模怎么选？\n避开 ==清盘线== 与百亿坑",
+      "subtitle": "不同品类尺子不同，别一刀切看大小",
+      "mascot": "bus_hero",
+      "coverPoints": [
+        { "label": "60 日不足 5000 万触发预警", "color": "#B04E3E" },
+        { "label": "主动忌百亿，宽基越大越好", "color": "#2C5545" },
+        { "label": "清盘不归零，但费率摩擦伤", "color": "#A97A32" }
+      ],
+      "footerRight": "右滑看图解 →"
+    },
+    {
+      "type": "cards",
+      "title": "==迷你基== vs [[巨无霸]]",
+      "subtitle": "两头都藏坑，先认清各自的麻烦",
+      "cards": [
+        {
+          "title": "迷你基（< 2 亿）",
+          "roleBadge": "清盘与摊薄风险",
+          "color": "#B04E3E",
+          "summary": "规模太小难覆盖开销，随时可能合并或清盘。",
+          "bullets": [
+            "**预警红线**：连续 60 日低于 5000 万须上报。",
+            "**固定费重**：审计信披等费用按规模摊薄。",
+            "**体验打断**：清盘退钱会打乱长期配置节奏。"
+          ]
+        },
+        {
+          "title": "巨无霸主动基（> 100 亿）",
+          "roleBadge": "船大难掉头",
+          "color": "#4A657A",
+          "summary": "仓位重、换股慢，小盘优质机会吃不下。",
+          "bullets": [
+            "**双十限制**：单只股上限 10%，被迫分散。",
+            "**冲击成本**：大额进出容易推高或砸低价。",
+            "**趋同宽基**：仓位铺得越开，越难跑出锐度。"
+          ]
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "挑规模先分品类：**主动怕太大太小，被动越大越稳**。"
+      }
+    },
+    {
+      "type": "formula_calc",
+      "title": "迷你基固定费 ==有多坑==？",
+      "subtitle": "审计信披等按年固定扣，规模越小摊得越狠",
+      "formulaLabel": "隐性摊薄速算",
+      "formula": "固定费占比 = 年度固定开支 ÷ 基金总规模",
+      "scenarioNote": "示例：假设年度审计信披等固定开支约 20 万元。",
+      "comparisons": [
+        {
+          "horizon": "迷你基",
+          "days": "规模 3,000 万",
+          "aLabel": "额外摊薄费率",
+          "aValue": "0.67%/年",
+          "aDetail": "10万多背约 670元",
+          "aColor": "#B04E3E",
+          "cLabel": "清盘风险",
+          "cValue": "亮红灯",
+          "cDetail": "低于 5000 万红线",
+          "cColor": "#B04E3E",
+          "winner": "",
+          "verdict": "尽量避开",
+          "verdictColor": "#B04E3E"
+        },
+        {
+          "horizon": "刚过门槛",
+          "days": "规模 2 亿",
+          "aLabel": "额外摊薄费率",
+          "aValue": "0.10%/年",
+          "aDetail": "10万多背约 100元",
+          "aColor": "#8B6220",
+          "cLabel": "清盘风险",
+          "cValue": "基本可控",
+          "cDetail": "留意资金是否流失",
+          "cColor": "#59554C",
+          "winner": "",
+          "verdict": "可用需盯",
+          "verdictColor": "#8B6220"
+        },
+        {
+          "horizon": "舒适甜点",
+          "days": "规模 20 亿",
+          "aLabel": "额外摊薄费率",
+          "aValue": "0.01%/年",
+          "aDetail": "10万仅约 10元",
+          "aColor": "#2C5545",
+          "cLabel": "清盘风险",
+          "cValue": "很安全",
+          "cDetail": "远超预警规模线",
+          "cColor": "#2C5545",
+          "winner": "a",
+          "verdict": "摊薄极低",
+          "verdictColor": "#2C5545"
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "同样收 0.2% 管托费，**迷你基实际扣费可能高出好几倍**。"
+      }
+    },
+    {
+      "type": "table",
+      "title": "[[一表速查]]：4 类基金规模甜点区",
+      "subtitle": "把尺子放对品类，才不会误杀好宽基",
+      "headers": [
+        { "label": "基金品类", "width": "22%" },
+        { "label": "避坑下限", "width": "24%" },
+        { "label": "舒适甜点区", "width": "24%" },
+        { "label": "百亿怕不怕", "width": "30%" }
+      ],
+      "rows": [
+        {
+          "cells": [
+            { "pill": "主动权益", "pillStyle": "solid", "bg": "#B04E3E" },
+            { "strong": "≥ 2 亿元", "sub": "防清盘与费摊薄", "color": "#B04E3E" },
+            { "strong": "2 亿~50 亿", "sub": "策略灵动好调仓" },
+            { "strong": "偏怕 · 掉头难", "sub": "易受双十限制拖累" }
+          ]
+        },
+        {
+          "cells": [
+            { "pill": "宽基 ETF", "pillStyle": "solid", "bg": "#2C5545" },
+            { "strong": "≥ 5~10 亿", "sub": "成交活跃低滑点", "color": "#2C5545" },
+            { "strong": "越大越安心", "sub": "流动足跟踪更稳" },
+            { "strong": "不怕 · 反而加分", "sub": "大额进出滑点极低" }
+          ]
+        },
+        {
+          "cells": [
+            { "pill": "纯债基金", "pillStyle": "solid", "bg": "#4A657A" },
+            { "strong": "≥ 2~5 亿", "sub": "防机构赎回踩踏", "color": "#4A657A" },
+            { "strong": "5 亿~100 亿", "sub": "分散配券更从容" },
+            { "strong": "看大户占比", "sub": "散户分散则更稳" }
+          ]
+        },
+        {
+          "cells": [
+            { "pill": "发起式基金", "pillStyle": "solid", "bg": "#A97A32" },
+            { "strong": "满 3 年≥2 亿", "sub": "不达标自动终止", "color": "#8B6220" },
+            { "strong": "提前查到期日", "sub": "近 3 年大考慎买" },
+            { "strong": "同类标准判断", "sub": "过线后同普通基" }
+          ]
+        }
+      ],
+      "goldenRule": "看规模务必 **A + C 合并**，并瞄一眼**单一机构占比**防赎回。",
+      "conductorNote": {
+        "mascot": "sloth_pointing",
+        "speaker": "阿慢车长",
+        "text": "清盘不是亏光本金，只是**折腾换仓打乱节奏**。"
+      }
+    },
+    {
+      "type": "grid_notes",
+      "title": "看基金规模最易踩的 ==4 个坑==",
+      "notes": [
+        {
+          "title": "把清盘当成亏光",
+          "body": "清盘按清算净值扣清算费退钱，**并非本金归零**，但打断定投并产生换仓摩擦。",
+          "footTag": "冷静看清算规则",
+          "color": "#B04E3E"
+        },
+        {
+          "title": "拿主动尺子量宽基",
+          "body": "主动基怕百亿船大，**宽基 ETF 却是越大越好**，流动性足且大资金滑点更低。",
+          "footTag": "先分主动或被动",
+          "color": "#2C5545"
+        },
+        {
+          "title": "漏看发起式 3 年考",
+          "body": "发起式前 3 年豁免 5000 万线，但**满 3 年若不足 2 亿自动终止合同**。",
+          "footTag": "临近 3 年先核查",
+          "color": "#A97A32"
+        },
+        {
+          "title": "只看单份额不合并",
+          "body": "以为 C 类只有几千万就慌卖，其实 **A+C 合并总规模**可能已超数十亿元。",
+          "footTag": "查合并总资产",
+          "color": "#4A657A"
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "债基哪怕几十亿，若**单个机构占八成**也得留心赎回。"
+      }
+    },
+    {
+      "type": "spectrum",
+      "title": "30 秒抄作业：4 档规模 ==红绿灯==",
+      "items": [
+        {
+          "name": "不足 5,000 万元",
+          "tag": "连续 60 日触发预警上报",
+          "color": "#B04E3E",
+          "desc": "固定开支摊薄重、清盘风险高，新手绕行。",
+          "decisionStamp": "亮红灯",
+          "stampColor": "#B04E3E"
+        },
+        {
+          "name": "5,000 万 ~ 2 亿元",
+          "tag": "刚过线 · 仍在边缘地带",
+          "color": "#A97A32",
+          "desc": "看近两季净申赎，发起式临近 3 年慎入。",
+          "decisionStamp": "黄灯观望",
+          "stampColor": "#8B6220"
+        },
+        {
+          "name": "2 亿 ~ 50 亿元",
+          "tag": "主动权益公认甜点区",
+          "color": "#2C5545",
+          "desc": "开销摊薄低，经理调仓灵活不易踩冲击。",
+          "decisionStamp": "主动甜点",
+          "stampColor": "#2C5545"
+        },
+        {
+          "name": "超过 100 亿元",
+          "tag": "主动与被动完全相反",
+          "color": "#4A657A",
+          "desc": "宽基 ETF 越大越香，主动基防变相宽基。",
+          "decisionStamp": "分品类看",
+          "stampColor": "#4A657A"
+        }
+      ],
+      "compactNote": true,
+      "conductorNote": {
+        "mascot": "none",
+        "text": "规模只是**筛掉坑货的初筛网**，不是买涨的保证书。"
+      }
+    },
+    {
+      "type": "cta",
+      "title": "先筛规模甜点区，远离 ==两头暗坑==",
+      "subtitle": "买前 3 步扫一眼，避开清盘线与船大难掉头",
+      "appTitle": "八十分记账 · 持仓体检清单",
+      "appSubtitle": "纯本地记账优先 · 支持一键隐藏金额",
+      "appFeatures": [
+        { "title": "合并份额记账", "desc": "A/C 份额归属同基避免误判" },
+        { "title": "主动/指数标签", "desc": "不同品类套用对应规模标尺" },
+        { "title": "买入初心备忘", "desc": "定期体检对比最初选择理由" }
+      ],
+      "nextEpisode": "下期预告：**Vol.17《3 分钟读懂基金季报：只看这 4 块》**",
+      "xhsTitle": "先筛规模甜点区，远离 ==两头暗坑==",
+      "xhsSubtitle": "买前 3 步扫一眼，避开清盘线与船大难掉头",
+      "xhsCardTitle": "规模自查 3 步",
+      "xhsCardSubtitle": "",
+      "xhsChecklist": [
+        { "title": "① 合并 A+C 规模", "desc": "别只看单份额，看基金总资产" },
+        { "title": "② 主动被动分开量", "desc": "主动优选 2~50 亿，宽基越大越稳" },
+        { "title": "③ 扫一眼发起式到期", "desc": "满 3 年不足 2 亿自动终止合同" }
+      ],
+      "wechatTicket": {
+        "subtleLabel": "附：八十分记账 · 免费网页版",
+        "qrCaption": "eightypoints.ai.studio"
+      },
+      "xhsTicket": {
+        "hideMascot": true,
+        "kicker": "存下备用",
+        "headline": "买基金你会刻意避开哪档规模？",
+        "bullets": [
+          "① < 2 亿迷你基（怕清盘和摊薄）",
+          "② > 100 亿巨无霸主动基",
+          "③ 之前买基从没看过规模"
+        ],
+        "question": "评论区敲 1 / 2 / 3 聊聊你的习惯～"
+      },
+      "disclaimer": "仅作基金通识科普，不构成任何投资建议，市场有风险，投资需谨慎。"
+    }
+  ]
+}
