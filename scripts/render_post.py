@@ -14,6 +14,7 @@ import base64
 import json
 import mimetypes
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -187,6 +188,11 @@ def render_post(post_dir: Path, platforms: list[str]) -> int:
         for platform in platforms:
             out_dir = post_dir / "dist" / platform
             out_dir.mkdir(parents=True, exist_ok=True)
+            for stale_png in sorted(out_dir.glob("*.png")):
+                m = re.match(r"^(\d+)\.png$", stale_png.name)
+                if m and int(m.group(1)) > total:
+                    stale_png.unlink()
+                    print(f"  - Removed stale slide PNG: {stale_png}")
             print(f"\nRendering {total} slides for [{platform}] -> {out_dir}")
 
             for idx, slide in enumerate(slides):

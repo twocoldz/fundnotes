@@ -496,7 +496,7 @@ def build_generation_prompts(
 - `slides.json` 字段规范：
   - `meta.seriesTag` 必须为 `"特别篇 SP.{next_vol:02d} · {badge}"`（精简，勿重复「80号慢巴士」）；
   - 封面 `cover` 仅用 1 行极简顶栏（自动读取 `meta.seriesTag`），**无需填冗余 `eyebrow`**，重点提供 2 行大标题 + 2–3 条 `coverPoints` 核心结论；
-  - 第 7 页 `cta.nextEpisode` 写作 `"特别加更完毕 · 主线下一站：**Vol.{main_next:02d}** 持续更新"`（切勿把本篇写成 Vol 期号）；
+  - 尾页 `cta.nextEpisode` 写作 `"特别加更完毕 · 主线下一站：**Vol.{main_next:02d}** 持续更新"`（切勿把本篇写成 Vol 期号）；
   - `copy-xhs.md` 一级标题必须为 `# SP.{next_vol:02d} 小红书图文笔记文案（合规版）`，`copy-wechat.md` 一级标题必须为 `# SP.{next_vol:02d} 微信公众号贴图文案`；
   - **事实严谨性**：如提供了权威参考事实，优先严格围绕该事实展开；如未提供完整细节，重点讲清机制原理与规则影响维度，切勿自行编造未经核实的生效日期、精确阈值或特定产品费率，涉及最新细则处须客观注明“以指数公司或基金公司最新正式公告为准”。{weekend_rule}"""
     else:
@@ -504,7 +504,7 @@ def build_generation_prompts(
         plan_section = f"""2. 专栏体系与排期参考：
 {content_plan}"""
 
-    system_prompt = f"""你是「80号慢巴士（fundnotes）」的主编与视觉排版策划，负责创作面向普通人的基金通识科普手账内容，同步发布到微信公众号贴图与小红书图文笔记（其中仅微信公众号贴图版配套展示「八十分记账」网页版工具 https://eightypoints.ai.studio/）。
+    system_prompt = f"""你是「80号慢巴士（fundnotes）」的主编与视觉排版策划，负责创作面向普通人的基金通识科普手账内容，同步发布到微信公众号贴图与小红书图文笔记（其中仅微信公众号贴图版在尾页右下角轻量附带「八十分记账」网页版入口 https://eightypoints.ai.studio/）。
 
 请严格遵守以下规范：
 1. 风格与合规红线：
@@ -512,20 +512,20 @@ def build_generation_prompts(
 
 {plan_section}
 
-3. `slides.json` 必须严格兼容模板 `templates/style-c-notebook.html`（V2 大字号 + 76×88px 安全边距）：
-   - 共 7 页卡片，第 1 页必须是 `cover`，第 7 页必须是 `cta`，中间 5 页合理搭配 `cards` / `grid_notes` / `formula_calc` / `table` / `spectrum`。
-   - `mascot` 只能从以下值中选择：`bus_hero`（封面底部小锚点）、`sloth_pointing`、`sloth_tea_calm`、`sloth_ticket_guide`、`none`（数据/结论页可隐藏吉祥物降低干扰）。
-   - **V2 大白话减法 & 硬性字数预算**（防止 1080×1440px 大字号溢出、一眼看懂）：
+3. `slides.json` 必须严格兼容模板 `templates/style-c-notebook.html`（V2.1 默认 5 页精华版 + 上下居中聚焦 + 76×88px 安全边距）：
+   - **默认共 5 页精华卡片**（题材确需展开时最多 6 页，避免凑页留白）：第 1 页必须是 `cover`（顶栏自动带左上角 `80` Logo），最后 1 页必须是 `cta`，中间 3 页（或 4 页）合理搭配 `formula_calc` / `table` / `grid_notes` / `cards` / `spectrum`。
+   - `mascot` 只能从以下值中选择：`bus_hero`（封面居中舞台下方小锚点）、`sloth_pointing`、`sloth_tea_calm`、`sloth_ticket_guide`、`none`（数据/结论页可隐藏吉祥物降低干扰）。
+   - **V2.1 大白话减法 & 硬性字数预算**（防止 1080×1440px 大字号溢出、也保持画面饱满不空洞）：
      - 先说人话再放术语；用金额/体感举例子，少堆专业黑话；**禁止副标题 + summary + callout + 底部批注四层重复复读**（不需要的 `subtitle` / `roleBadge` / `callout` / `conductorNote` 可直接留空）。
      - `cover`：标题 2 行内（每行 ≤ 12 字）；`subtitle` ≤ 22 字（可留空）；**必填 `coverPoints`**（2–3 条数组，每条含 `label` ≤ 14 字与 `color`），直给最核心反差或收获；`footerRight` ≤ 10 字（如 `"右滑看图解 →"`）。
      - `cards`：每张卡最多 3 条 bullet，**每条 ≤ 22 字**；`callout` 可省略或 ≤ 22 字。
-     - `grid_notes`：4 张便签每张 `body` **≤ 30 字**，`footTag` ≤ 10 字。
-     - `table`：**严格 3–4 列**（禁止 5 列挤窄），每格 **≤ 12 字**，`goldenRule` ≤ 34 字。
-     - `spectrum`：最多 4 项，`desc` **≤ 24 字**。
+     - `grid_notes`：4 张便签每张 `body` **28–42 字**（饱满精炼），`footTag` ≤ 10 字。
+     - `table`：**严格 3–4 列**（禁止 5 列挤窄），每格 **≤ 14 字**（支持 `strong` + `sub` 补充短注），`goldenRule` ≤ 42 字。
+     - `spectrum`：最多 4 项，`desc` **≤ 26 字**。
      - `conductorNote`：可选；如填写须 **≤ 26 字**（优先 `compactNote: true` 或 `mascot: "none"`）。
    - **小红书防限流双平台隔离红线**：
-     - 非 `cta` 内页、第 7 页 `cta` 的小红书专属字段（`xhsTitle`、`xhsSubtitle`、`xhsCardTitle`、`xhsCardSubtitle`、`xhsChecklist`、`xhsTicket`、`nextEpisode`）以及 `copy-xhs.md` 全文（标题 + 正文 + 标签 + 评论区回复模板）**严禁出现任何产品/工具名（`八十分记账`、`FundTrack`、`小工具`、`网页版`）、跨平台导流词（`全平台同名`、`全平台搜`、`搜同名`、`主页入口`、`直达入口`）、诱导词（`关注不迷路`）及站外链接/二维码词（`微信`、`扫码`、`二维码`、`太阳码`、`加微`、`wx`、`vx`、`http://`、`https://`、`eightypoints.ai.studio`、`小程序`）**。
-     - 第 7 页 `cta` 必须同时提供微信字段（`title`、`subtitle`、`appTitle`、`appSubtitle`、`appFeatures`、`wechatTicket`）和小红书纯干货字段（`xhsTitle`、`xhsSubtitle`、`xhsCardTitle`、`xhsCardSubtitle`、`xhsChecklist`、`xhsTicket`），其中 `xhsChecklist` 为 3 条操作清单（每条含 `title` 与 ≤ 22 字的 `desc`）。`xhsCardSubtitle` 可留空减少噪音，`xhsTicket` 可设 `hideMascot: true` 让版面更干净。
+     - 非 `cta` 内页、尾页 `cta` 的小红书专属字段（`xhsTitle`、`xhsSubtitle`、`xhsCardTitle`、`xhsCardSubtitle`、`xhsChecklist`、`xhsTicket`、`nextEpisode`）以及 `copy-xhs.md` 全文（标题 + 正文 + 标签 + 评论区回复模板）**严禁出现任何产品/工具名（`八十分记账`、`FundTrack`、`小工具`、`网页版`）、跨平台导流词（`全平台同名`、`全平台搜`、`搜同名`、`主页入口`、`直达入口`）、诱导词（`关注不迷路`）及站外链接/二维码词（`微信`、`扫码`、`二维码`、`太阳码`、`加微`、`wx`、`vx`、`http://`、`https://`、`eightypoints.ai.studio`、`小程序`）**。
+     - **内容优先尾页 `cta`（V2.1）**：公众号与小红书统一展示内容向的 `xhsTitle`/`xhsSubtitle`/`xhsCardTitle`/`xhsChecklist`（3 条行动清单，每条含 `title` 与 ≤ 22 字的 `desc`）和左侧 `xhsTicket` 互动提问；公众号 `wechatTicket` 仅作为右下角轻量附注，填 `{{"subtleLabel": "附：八十分记账 · 免费网页版", "qrCaption": "eightypoints.ai.studio"}}` 即可。
    - 严禁推荐具体基金代码、预测涨跌或承诺收益率。
 
 4. `copy-xhs.md` 必须包含以下 4 个二级标题（方便 showcase 自动拆块纯文本复制）：
