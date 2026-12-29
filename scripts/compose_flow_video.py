@@ -356,10 +356,10 @@ def load_subtitles(sub_path: Path | None, inline_subs: list[dict[str, Any]] | No
 
 
 def get_viewport(has_title: bool) -> tuple[int, int, int, int]:
-    """Return (x0, y0, x1, y1) cutout box for notebook frame mode."""
+    """Return (x0, y0, x1, y1) cutout box for notebook frame mode (V2 80px safe margins)."""
     if has_title:
-        return (64, 336, 1016, 1456)  # 952x1120
-    return (64, 210, 1016, 1456)      # 952x1246
+        return (80, 344, 1000, 1452)  # 920x1108
+    return (80, 212, 1000, 1452)      # 920x1240
 
 
 def _draw_washi_tape(
@@ -385,7 +385,7 @@ def _draw_washi_tape(
 
 
 def _draw_progress_bar(draw: ImageDraw.ImageDraw, progress: float) -> None:
-    bx0, bx1, by0, by1 = 72, W - 72, 1744, 1752
+    bx0, bx1, by0, by1 = 88, W - 88, 1744, 1752
     draw.rounded_rectangle((bx0, by0, bx1, by1), radius=4, fill=(224, 217, 203, 255))
     pw = int((bx1 - bx0) * max(0.0, min(1.0, progress)))
     if pw > 6:
@@ -422,7 +422,7 @@ def render_notebook_overlay_png(
     disclaimer: str = DEFAULT_DISCLAIMER,
     progress: float | None = None,
 ) -> tuple[int, int, int, int]:
-    """Render static 1080x1920 Style C RGBA overlay with a transparent rounded cutout."""
+    """Render static 1080x1920 Style C V2 RGBA overlay with a transparent rounded cutout."""
     has_title = bool(title.strip())
     vx0, vy0, vx1, vy1 = get_viewport(has_title)
 
@@ -436,43 +436,37 @@ def render_notebook_overlay_png(
         d.line([(0, y), (W, y)], fill=(*C_GRID, 255), width=1)
     _draw_paper_grain(bg)
     d = ImageDraw.Draw(bg)
-    d.line([(56, 178), (W - 56, 178)], fill=(*C_DIVIDER, 255), width=2)
+    d.line([(80, 168), (W - 80, 168)], fill=(*C_DIVIDER, 255), width=2)
 
     # 2. Soft drop shadow behind viewport frame
     d.rounded_rectangle((vx0 + 5, vy0 + 7, vx1 + 5, vy1 + 7), radius=28, fill=(*C_SHADOW, 255))
 
-    # 3. Header matching render_video.py
-    d.ellipse((56, 122, 92, 158), fill=(*C_GREEN, 255))
-    d.text((74, 140), "80", font=get_font(18, bold=True), fill=(252, 249, 242, 255), anchor="mm")
-    d.text((104, 140), "80号慢巴士", font=get_font(26, bold=True), fill=(*C_INK, 255), anchor="lm")
-    if tag.strip():
-        d.text((254, 140), f"/  {tag.strip()}", font=get_font(23, bold=False), fill=(*C_MUTED, 255), anchor="lm")
+    # 3. V2 Minimal single-line header (drop redundant brand text when tag is set)
+    d.ellipse((80, 118, 112, 150), fill=(*C_GREEN, 255))
+    d.text((96, 134), "80", font=get_font(16, bold=True), fill=(252, 249, 242, 255), anchor="mm")
+    header_label = tag.strip() or "80号慢巴士"
+    d.text((124, 134), header_label, font=get_font(26, bold=True), fill=(*C_MUTED, 255), anchor="lm")
 
     pill_text = (page_label or "FLOW").strip()
-    f_idx = get_font(22, bold=True)
-    pill_w = max(100, int(d.textlength(pill_text, font=f_idx)) + 34)
-    px1, py0, py1 = W - 56, 120, 160
-    px0 = px1 - pill_w
-    d.rounded_rectangle((px0, py0, px1, py1), radius=20, fill=(*C_CARD_ALT, 255), outline=(*C_BORDER, 255), width=2)
-    d.text(((px0 + px1) // 2, (py0 + py1) // 2), pill_text, font=f_idx, fill=(*C_GREEN, 255), anchor="mm")
+    d.text((W - 80, 134), pill_text, font=get_font(24, bold=True), fill=(*C_FAINT, 255), anchor="rm")
 
-    # 4. Optional heading with marker pen highlight
+    # 4. Optional heading with marker pen highlight (V2 larger typography)
     if has_title:
-        f_title = get_font(48, bold=True)
-        f_sub = get_font(25, bold=False)
+        f_title = get_font(56, bold=True)
+        f_sub = get_font(29, bold=False)
         title_str = title.strip()
         if highlight and highlight in title_str:
             pre, _ = title_str.split(highlight, 1)
-            hx0 = 58 + d.textlength(pre, font=f_title)
+            hx0 = 80 + d.textlength(pre, font=f_title)
             hw = d.textlength(highlight, font=f_title)
-            d.rounded_rectangle((hx0 - 4, 244, hx0 + hw + 6, 264), radius=6, fill=(*C_HIGHLIGHT, 255))
-        d.text((58, 204), title_str, font=f_title, fill=(*C_INK, 255))
+            d.rounded_rectangle((hx0 - 4, 236, hx0 + hw + 6, 260), radius=7, fill=(*C_HIGHLIGHT, 255))
+        d.text((80, 194), title_str, font=f_title, fill=(*C_INK, 255))
         if subtitle.strip():
-            d.text((58, 274), subtitle.strip(), font=f_sub, fill=(*C_MUTED, 255))
+            d.text((80, 272), subtitle.strip(), font=f_sub, fill=(*C_MUTED, 255))
 
     # 5. Bottom disclaimer & optional progress bar
     if disclaimer.strip():
-        d.text((W // 2, 1712), disclaimer.strip(), font=get_font(20, bold=False), fill=(*C_FAINT, 255), anchor="mm")
+        d.text((W // 2, 1712), disclaimer.strip(), font=get_font(22, bold=False), fill=(*C_FAINT, 255), anchor="mm")
     if progress is not None:
         _draw_progress_bar(d, progress)
 
@@ -489,8 +483,8 @@ def render_notebook_overlay_png(
     bd.rounded_rectangle((vx0, vy0, vx1, vy1), radius=26, outline=(*C_BORDER, 255), width=3)
     bg.alpha_composite(border_layer)
 
-    _draw_washi_tape(bg, vx0 + 96, vy0 + 2, width=132, height=28, angle=-9.0)
-    _draw_washi_tape(bg, vx1 - 92, vy0 + 4, width=116, height=26, angle=7.5)
+    _draw_washi_tape(bg, vx0 + 96, vy0 + 2, width=124, height=26, angle=-8.5)
+    _draw_washi_tape(bg, vx1 - 92, vy0 + 4, width=112, height=24, angle=7.0)
 
     bg.save(out_path, format="PNG")
     return (vx0, vy0, vx1, vy1)
@@ -509,10 +503,10 @@ def render_full_overlay_png(
     d = ImageDraw.Draw(layer)
 
     if show_badge:
-        f_brand = get_font(24, bold=True)
-        label = "80号慢巴士" + (f" / {tag.strip()}" if tag.strip() else "")
+        f_brand = get_font(25, bold=True)
+        label = tag.strip() or "80号慢巴士"
         tw = int(d.textlength(label, font=f_brand))
-        bx0, by0, bx1, by1 = 50, 114, 50 + 56 + tw + 24, 166
+        bx0, by0, bx1, by1 = 80, 114, 80 + 56 + tw + 24, 166
         d.rounded_rectangle((bx0 + 2, by0 + 3, bx1 + 2, by1 + 3), radius=26, fill=(35, 43, 39, 55))
         d.rounded_rectangle((bx0, by0, bx1, by1), radius=26, fill=(252, 249, 242, 224), outline=(*C_BORDER, 235), width=2)
         d.ellipse((bx0 + 12, by0 + 9, bx0 + 46, by0 + 43), fill=(*C_GREEN, 255))
@@ -520,7 +514,7 @@ def render_full_overlay_png(
         d.text((bx0 + 58, (by0 + by1) // 2), label, font=f_brand, fill=(*C_INK, 255), anchor="lm")
 
     if disclaimer.strip():
-        f_disc = get_font(20, bold=False)
+        f_disc = get_font(22, bold=False)
         disc_txt = disclaimer.strip()
         dw = int(d.textlength(disc_txt, font=f_disc))
         dx0, dy0, dx1, dy1 = W // 2 - dw // 2 - 18, 1692, W // 2 + dw // 2 + 18, 1732
@@ -534,21 +528,21 @@ def render_full_overlay_png(
 
 
 def render_subtitle_png(out_path: Path, text: str) -> None:
-    """Render one subtitle bar as a transparent 1080x1920 RGBA PNG matching render_video.py."""
+    """Render one subtitle bar as a transparent 1080x1920 RGBA PNG matching V2 render_video.py."""
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    f_sub = get_font(28, bold=True)
-    max_w = 900
+    f_sub = get_font(34, bold=True)
+    max_w = 840
     lines = wrap_cn_text(d, text, f_sub, max_w)[:2]
-    line_h = 44
+    line_h = 50
     box_h = 34 + len(lines) * line_h
     cy = 1585
     y0 = cy - box_h // 2
     y1 = cy + box_h // 2
-    x0, x1 = 62, W - 62
+    x0, x1 = 80, W - 80
 
     d.rounded_rectangle((x0 + 4, y0 + 6, x1 + 4, y1 + 6), radius=24, fill=(35, 43, 39, 48))
-    d.rounded_rectangle((x0, y0, x1, y1), radius=24, fill=(252, 249, 242, 246), outline=(188, 178, 158, 255), width=2)
+    d.rounded_rectangle((x0, y0, x1, y1), radius=24, fill=(252, 249, 242, 248), outline=(188, 178, 158, 255), width=2)
     ty = y0 + 18
     for ln in lines:
         d.text((W // 2, ty + line_h // 2), ln, font=f_sub, fill=(*C_INK, 255), anchor="mm")

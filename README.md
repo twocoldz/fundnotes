@@ -8,7 +8,7 @@
 
 **80号慢巴士** 是一套以 **霞鹜文楷（LXGW WenKai）轻手绘方格手账** 为视觉载体的基金通识与理性养基分享项目，与网页版记账工具 **八十分记账（[`https://eightypoints.ai.studio/`](https://eightypoints.ai.studio/)）** 深度咬合：
 
-1. **内容反哺工具**：规划全 **30 期** 系列科普，目前已上线/完成样稿 **`Vol.01`–`Vol.15`** 与特别篇 **`SP.01`–`SP.05`**（其中 **`Vol.01`–`Vol.10`** 及 **`SP.01`–`SP.02`** 已发布），每期拆解一个真实的养基认知误区或最新监管规则，自然对应到「八十分记账」的**四笔钱分桶、7 大类资产视图、费率成本汇总（`R = A + B - C`）、XIRR 真实年化**与**买入初心记录**。
+1. **内容反哺工具**：规划全 **30 期** 系列科普，目前已上线/完成样稿 **`Vol.01`–`Vol.15`** 与特别篇 **`SP.01`–`SP.05`**（其中 **`Vol.01`–`Vol.12`**、特别篇 **`SP.01`–`SP.02` / `SP.05`** 及视频 **`V01`–`V02`** 已发布），每期拆解一个真实的养基认知误区或最新监管规则，自然对应到「八十分记账」的**四笔钱分桶、7 大类资产视图、费率成本汇总（`R = A + B - C`）、XIRR 真实年化**与**买入初心记录**。
 2. **双平台合规隔离**：
    - **微信贴图（`dist/wechat/`）**：尾页展示「八十分记账」网页版功能介绍、Logo 与高清二维码（直达 `https://eightypoints.ai.studio/`），读者扫码或浏览器打开即可使用（纯本地存储优先、无需下载安装）。
    - **小红书图文（`dist/xhs/`）**：彻底剥离产品名（「八十分记账」/ Logo 文字）、二维码、外部网址及跨平台导流词，P7 尾页自动切换为纯干货 **「80号慢巴士 · 本期行动清单」**，`copy-xhs.md` 仅分享纯方法论与手工复盘思路，规避平台软广与导流限流。
@@ -51,8 +51,8 @@ fundnotes/
     ├── 008-fund-dividend-cash-vs-reinvest/# Vol.08：现金分红 vs 红利再投资（已发布）
     ├── 009-bond-fund-spectrum/            # Vol.09：债基 5 级光谱（已发布）
     ├── 010-hybrid-fund-suffix-guide/      # Vol.10：混合基金 4 种后缀避坑（已发布）
-    ├── 011-growth-and-overseas-indexes/   # Vol.11：成长与海外 5 大宽基横评
-    ├── 012-dividend-low-vol-guide/        # Vol.12：红利与红利低波 4 大流派横评
+    ├── 011-growth-and-overseas-indexes/   # Vol.11：成长与海外 5 大宽基横评（已发布）
+    ├── 012-dividend-low-vol-guide/        # Vol.12：红利与红利低波 4 大流派横评（已发布）
     ├── 013-etf-vs-feeder-fund/            # Vol.13：场内 ETF vs 场外联接基金 1 万元实算
     ├── 014-enhanced-index-vs-plain-index/ # Vol.14：指数增强 vs 纯宽基 5 年复利实算
     ├── 015-risk-metrics-mdd-sharpe-vol/   # Vol.15：最大回撤 / 夏普 / 波动率说人话横评
@@ -60,7 +60,7 @@ fundnotes/
     ├── sp02-personal-pension-year-end/    # SP.02：个人养老金年底闲聊（已发布 · 高表现）
     ├── sp03-morningstar-2026-investor-experience/ # SP.03：晨星 2026 报告精读（上）
     ├── sp04-morningstar-2026-managers-and-etf/    # SP.04：晨星 2026 报告精读（下）
-    └── sp05-2026-fund-ranking-reversal/         # SP.05：2026 基金排位赛反转（周末闲聊）
+    └── sp05-2026-fund-ranking-reversal/         # SP.05：2026 基金排位赛反转（周末闲聊 · 已发布）
 ```
 
 ---
@@ -101,8 +101,8 @@ python3 scripts/build_showcase.py
 | [Vol.08](posts/008-fund-dividend-cash-vs-reinvest/notes.md) | 现金分红 vs 红利再投资：基金分红真的是白赚的吗？ | 费用与份额避坑 | **已发布** |
 | [Vol.09](posts/009-bond-fund-spectrum/notes.md) | 债券基金内部拆解：短债 / 中长纯债 / 一级债 / 二级债 / 可转债基，波动差 10 倍 | 品类深潜与指数进阶 | **已发布** |
 | [Vol.10](posts/010-hybrid-fund-suffix-guide/notes.md) | 混合基金避坑指南：偏股 / 偏债 / 平衡 / 灵活配置，别被名字蒙蔽双眼 | 品类深潜与指数进阶 | **已发布** |
-| [Vol.11](posts/011-growth-and-overseas-indexes/notes.md) | 成长与海外宽基地图：创业板 / 科创 50 / 恒生科技 / 标普 500 / 纳指 100 | 品类深潜与指数进阶 | **已完成 · 待发布** |
-| [Vol.12](posts/012-dividend-low-vol-guide/notes.md) | 红利与红利低波指数：股息率加权的秘密与 4 大红利流派横评 | 品类深潜与指数进阶 | **已完成 · 待发布** |
+| [Vol.11](posts/011-growth-and-overseas-indexes/notes.md) | 成长与海外宽基地图：创业板 / 科创 50 / 恒生科技 / 标普 500 / 纳指 100 | 品类深潜与指数进阶 | **已发布** |
+| [Vol.12](posts/012-dividend-low-vol-guide/notes.md) | 红利与红利低波指数：股息率加权的秘密与 4 大红利流派横评 | 品类深潜与指数进阶 | **已发布** |
 | [Vol.13](posts/013-etf-vs-feeder-fund/notes.md) | 场内 ETF vs 场外联接基金：1 万元实算差多少钱？渠道、溢价与定投二选一 | 品类深潜与指数进阶 | **已完成 · 待发布** |
 | [Vol.14](posts/014-enhanced-index-vs-plain-index/notes.md) | 指数增强 vs 纯宽基：收更贵管理费，真能稳赚超额（Alpha）吗？ | 品类深潜与指数进阶 | **已完成 · 待发布** |
 | [Vol.15](posts/015-risk-metrics-mdd-sharpe-vol/notes.md) | 别只看近 1 年涨幅！3 个说人话风控指标横评（回撤 / 夏普 / 波动率） | 看懂指标与持仓体检 | **已完成 · 待发布** |
@@ -122,7 +122,7 @@ python3 scripts/build_showcase.py
 | [SP.02](posts/sp02-personal-pension-year-end/notes.md) | 最后两周！1.2 万个人养老金，今年到底交不交？ | 周末闲聊 | **已发布 · 高表现** |
 | [SP.03](posts/sp03-morningstar-2026-investor-experience/notes.md) | 晨星 2026 报告精读（上）：买基金别只看大牌的 4 个反常识数据 | 热点加更 | **已完成 · 待发布** |
 | [SP.04](posts/sp04-morningstar-2026-managers-and-etf/notes.md) | 晨星 2026 报告精读（下）：经理任期不足 4 年，ETF 时代怎么选？ | 热点加更 | **已完成 · 待发布** |
-| [SP.05](posts/sp05-2026-fund-ranking-reversal/notes.md) | 2026 基金排位赛反转：246 只“翻倍基”集体清零！ | 周末闲聊 | **已完成 · 待发布** |
+| [SP.05](posts/sp05-2026-fund-ranking-reversal/notes.md) | 2026 基金排位赛反转：246 只“翻倍基”集体清零！ | 周末闲聊 | **已发布** |
 
 ---
 
@@ -130,10 +130,10 @@ python3 scripts/build_showcase.py
 
 > 延续「80号慢巴士」霞鹜文楷 Style C 手账风，基于真实日线行情与 Python + FFmpeg 自动化管线产出（支持 `AI 旁白 + 原创纯音乐` 与 `无旁白纯音乐` 双版导出）。
 
-| 编号 | 主题 | 时长 / 规格 | 交付文件 |
-| :--- | :--- | :--- | :--- |
-| **V01** | 2026 资产配置实测：跌宕一年里，如何把波动降掉 75%？（含 Google Flow 片头/四季转场/动态阿慢、相关性与两年再平衡） | `148.99s` · `1080×1920` · 30fps | [脚本与双平台文案](videos/v01-asset-allocation-2026/script.md) · [主成片（旁白+配乐）](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-vertical.mp4) · [纯音乐版](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-bgm-only.mp4) · [字幕 SRT](videos/v01-asset-allocation-2026/dist/subtitles.srt) |
-| **V02** | 2026 美股资产配置实测：避开伪分散，把波动降掉 75%！（含 Google Flow 片头/四季转场/动态阿慢、标普/纳指高相关与长短美债） | `174.56s` · `1080×1920` · 30fps | [脚本与双平台文案](videos/v02-us-asset-allocation-2026/script.md) · [主成片（旁白+配乐）](videos/v02-us-asset-allocation-2026/dist/us-asset-allocation-2026-vertical.mp4) · [纯音乐版](videos/v02-us-asset-allocation-2026/dist/us-asset-allocation-2026-bgm-only.mp4) · [字幕 SRT](videos/v02-us-asset-allocation-2026/dist/subtitles.srt) |
+| 编号 | 主题 | 时长 / 规格 | 交付文件 | 状态 |
+| :--- | :--- | :--- | :--- | :--- |
+| **V01** | 2026 资产配置实测：跌宕一年里，如何把波动降掉 75%？（含 Google Flow 片头/四季转场/动态阿慢、相关性与两年再平衡） | `148.99s` · `1080×1920` · 30fps | [脚本与双平台文案](videos/v01-asset-allocation-2026/script.md) · [主成片（旁白+配乐）](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-vertical.mp4) · [纯音乐版](videos/v01-asset-allocation-2026/dist/asset-allocation-2026-bgm-only.mp4) · [字幕 SRT](videos/v01-asset-allocation-2026/dist/subtitles.srt) | **已发布** |
+| **V02** | 2026 美股资产配置实测：避开伪分散，把波动降掉 75%！（含 Google Flow 片头/四季转场/动态阿慢、标普/纳指高相关与长短美债） | `174.56s` · `1080×1920` · 30fps | [脚本与双平台文案](videos/v02-us-asset-allocation-2026/script.md) · [主成片（旁白+配乐）](videos/v02-us-asset-allocation-2026/dist/us-asset-allocation-2026-vertical.mp4) · [纯音乐版](videos/v02-us-asset-allocation-2026/dist/us-asset-allocation-2026-bgm-only.mp4) · [字幕 SRT](videos/v02-us-asset-allocation-2026/dist/subtitles.srt) | **已发布** |
 
 > **共享 Flow 动效加载器**：[`scripts/flow_clip_loader.py`](scripts/flow_clip_loader.py) 负责将 [`assets/flow/`](assets/flow/) 中的常驻素材（开场钩子、四季转场与 3 段 `#FCF9F2` 纯底阿慢循环）做自动洪水填充抠像、无缝淡入循环及半透明手账卡片叠层，供 `V01` / `V02` 及后续视频 `render_video.py` 直接复用。
 
