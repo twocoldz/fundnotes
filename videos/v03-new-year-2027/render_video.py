@@ -380,8 +380,9 @@ class NewYearVideoRenderer:
         d.text(((px0 + px1) // 2, cy_top), f"{scene_idx + 1:02d} / {total_scenes:02d}", font=get_font(22, bold=True), fill=C_FEST_RED, anchor="mm")
         d.line([(x0 + 34, y0 + 82), (x1 - 34, y0 + 82)], fill=(216, 204, 184), width=2)
 
-    def _scene_01(self, sidx: int, n_sc: int, lt: float, total_t: float) -> Image.Image:
-        img = self.flow_opening.frame_at_loop(lt, fade_sec=0.6)
+    def _scene_01(self, sidx: int, n_sc: int, lt: float, dur: float, total_t: float) -> Image.Image:
+        prog = max(0.0, min(1.0, lt / max(dur, 0.01)))
+        img = self.flow_opening.frame_at_progress(prog)
         box = (SAFE_X0, 108, SAFE_X1, 412)
         self._draw_sky_card_shell(img, box, sidx, n_sc, "2027 新年贺岁")
         d = ImageDraw.Draw(img)
@@ -667,7 +668,7 @@ class NewYearVideoRenderer:
         n_sc = len(self.timeline["scenes"])
         sid = sc["id"]
         if sid == "scene_01":
-            return self._scene_01(sidx, n_sc, lt, total_t)
+            return self._scene_01(sidx, n_sc, lt, sc["duration"], total_t)
         if sid == "scene_02":
             return self._scene_02(sidx, n_sc, lt, sc["duration"], total_t)
         if sid == "scene_03":
